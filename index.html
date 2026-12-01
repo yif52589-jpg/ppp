@@ -77,7 +77,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 #panel textarea{min-height:80px;resize:vertical;line-height:1.45}
 .inline-row{display:flex;gap:8px;align-items:stretch}
 .inline-row input,.inline-row select{flex:1;min-width:0}
-.status-tip{font-size:12px;color:var(--sub);min-height:16px}
+.status-tip{font-size:12px;color:var(--sub);min-height:16px;word-break:break-word}
 .status-tip.ok{color:#32d74b}
 .status-tip.err{color:var(--danger)}
 
@@ -117,7 +117,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
   </aside>
 </div>
 
-<!-- 右上角设置弹窗：API 设置 + 拉取模型 + 对方人设 + 我的人设 -->
+<!-- 右上角设置弹窗：API + 拉取模型 + 对方人设 + 我的人设 -->
 <div id="sheet">
   <div id="panel">
     <div class="panel-hd">
@@ -127,8 +127,8 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 
     <div class="sec-label">API 链接</div>
     <label>
-      <span>API 链接（填你的反代地址）</span>
-      <input type="url" id="sApiUrl" placeholder="例如 http://你的地址:端口">
+      <span>API 链接</span>
+      <input type="url" id="sApiUrl" placeholder="例如 http://127.0.0.1:8080">
     </label>
     <label>
       <span>API Key / 访问密钥</span>
@@ -163,7 +163,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 </div>
 
 <script>
-var STORAGE_KEY = "phone-chat-v5";
+var STORAGE_KEY = "phone-chat-v6";
 
 function makeChat(title, name){
   return {
@@ -188,7 +188,7 @@ var DB = {
 
 function loadDB(){
   try{
-    var raw = localStorage.getItem(STORAGE_KEY);
+    var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("phone-chat-v5");
     if(raw){
       DB = Object.assign(DB, JSON.parse(raw));
     }
@@ -259,10 +259,24 @@ function add(m){
   saveDB();
 }
 
-function getBaseOrigin(rawUrl){
+function normalizeBase(rawUrl){
   var u = (rawUrl || "").trim().replace(/\/+$/, "");
   if(!u) return "";
-  return u.replace(/\/(v1beta|v1)(\/models.*|\/chat\/completions)?$/i, "");
+  u = u.replace(/\/(v1beta|v1)\/models.*$/i, "");
+  u = u.replace(/\/(v1beta|v1)\/chat\/completions$/i, "");
+  u = u.replace(/\/(v1beta|v1)$/i, "");
+  return u.replace(/\/+$/, "");
+}
+
+function fetchWithTimeout(url, options, timeoutMs){
+  var ms = timeoutMs || 25000;
+  if(typeof AbortController === "undefined"){
+    return fetch(url, options);
+  }
+  var controller = new AbortController();
+  var timer = setTimeout(function(){controller.abort();}, ms);
+  var opts = Object.assign({}, options || {}, {signal: controller.signal});
+  return fetch(url, opts).finally(function(){clearTimeout(timer);});
 }
 
 function parseModelIds(data){
@@ -287,20 +301,29 @@ function fetchModelsFromServer(rawUrl, apiKey){
   if(/\/models$/i.test(trimmed)){
     targetUrl = trimmed + keyPart;
   }else{
-    targetUrl = getBaseOrigin(trimmed) + "/v1beta/models" + keyPart;
+    targetUrl = normalizeBase(trimmed) + "/v1beta/models" + keyPart;
   }
 
-  return fetch(targetUrl, {method: "GET"}).then(function(res){
-    if(!res.ok){
-      return res.text().then(function(t){
-        throw new Error("HTTP " + res.status + " " + t.slice(0, 80));
-      });
-    }
-    return res.json();
+  return fetchWithTimeout(targetUrl, {method: "GET"}, 15000).then(function(res){
+    return res.text().then(function(txt){
+      if(!res.ok){
+        throw new Error("HTTP " + res.status + " " + txt.slice(0, 100));
+      }
+      try{
+        return JSON.parse(txt);
+      }catch(e){
+        throw new Error("返回不是有效 JSON：" + txt.slice(0, 80));
+      }
+    });
   }).then(function(json){
     var ids = parseModelIds(json);
     if(!ids.length) throw new Error("模型列表为空");
     return ids;
+  }).catch(function(err){
+    if(err && err.name === "AbortError"){
+      throw new Error("请求超时（15秒无响应）");
+    }
+    throw err;
   });
 }
 
@@ -316,15 +339,33 @@ function buildSystemPrompt(chat){
   return parts.join("\n\n");
 }
 
+function extractReplyText(data){
+  if(!data || typeof data !== "object") return "";
+  var parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+  if(Array.isArray(parts)){
+    var gText = parts.map(function(p){return (p && typeof p.text === "string") ? p.text : "";}).join("");
+    if(gText.trim()) return gText.trim();
+  }
+  var oai = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if(typeof oai === "string" && oai.trim()) return oai.trim();
+  if(Array.isArray(oai)){
+    var cText = oai.map(function(item){return (item && typeof item.text === "string") ? item.text : "";}).join("");
+    if(cText.trim()) return cText.trim();
+  }
+  if(typeof data.text === "string" && data.text.trim()) return data.text.trim();
+  if(typeof data.reply === "string" && data.reply.trim()) return data.reply.trim();
+  return "";
+}
+
 function requestChatReply(chat, userText){
-  var base = getBaseOrigin(DB.apiUrl);
+  var base = normalizeBase(DB.apiUrl);
   var apiKey = (DB.apiKey || "").trim();
   var model = (DB.apiModel || "").trim().replace(/^models\//, "");
   if(!base) return Promise.reject(new Error("请先点击右上角设置 API 链接"));
   if(!model) return Promise.reject(new Error("请先拉取或填写模型名称"));
 
   var sys = buildSystemPrompt(chat);
-  var history = chat.msgs.slice(-20).filter(function(m){return !!m.text;});
+  var history = chat.msgs.slice(-20).filter(function(m){return !!(m && m.text);});
   if(!history.length || history[history.length - 1].text !== userText){
     history.push({who: "me", text: userText});
   }
@@ -340,25 +381,30 @@ function requestChatReply(chat, userText){
   var payload = {contents: contents};
   if(sys) payload.systemInstruction = {parts: [{text: sys}]};
 
-  return fetch(geminiUrl, {
+  return fetchWithTimeout(geminiUrl, {
     method: "POST",
+    headers: {"Content-Type": "application/json"},
     body: JSON.stringify(payload)
-  }).then(function(res){
-    if(!res.ok){
-      return res.text().then(function(t){
-        throw new Error("HTTP " + res.status + "：" + t.slice(0, 120));
-      });
-    }
-    return res.json();
+  }, 45000).then(function(res){
+    return res.text().then(function(txt){
+      if(!res.ok){
+        throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
+      }
+      try{
+        return JSON.parse(txt);
+      }catch(e){
+        throw new Error("响应解析失败：" + txt.slice(0, 100));
+      }
+    });
   }).then(function(data){
-    var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-    var text = Array.isArray(parts) ? parts.map(function(p){return p.text || "";}).join("") : "";
-    if(text.trim()) return text.trim();
-
-    var oai = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-    if(typeof oai === "string" && oai.trim()) return oai.trim();
-
-    throw new Error("接口返回内容为空");
+    var text = extractReplyText(data);
+    if(text) return text;
+    throw new Error("接口返回为空，请检查模型名或反代日志");
+  }).catch(function(err){
+    if(err && err.name === "AbortError"){
+      throw new Error("回复超时（45秒无响应）");
+    }
+    throw err;
   });
 }
 
