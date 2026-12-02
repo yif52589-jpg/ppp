@@ -315,39 +315,43 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 .b.pic{padding:3px}
 .b.pic.tail::before,.b.pic.tail::after{display:none}
 
-/* ==================== WeChat 美化主题专属样式（对照图1、图2精细优化） ==================== */
+/* ==================== WeChat 美化主题专属样式（含清晰气泡侧边小尾巴） ==================== */
 #chatView.theme-wechat{background:#111111}
 #chatView.theme-wechat header{background:#191919;border-bottom-color:#262626}
 #chatView.theme-wechat #openChatInfoBtn{color:#f2f2f2}
-#chatView.theme-wechat .row{align-items:flex-start;gap:10px}
+#chatView.theme-wechat .row{align-items:flex-start;gap:11px}
 #chatView.theme-wechat .row.grouped{margin-top:0}
 #chatView.theme-wechat .av-slot{width:40px;height:40px;align-items:flex-start}
 #chatView.theme-wechat .av{width:40px;height:40px;border-radius:6px;font-size:15px}
 #chatView.theme-wechat .sender-name{display:none}
 #chatView.theme-wechat .msg-col{max-width:70%}
 #chatView.theme-wechat .b{
-  border-radius:6px;padding:9px 13px;font-size:16px;line-height:1.42;
-  min-height:40px;display:inline-flex;align-items:center
+  display:block;border-radius:6px;padding:9px 13px;font-size:16px;line-height:1.42;
+  min-height:40px;position:relative;overflow:visible
 }
 #chatView.theme-wechat .me .b{background:#3eb575;color:#0d1a12;font-weight:400}
 #chatView.theme-wechat .bot .b{background:#2c2c2c;color:#f2f2f2}
 #chatView.theme-wechat .b.tail::before,#chatView.theme-wechat .b.tail::after{display:none}
-#chatView.theme-wechat .me .b::before{
-  content:"";position:absolute;top:14px;right:-5px;width:0;height:0;
-  border-top:5px solid transparent;border-bottom:5px solid transparent;
-  border-left:5.5px solid #3eb575;pointer-events:none
+#chatView.theme-wechat .me .b::after{
+  content:"";position:absolute;top:14px;right:-6px;width:0;height:0;z-index:2;
+  border-style:solid;border-width:6px 0 6px 7px;
+  border-color:transparent transparent transparent #3eb575;
+  pointer-events:none
 }
-#chatView.theme-wechat .bot .b::before{
-  content:"";position:absolute;top:14px;left:-5px;width:0;height:0;
-  border-top:5px solid transparent;border-bottom:5px solid transparent;
-  border-right:5.5px solid #2c2c2c;pointer-events:none
+#chatView.theme-wechat .bot .b::after{
+  content:"";position:absolute;top:14px;left:-6px;width:0;height:0;z-index:2;
+  border-style:solid;border-width:6px 7px 6px 0;
+  border-color:transparent #2c2c2c transparent transparent;
+  pointer-events:none
 }
 #chatView.theme-wechat .b.pic,
 #chatView.theme-wechat .b.wx-card-bubble{
   background:transparent!important;padding:0!important;min-height:0!important
 }
-#chatView.theme-wechat .b.pic::before,
-#chatView.theme-wechat .b.wx-card-bubble::before{display:none!important}
+#chatView.theme-wechat .b.pic::before,#chatView.theme-wechat .b.pic::after,
+#chatView.theme-wechat .b.wx-card-bubble::before,#chatView.theme-wechat .b.wx-card-bubble::after{
+  display:none!important;content:none!important
+}
 #chatView.theme-wechat .b.pic img{
   max-width:165px;max-height:190px;border-radius:6px
 }
@@ -407,22 +411,22 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 
 /* 微信转账 & 红包卡片 */
 .wx-pay-card{
-  width:228px;border-radius:7px;overflow:hidden;position:relative;
+  width:228px;border-radius:7px;overflow:visible;position:relative;
   background:#d98a3c;color:#fff;cursor:pointer;user-select:none
 }
 .wx-pay-card.claimed{background:#b87739}
 .row.me .wx-pay-card::after{
-  content:"";position:absolute;top:14px;right:-5px;width:0;height:0;
-  border-top:5px solid transparent;border-bottom:5px solid transparent;
-  border-left:6px solid #d98a3c
+  content:"";position:absolute;top:14px;right:-6px;width:0;height:0;
+  border-style:solid;border-width:6px 0 6px 7px;
+  border-color:transparent transparent transparent #d98a3c
 }
-.row.me .wx-pay-card.claimed::after{border-left-color:#b87739}
+.row.me .wx-pay-card.claimed::after{border-color:transparent transparent transparent #b87739}
 .row.bot .wx-pay-card::after{
-  content:"";position:absolute;top:14px;left:-5px;width:0;height:0;
-  border-top:5px solid transparent;border-bottom:5px solid transparent;
-  border-right:6px solid #d98a3c
+  content:"";position:absolute;top:14px;left:-6px;width:0;height:0;
+  border-style:solid;border-width:6px 7px 6px 0;
+  border-color:transparent #d98a3c transparent transparent
 }
-.row.bot .wx-pay-card.claimed::after{border-right-color:#b87739}
+.row.bot .wx-pay-card.claimed::after{border-color:transparent #b87739 transparent transparent}
 .wx-pay-top{
   display:flex;align-items:center;gap:11px;padding:12px 13px 10px
 }
@@ -449,7 +453,8 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 .wx-pay-sub{font-size:12px;color:rgba(255,255,255,.86)}
 .wx-pay-foot{
   padding:5px 13px;font-size:11px;color:rgba(255,255,255,.82);
-  border-top:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.04)
+  border-top:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.04);
+  border-bottom-left-radius:7px;border-bottom-right-radius:7px
 }
 
 /* ==================== WeChat 专属底部栏与扩展抽屉 ==================== */
@@ -493,39 +498,56 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
   cursor:pointer;font-family:inherit;display:none;flex:none
 }
 
-/* 微信表情包抽屉（去掉微信输入法） */
+/* 微信表情包抽屉（独立1:1方形网格，绝不叠层 + 分组Tab） */
 .wx-drawer-panel{
-  display:none;flex-direction:column;height:256px;background:#191919;
+  display:none;flex-direction:column;height:262px;background:#191919;
   border-top:1px solid #262626;overflow:hidden
 }
 .wx-drawer-panel.on{display:flex}
 .wx-sticker-tabs{
-  display:flex;align-items:center;gap:14px;padding:8px 14px;
-  border-bottom:1px solid #242426;flex:none
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  border-bottom:1px solid #242426;flex:none;overflow-x:auto;
+  scrollbar-width:none
 }
+.wx-sticker-tabs::-webkit-scrollbar{display:none}
 .wx-sticker-tab{
-  width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;
-  color:#8e8e93;background:transparent
+  height:32px;min-width:34px;padding:0 10px;border-radius:7px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:#8e8e93;background:transparent;font-size:13px;font-weight:500;
+  white-space:nowrap;cursor:pointer;flex:none;user-select:none
 }
 .wx-sticker-tab.active{background:#2c2c2e;color:#f2f2f2}
+.wx-sticker-tab.add-cat{
+  border:1px dashed #4a4a50;color:#b0b0b6;font-size:18px;padding:0 9px
+}
+.wx-sticker-tab.add-cat:active{background:#2a2a2e}
 .wx-sticker-subhd{
-  padding:8px 14px 4px;font-size:12px;color:#8e8e93;flex:none
+  padding:8px 14px 4px;font-size:12px;color:#8e8e93;flex:none;
+  display:flex;align-items:center;justify-content:space-between
 }
 .wx-sticker-grid{
-  flex:1;overflow-y:auto;padding:8px 14px 16px;
-  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-content:start
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:8px 14px 18px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;align-content:start
 }
-.wx-sticker-add{
-  aspect-ratio:1/1;border:1.5px dashed #55555a;border-radius:8px;
+.wx-sticker-slot{
+  position:relative;width:100%;height:0;padding-bottom:100%;
+  border-radius:8px;overflow:hidden;cursor:pointer;user-select:none
+}
+.wx-sticker-add-inner{
+  position:absolute;inset:0;border:1.5px dashed #55555a;border-radius:8px;
   display:flex;align-items:center;justify-content:center;
-  color:#9a9aa0;font-size:28px;font-weight:300;cursor:pointer
+  color:#9a9aa0;font-size:28px;font-weight:300
 }
-.wx-sticker-add:active{background:#262629}
-.wx-sticker-cell{
-  aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#222225;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative
+.wx-sticker-slot:active .wx-sticker-add-inner{background:#262629}
+.wx-sticker-cell-inner{
+  position:absolute;inset:0;border-radius:8px;overflow:hidden;
+  background:#222225;border:1px solid #2b2b30
 }
-.wx-sticker-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.wx-sticker-cell-inner img{
+  width:100%;height:100%;object-fit:cover;display:block;pointer-events:none
+}
 
 /* 批量设置表情包备注弹窗列表 */
 .st-batch-list{
@@ -1161,6 +1183,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 }
 .mom-cam-item:last-child{border-bottom:0}
 .mom-cam-item:active{background:#323236}
+.mom-cam-item.danger{color:var(--danger)}
 .mom-cam-cancel{
   width:100%;background:#262628;border:0;color:#f2f2f2;font-size:16px;
   padding:15px 18px;text-align:center;cursor:pointer;font-family:inherit;margin-top:7px
@@ -1400,7 +1423,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
       <button class="ib" id="send" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M2.5 11.2L21 3l-8.2 18.5-2.3-7.9z"/></svg></button>
     </footer>
 
-    <!-- WeChat 美化专属底栏与抽屉（默认美化不显示） -->
+    <!-- WeChat 美化专属底栏与抽屉 -->
     <div id="wxFooterWrap">
       <div class="wx-input-bar">
         <button type="button" class="wx-bar-circle-btn" id="wxVoiceModeBtn" aria-label="语音">
@@ -1424,21 +1447,17 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
         <button type="button" class="wx-send-green" id="wxSendBtn">发送</button>
       </div>
 
-      <!-- 表情包抽屉（去掉微信输入法） -->
+      <!-- 表情包抽屉（带分组Tab与新增分组 + 按钮） -->
       <div class="wx-drawer-panel" id="wxStickerDrawer">
-        <div class="wx-sticker-tabs">
-          <div class="wx-sticker-tab">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2"/></svg>
-          </div>
-          <div class="wx-sticker-tab active">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          </div>
+        <div class="wx-sticker-tabs" id="wxStickerTabs"></div>
+        <div class="wx-sticker-subhd">
+          <span id="wxStickerCatTitle">添加的单个表情</span>
+          <span style="font-size:11px;color:#6e6e74">长按表情可删除或移动</span>
         </div>
-        <div class="wx-sticker-subhd">添加的单个表情</div>
         <div class="wx-sticker-grid" id="wxStickerGrid"></div>
       </div>
 
-      <!-- 加号功能抽屉（相册、拍摄、位置、通话、红包、转账） -->
+      <!-- 加号功能抽屉 -->
       <div class="wx-drawer-panel" id="wxPlusDrawer">
         <div class="wx-plus-grid">
           <div class="wx-plus-item" id="wxActAlbum">
@@ -2144,7 +2163,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
   <div class="wx-vo-bottom-arc"></div>
 </div>
 
-<!-- 图3同款底部弹出列表菜单（相册、通话、表情导入均使用此样式） -->
+<!-- 图3同款底部弹出列表菜单 -->
 <div id="wxActionSheet" class="mom-cam-sheet">
   <div class="mom-cam-box">
     <div id="wxActionSheetItems"></div>
@@ -2272,7 +2291,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
   </div>
 </div>
 
-<!-- 美化样式选择弹窗（默认 iTextStories，新增 WeChat） -->
+<!-- 美化样式选择弹窗 -->
 <div id="themeModal" class="modal-mask center">
   <div class="center-box">
     <h3>聊天界面美化</h3>
@@ -2386,6 +2405,7 @@ var DB = {
   userPersonas: [],
   favorites: [],
   stickers: [],
+  stickerCategories: [],
   apiUrl: "",
   apiKey: "",
   apiModel: "",
@@ -2447,6 +2467,7 @@ function ensureSumDefaults(){
   }
   if(!Array.isArray(DB.favorites)) DB.favorites = [];
   if(!Array.isArray(DB.stickers)) DB.stickers = [];
+  if(!Array.isArray(DB.stickerCategories)) DB.stickerCategories = [];
   if(typeof DB.api2Url !== "string") DB.api2Url = "";
   if(typeof DB.api2Key !== "string") DB.api2Key = "";
   if(typeof DB.api2Model !== "string") DB.api2Model = "";
@@ -2579,8 +2600,15 @@ function bindKeyboardScrollBehavior(){
     if(!el) return;
     el.addEventListener("focus", function(){
       if(id === "wxIn") closeWxDrawers();
+      pauseSendWaitForTyping();
       setTimeout(scrollToBottom, 120);
       setTimeout(scrollToBottom, 320);
+    });
+    el.addEventListener("click", function(){
+      pauseSendWaitForTyping();
+    });
+    el.addEventListener("input", function(){
+      pauseSendWaitForTyping();
     });
   });
 
@@ -4963,6 +4991,7 @@ function formatFullRealTime(){
 var sendWaitTimer = null;
 var sendCountdownTimer = null;
 var sendWaitLeft = 0;
+var sendWaitPaused = false;
 var pendingBatch = [];
 var pendingBatchChatId = "";
 
@@ -4976,9 +5005,52 @@ function clearSendWait(){
     sendCountdownTimer = null;
   }
   sendWaitLeft = 0;
+  sendWaitPaused = false;
   pendingBatch = [];
   pendingBatchChatId = "";
   updateTitleText();
+}
+
+function pauseSendWaitForTyping(){
+  if(!pendingBatch.length) return;
+  if(sendWaitTimer){
+    clearTimeout(sendWaitTimer);
+    sendWaitTimer = null;
+  }
+  if(sendCountdownTimer){
+    clearInterval(sendCountdownTimer);
+    sendCountdownTimer = null;
+  }
+  sendWaitLeft = 0;
+  sendWaitPaused = true;
+  updateTitleText();
+}
+
+function startOrRestartSendWait(chat, delaySec){
+  if(sendWaitTimer){
+    clearTimeout(sendWaitTimer);
+    sendWaitTimer = null;
+  }
+  if(sendCountdownTimer){
+    clearInterval(sendCountdownTimer);
+    sendCountdownTimer = null;
+  }
+  sendWaitPaused = false;
+  sendWaitLeft = delaySec;
+  updateTitleText();
+
+  sendCountdownTimer = setInterval(function(){
+    sendWaitLeft--;
+    if(sendWaitLeft <= 0){
+      clearInterval(sendCountdownTimer);
+      sendCountdownTimer = null;
+    }
+    updateTitleText();
+  }, 1000);
+
+  sendWaitTimer = setTimeout(function(){
+    flushPendingBatch();
+  }, delaySec * 1000);
 }
 
 function updateTitleText(){
@@ -4986,6 +5058,8 @@ function updateTitleText(){
   if(!t) return;
   if(typingOn){
     t.textContent = "对方正在输入中...";
+  }else if(sendWaitPaused && pendingBatch.length > 0){
+    t.textContent = "已暂停发送（输入中）...";
   }else if(sendWaitLeft > 0){
     t.textContent = "等待发送 (" + sendWaitLeft + "s)...";
   }else{
@@ -5122,7 +5196,7 @@ function openMsgMenu(index, bubbleEl){
   activeMenuIndex = index;
 
   $("actEdit").style.display = (m.img || m.wxType) ? "none" : "inline-block";
-  var canRegen = !sending && sendWaitLeft <= 0 && m.who !== "me";
+  var canRegen = !sending && sendWaitLeft <= 0 && !sendWaitPaused && m.who !== "me";
   for(var k = index; canRegen && k < chat.msgs.length; k++){
     if(chat.msgs[k].who === "me") canRegen = false;
   }
@@ -5266,9 +5340,10 @@ $("multiDelete").onclick = function(){
   exitMultiMode();
 };
 
-/* ==================== WeChat 底部栏、表情包多选导入、语音与加号菜单 ==================== */
+/* ==================== WeChat 底部栏、表情包分组、长按删除/移动、语音与加号菜单 ==================== */
 var wxVoiceMode = false;
 var wxActiveDrawer = ""; // "" | "sticker" | "plus"
+var activeStickerCatId = "default"; // "default" 或自定义分类id
 var pendingBatchStickers = [];
 
 function openWxActionSheet(options){
@@ -5277,7 +5352,7 @@ function openWxActionSheet(options){
   options.forEach(function(opt){
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "mom-cam-item";
+    btn.className = "mom-cam-item" + (opt.danger ? " danger" : "");
     btn.textContent = opt.label;
     btn.onclick = function(){
       closeWxActionSheet();
@@ -5354,7 +5429,10 @@ function updateWxSendBtnState(){
   $("wxPlusPanelBtn").style.display = hasVal ? "none" : "flex";
 }
 
-$("wxIn").oninput = updateWxSendBtnState;
+$("wxIn").oninput = function(){
+  updateWxSendBtnState();
+  pauseSendWaitForTyping();
+};
 $("wxIn").addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.isComposing){
     e.preventDefault();
@@ -5378,6 +5456,7 @@ function queueUserMessageForAI(displayMsgObj, aiPayloadText){
 
   var delaySec = (typeof DB.sendDelay === "number" && !isNaN(DB.sendDelay) && DB.sendDelay >= 0) ? Math.floor(DB.sendDelay) : 5;
   if(delaySec <= 0){
+    clearSendWait();
     chat.roundCount = (chat.roundCount || 0) + 1;
     runReply(chat, aiPayloadText);
     return;
@@ -5385,25 +5464,7 @@ function queueUserMessageForAI(displayMsgObj, aiPayloadText){
 
   pendingBatchChatId = chat.id;
   pendingBatch.push(aiPayloadText);
-
-  if(sendWaitTimer) clearTimeout(sendWaitTimer);
-  if(sendCountdownTimer) clearInterval(sendCountdownTimer);
-
-  sendWaitLeft = delaySec;
-  updateTitleText();
-
-  sendCountdownTimer = setInterval(function(){
-    sendWaitLeft--;
-    if(sendWaitLeft <= 0){
-      clearInterval(sendCountdownTimer);
-      sendCountdownTimer = null;
-    }
-    updateTitleText();
-  }, 1000);
-
-  sendWaitTimer = setTimeout(function(){
-    flushPendingBatch();
-  }, delaySec * 1000);
+  startOrRestartSendWait(chat, delaySec);
 }
 
 function sendWxText(){
@@ -5415,16 +5476,214 @@ function sendWxText(){
   queueUserMessageForAI({who: "me", text: t, time: Date.now()}, t);
 }
 
-/* 表情包渲染与导入（相册多选 + 批量备注弹窗 + URL批量导入） */
+/* 表情包分组Tab、1:1正方网格渲染、长按删除/移动与导入 */
+function renderStickerTabs(){
+  var tabsWrap = $("wxStickerTabs");
+  if(!tabsWrap) return;
+  tabsWrap.innerHTML = "";
+  if(!Array.isArray(DB.stickerCategories)) DB.stickerCategories = [];
+
+  if(activeStickerCatId !== "default" && !DB.stickerCategories.some(function(c){ return c && c.id === activeStickerCatId; })){
+    activeStickerCatId = "default";
+  }
+
+  // 默认爱心收藏 Tab
+  var favTab = document.createElement("div");
+  favTab.className = "wx-sticker-tab" + (activeStickerCatId === "default" ? " active" : "");
+  favTab.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  favTab.onclick = function(){
+    activeStickerCatId = "default";
+    renderWxStickers();
+  };
+  tabsWrap.appendChild(favTab);
+
+  // 爱心旁边的 + 号：新建表情分组
+  var addCatBtn = document.createElement("div");
+  addCatBtn.className = "wx-sticker-tab add-cat";
+  addCatBtn.textContent = "+";
+  addCatBtn.title = "新建表情分类";
+  addCatBtn.onclick = function(){
+    openTextPrompt("新建表情分类", "", false, "输入分类名称，例如：猫猫、可爱", function(name){
+      var clean = (name || "").trim();
+      if(!clean) return;
+      var newCat = {
+        id: "cat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        name: clean
+      };
+      DB.stickerCategories.push(newCat);
+      activeStickerCatId = newCat.id;
+      saveDB();
+      renderWxStickers();
+    });
+  };
+  tabsWrap.appendChild(addCatBtn);
+
+  // 自定义分类 Tab
+  DB.stickerCategories.forEach(function(cat){
+    if(!cat || !cat.id) return;
+    var tab = document.createElement("div");
+    tab.className = "wx-sticker-tab" + (activeStickerCatId === cat.id ? " active" : "");
+    tab.textContent = cat.name || "分类";
+    tab.onclick = function(){
+      if(activeStickerCatId === cat.id){
+        openWxActionSheet([
+          {
+            label: "重命名分类",
+            action: function(){
+              openTextPrompt("重命名分类", cat.name || "", false, "输入新分类名", function(v){
+                var n = (v || "").trim();
+                if(!n) return;
+                cat.name = n;
+                saveDB();
+                renderWxStickers();
+              });
+            }
+          },
+          {
+            label: "删除此分类（表情移回默认）",
+            danger: true,
+            action: function(){
+              (DB.stickers || []).forEach(function(st){
+                if(st && st.catId === cat.id) st.catId = "default";
+              });
+              DB.stickerCategories = DB.stickerCategories.filter(function(c){ return c.id !== cat.id; });
+              activeStickerCatId = "default";
+              saveDB();
+              renderWxStickers();
+            }
+          }
+        ]);
+        return;
+      }
+      activeStickerCatId = cat.id;
+      renderWxStickers();
+    };
+    tabsWrap.appendChild(tab);
+  });
+
+  if(activeStickerCatId === "default"){
+    $("wxStickerCatTitle").textContent = "添加的单个表情";
+  }else{
+    var curCatObj = DB.stickerCategories.find(function(c){ return c.id === activeStickerCatId; });
+    $("wxStickerCatTitle").textContent = curCatObj ? curCatObj.name : "添加的单个表情";
+  }
+}
+
+function openStickerManageSheet(st){
+  if(!st) return;
+  var opts = [
+    {
+      label: "修改表情备注",
+      action: function(){
+        openTextPrompt("修改表情包备注", st.remark || "", false, "输入新备注", function(v){
+          var n = (v || "").trim();
+          if(!n) return;
+          st.remark = n;
+          saveDB();
+          renderWxStickers();
+        });
+      }
+    },
+    {
+      label: "移动到其他分类",
+      action: function(){
+        var targets = [{id: "default", name: "默认（单个表情）"}].concat(DB.stickerCategories || []);
+        var moveOpts = targets
+          .filter(function(t){ return (st.catId || "default") !== t.id; })
+          .map(function(t){
+            return {
+              label: "移至：" + t.name,
+              action: function(){
+                st.catId = t.id;
+                saveDB();
+                renderWxStickers();
+              }
+            };
+          });
+        if(!moveOpts.length){
+          alert("请先点击爱心旁边的 + 新建一个表情分类");
+          return;
+        }
+        openWxActionSheet(moveOpts);
+      }
+    },
+    {
+      label: "删除该表情包",
+      danger: true,
+      action: function(){
+        DB.stickers = (DB.stickers || []).filter(function(x){ return x && x.id !== st.id; });
+        saveDB();
+        renderWxStickers();
+      }
+    }
+  ];
+  openWxActionSheet(opts);
+}
+
+function attachStickerLongPress(slotEl, st){
+  var timer = null;
+  var moved = false;
+  var longPressed = false;
+
+  function clearT(){
+    if(timer){ clearTimeout(timer); timer = null; }
+  }
+  function start(){
+    moved = false;
+    longPressed = false;
+    clearT();
+    timer = setTimeout(function(){
+      timer = null;
+      longPressed = true;
+      openStickerManageSheet(st);
+    }, 450);
+  }
+
+  slotEl.addEventListener("touchstart", start, {passive: true});
+  slotEl.addEventListener("touchmove", function(){ moved = true; clearT(); }, {passive: true});
+  slotEl.addEventListener("touchend", clearT);
+  slotEl.addEventListener("touchcancel", clearT);
+  slotEl.addEventListener("mousedown", function(e){ if(e.button === 0) start(); });
+  slotEl.addEventListener("mousemove", function(){ if(!moved){ moved = true; clearT(); } });
+  slotEl.addEventListener("mouseup", clearT);
+  slotEl.addEventListener("mouseleave", clearT);
+  slotEl.addEventListener("contextmenu", function(e){
+    e.preventDefault();
+    openStickerManageSheet(st);
+  });
+
+  slotEl.onclick = function(){
+    if(longPressed){
+      longPressed = false;
+      return;
+    }
+    if(sending) return;
+    var remark = (st.remark || "表情包").trim();
+    queueUserMessageForAI({
+      who: "me",
+      wxType: "sticker",
+      img: st.url,
+      stickerRemark: remark,
+      text: "「" + remark + "」",
+      time: Date.now()
+    }, "「" + remark + "」");
+  };
+}
+
 function renderWxStickers(){
+  renderStickerTabs();
   var grid = $("wxStickerGrid");
   if(!grid) return;
   grid.innerHTML = "";
 
-  var addTile = document.createElement("div");
-  addTile.className = "wx-sticker-add";
-  addTile.textContent = "+";
-  addTile.onclick = function(){
+  // 第一个格子：+ 号导入
+  var addSlot = document.createElement("div");
+  addSlot.className = "wx-sticker-slot";
+  var addInner = document.createElement("div");
+  addInner.className = "wx-sticker-add-inner";
+  addInner.textContent = "+";
+  addSlot.appendChild(addInner);
+  addSlot.onclick = function(){
     openWxActionSheet([
       {
         label: "相册导入",
@@ -5442,29 +5701,28 @@ function renderWxStickers(){
       }
     ]);
   };
-  grid.appendChild(addTile);
+  grid.appendChild(addSlot);
 
-  (DB.stickers || []).forEach(function(st){
-    if(!st || !st.url) return;
-    var cell = document.createElement("div");
-    cell.className = "wx-sticker-cell";
-    cell.title = st.remark || "";
+  var filtered = (DB.stickers || []).filter(function(st){
+    if(!st || !st.url) return false;
+    var cid = st.catId || "default";
+    return cid === activeStickerCatId;
+  });
+
+  filtered.forEach(function(st){
+    var slot = document.createElement("div");
+    slot.className = "wx-sticker-slot";
+    slot.title = st.remark || "";
+
+    var inner = document.createElement("div");
+    inner.className = "wx-sticker-cell-inner";
     var im = document.createElement("img");
     im.src = st.url;
-    cell.appendChild(im);
-    cell.onclick = function(){
-      if(sending) return;
-      var remark = (st.remark || "表情包").trim();
-      queueUserMessageForAI({
-        who: "me",
-        wxType: "sticker",
-        img: st.url,
-        stickerRemark: remark,
-        text: "「" + remark + "」",
-        time: Date.now()
-      }, "「" + remark + "」");
-    };
-    grid.appendChild(cell);
+    inner.appendChild(im);
+    slot.appendChild(inner);
+
+    attachStickerLongPress(slot, st);
+    grid.appendChild(slot);
   });
 }
 
@@ -5536,6 +5794,7 @@ $("wxStickerBatchConfirm").onclick = function(){
     var cleanRemark = (item.remark || "").trim() || ("表情" + (i + 1));
     DB.stickers.unshift({
       id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) + "_" + i,
+      catId: activeStickerCatId || "default",
       remark: cleanRemark,
       url: item.url
     });
@@ -5571,6 +5830,7 @@ $("wxStickerUrlConfirm").onclick = function(){
     var remark = rest || "表情";
     DB.stickers.unshift({
       id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) + "_" + added,
+      catId: activeStickerCatId || "default",
       remark: remark,
       url: url
     });
@@ -5606,6 +5866,7 @@ $("wxStickerUrlConfirm").onclick = function(){
 
   function startHold(clientX, clientY){
     if(sending) return;
+    pauseSendWaitForTyping();
     active = true;
     startTime = Date.now();
     hoverState = "send";
@@ -5681,7 +5942,7 @@ $("wxStickerUrlConfirm").onclick = function(){
   });
 })();
 
-/* 加号菜单六项功能：相册、拍摄、位置、通话、红包、转账（弹窗均统一为图3样式） */
+/* 加号菜单六项功能 */
 $("wxActAlbum").onclick = function(){
   closeWxDrawers();
   openWxActionSheet([
@@ -6679,7 +6940,6 @@ function makeBotItem(line, chat){
 
   /* WeChat 美化专属富媒体解析 */
   if(isWeChatTheme(chat)){
-    // 1. 表情包：「备注」
     var mSt = s.match(/^「([^」]+)」$/);
     if(mSt && mSt[1].trim()){
       var stObj = findStickerByRemark(mSt[1].trim());
@@ -6697,7 +6957,6 @@ function makeBotItem(line, chat){
       }
     }
 
-    // 2. 语音消息：xx秒 语音消息：内容
     var mVoice = s.match(/^(\d+)\s*秒\s*语音消息\s*[：:]\s*([\s\S]+)$/);
     if(mVoice && mVoice[2].trim()){
       var secNum = Math.max(1, Math.min(60, parseInt(mVoice[1], 10) || 3));
@@ -6715,7 +6974,6 @@ function makeBotItem(line, chat){
       };
     }
 
-    // 3. 文字图：文字内容
     var mTImg = s.match(/^文字图\s*[：:]\s*([\s\S]+)$/);
     if(mTImg && mTImg[1].trim()){
       var ti = mTImg[1].trim();
@@ -6730,7 +6988,6 @@ function makeBotItem(line, chat){
       };
     }
 
-    // 4. 位置：所在位置
     var mLoc = s.match(/^位置\s*[：:]\s*([\s\S]+)$/);
     if(mLoc && mLoc[1].trim()){
       var locStr = mLoc[1].trim();
@@ -6745,7 +7002,6 @@ function makeBotItem(line, chat){
       };
     }
 
-    // 5. 红包：xx元
     var mHb = s.match(/^红包\s*[：:]\s*([0-9.]+)\s*元?$/);
     if(mHb && mHb[1]){
       return {
@@ -6760,7 +7016,6 @@ function makeBotItem(line, chat){
       };
     }
 
-    // 6. 转账：xxx元
     var mTr = s.match(/^转账\s*[：:]\s*([0-9.]+)\s*元?$/);
     if(mTr && mTr[1]){
       var trNum = parseFloat(mTr[1]);
@@ -7185,6 +7440,7 @@ function flushPendingBatch(){
     sendCountdownTimer = null;
   }
   sendWaitLeft = 0;
+  sendWaitPaused = false;
 
   var batch = pendingBatch.slice();
   var targetId = pendingBatchChatId;
@@ -7534,7 +7790,7 @@ $("sExport").onclick = function(){
 function applyPartialImport(payload){
   var updatedSections = [];
   var globalKeys = [
-    "myName", "myId", "myGender", "myRegion", "mySignature", "myPatSuffix", "myAvatar", "momentsCover", "momentsVisibility", "momentsVisibilitySetByUser", "momentsPosts", "userPersonas", "favorites", "stickers",
+    "myName", "myId", "myGender", "myRegion", "mySignature", "myPatSuffix", "myAvatar", "momentsCover", "momentsVisibility", "momentsVisibilitySetByUser", "momentsPosts", "userPersonas", "favorites", "stickers", "stickerCategories",
     "apiUrl", "apiKey", "apiModel", "models",
     "api2Url", "api2Key", "api2Model", "api2Models",
     "userPersona", "showCot", "sendRealTime", "stream",
@@ -7646,6 +7902,5 @@ switchMainTab("chats");
 </script>
 </body>
 </html>
-
 
 
