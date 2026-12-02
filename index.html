@@ -2594,21 +2594,32 @@ function scrollToBottom(){
   });
 }
 
+function handleInputActivityForSendWait(el){
+  if(!pendingBatch.length) return;
+  pauseSendWaitForTyping();
+  var hasText = !!(el && typeof el.value === "string" && el.value.trim().length > 0);
+  if(hasText){
+    clearNoTypingGraceTimer();
+  }else{
+    scheduleNoTypingGraceTimer();
+  }
+}
+
 function bindKeyboardScrollBehavior(){
   ["in", "wxIn"].forEach(function(id){
     var el = $(id);
     if(!el) return;
     el.addEventListener("focus", function(){
       if(id === "wxIn") closeWxDrawers();
-      pauseSendWaitForTyping();
+      handleInputActivityForSendWait(el);
       setTimeout(scrollToBottom, 120);
       setTimeout(scrollToBottom, 320);
     });
     el.addEventListener("click", function(){
-      pauseSendWaitForTyping();
+      handleInputActivityForSendWait(el);
     });
     el.addEventListener("input", function(){
-      pauseSendWaitForTyping();
+      handleInputActivityForSendWait(el);
     });
   });
 
@@ -4990,12 +5001,49 @@ function formatFullRealTime(){
 
 var sendWaitTimer = null;
 var sendCountdownTimer = null;
+var noTypingGraceTimer = null;
 var sendWaitLeft = 0;
 var sendWaitPaused = false;
 var pendingBatch = [];
 var pendingBatchChatId = "";
 
+function getConfiguredSendDelaySec(){
+  return (typeof DB.sendDelay === "number" && !isNaN(DB.sendDelay) && DB.sendDelay >= 0)
+    ? Math.floor(DB.sendDelay)
+    : 5;
+}
+
+function clearNoTypingGraceTimer(){
+  if(noTypingGraceTimer){
+    clearTimeout(noTypingGraceTimer);
+    noTypingGraceTimer = null;
+  }
+}
+
+function scheduleNoTypingGraceTimer(){
+  clearNoTypingGraceTimer();
+  if(!pendingBatch.length) return;
+  noTypingGraceTimer = setTimeout(function(){
+    noTypingGraceTimer = null;
+    if(!pendingBatch.length || sending) return;
+    var activeInput = (document.activeElement === $("wxIn") || document.activeElement === $("in"))
+      ? document.activeElement
+      : null;
+    if(activeInput && (activeInput.value || "").trim().length > 0){
+      return;
+    }
+    var chat = DB.chats.find(function(c){return c.id === pendingBatchChatId;}) || curChat();
+    var delaySec = getConfiguredSendDelaySec();
+    if(delaySec <= 0){
+      flushPendingBatch();
+    }else{
+      startOrRestartSendWait(chat, delaySec);
+    }
+  }, 3000);
+}
+
 function clearSendWait(){
+  clearNoTypingGraceTimer();
   if(sendWaitTimer){
     clearTimeout(sendWaitTimer);
     sendWaitTimer = null;
@@ -5027,6 +5075,7 @@ function pauseSendWaitForTyping(){
 }
 
 function startOrRestartSendWait(chat, delaySec){
+  clearNoTypingGraceTimer();
   if(sendWaitTimer){
     clearTimeout(sendWaitTimer);
     sendWaitTimer = null;
@@ -5059,13 +5108,23 @@ function updateTitleText(){
   if(typingOn){
     t.textContent = "对方正在输入中...";
   }else if(sendWaitPaused && pendingBatch.length > 0){
-    t.textContent = "已暂停发送（输入中）...";
+    t.textContent = "已暂停发送（点击此处发送）";
   }else if(sendWaitLeft > 0){
     t.textContent = "等待发送 (" + sendWaitLeft + "s)...";
   }else{
     t.textContent = curChat().title || "新的聊天";
   }
 }
+
+$("title").style.pointerEvents = "auto";
+$("title").style.cursor = "pointer";
+$("title").onclick = function(e){
+  e.stopPropagation();
+  if(sendWaitPaused && pendingBatch.length > 0 && !sending){
+    flushPendingBatch();
+  }
+};
+
 
 var activeMenuIndex = -1;
 var editingIndex = -1;
@@ -5431,7 +5490,7 @@ function updateWxSendBtnState(){
 
 $("wxIn").oninput = function(){
   updateWxSendBtnState();
-  pauseSendWaitForTyping();
+  handleInputActivityForSendWait(this);
 };
 $("wxIn").addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.isComposing){
@@ -5477,79 +5536,6 @@ function sendWxText(){
 }
 
 /* 表情包分组Tab、1:1正方网格渲染、长按删除/移动与导入 */
-function openStickerCatMenu(cat){
-  if(!cat || !cat.id) return;
-  openWxActionSheet([
-    {
-      label: "重命名分类",
-      action: function(){
-        openTextPrompt("重命名分类", cat.name || "", false, "输入新分类名", function(v){
-          var n = (v || "").trim();
-          if(!n) return;
-          cat.name = n;
-          saveDB();
-          renderWxStickers();
-        });
-      }
-    },
-    {
-      label: "删除分类",
-      danger: true,
-      action: function(){
-        (DB.stickers || []).forEach(function(st){
-          if(st && st.catId === cat.id) st.catId = "default";
-        });
-        DB.stickerCategories = (DB.stickerCategories || []).filter(function(c){ return c.id !== cat.id; });
-        if(activeStickerCatId === cat.id) activeStickerCatId = "default";
-        saveDB();
-        renderWxStickers();
-      }
-    }
-  ]);
-}
-
-function attachStickerCatLongPress(tabEl, cat){
-  var timer = null;
-  var moved = false;
-  var longPressed = false;
-
-  function clearT(){
-    if(timer){ clearTimeout(timer); timer = null; }
-  }
-  function start(){
-    moved = false;
-    longPressed = false;
-    clearT();
-    timer = setTimeout(function(){
-      timer = null;
-      longPressed = true;
-      openStickerCatMenu(cat);
-    }, 450);
-  }
-
-  tabEl.addEventListener("touchstart", start, {passive: true});
-  tabEl.addEventListener("touchmove", function(){ moved = true; clearT(); }, {passive: true});
-  tabEl.addEventListener("touchend", clearT);
-  tabEl.addEventListener("touchcancel", clearT);
-  tabEl.addEventListener("mousedown", function(e){ if(e.button === 0) start(); });
-  tabEl.addEventListener("mousemove", function(){ if(!moved){ moved = true; clearT(); } });
-  tabEl.addEventListener("mouseup", clearT);
-  tabEl.addEventListener("mouseleave", clearT);
-  tabEl.addEventListener("contextmenu", function(e){
-    e.preventDefault();
-    openStickerCatMenu(cat);
-  });
-
-  tabEl.onclick = function(){
-    if(longPressed){
-      longPressed = false;
-      return;
-    }
-    activeStickerCatId = cat.id;
-    renderWxStickers();
-  };
-}
-
 function renderStickerTabs(){
   var tabsWrap = $("wxStickerTabs");
   if(!tabsWrap) return;
@@ -5560,7 +5546,7 @@ function renderStickerTabs(){
     activeStickerCatId = "default";
   }
 
-  // 1. 最左边：默认爱心收藏 Tab
+  // 默认爱心收藏 Tab
   var favTab = document.createElement("div");
   favTab.className = "wx-sticker-tab" + (activeStickerCatId === "default" ? " active" : "");
   favTab.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
@@ -5570,17 +5556,7 @@ function renderStickerTabs(){
   };
   tabsWrap.appendChild(favTab);
 
-  // 2. 中间（爱心右侧）：自定义分类 Tab（新加的排在最前面）
-  DB.stickerCategories.forEach(function(cat){
-    if(!cat || !cat.id) return;
-    var tab = document.createElement("div");
-    tab.className = "wx-sticker-tab" + (activeStickerCatId === cat.id ? " active" : "");
-    tab.textContent = cat.name || "分类";
-    attachStickerCatLongPress(tab, cat);
-    tabsWrap.appendChild(tab);
-  });
-
-  // 3. 最右边：+ 号新建表情分组按钮
+  // 爱心旁边的 + 号：新建表情分组
   var addCatBtn = document.createElement("div");
   addCatBtn.className = "wx-sticker-tab add-cat";
   addCatBtn.textContent = "+";
@@ -5593,13 +5569,56 @@ function renderStickerTabs(){
         id: "cat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
         name: clean
       };
-      DB.stickerCategories.unshift(newCat);
+      DB.stickerCategories.push(newCat);
       activeStickerCatId = newCat.id;
       saveDB();
       renderWxStickers();
     });
   };
   tabsWrap.appendChild(addCatBtn);
+
+  // 自定义分类 Tab
+  DB.stickerCategories.forEach(function(cat){
+    if(!cat || !cat.id) return;
+    var tab = document.createElement("div");
+    tab.className = "wx-sticker-tab" + (activeStickerCatId === cat.id ? " active" : "");
+    tab.textContent = cat.name || "分类";
+    tab.onclick = function(){
+      if(activeStickerCatId === cat.id){
+        openWxActionSheet([
+          {
+            label: "重命名分类",
+            action: function(){
+              openTextPrompt("重命名分类", cat.name || "", false, "输入新分类名", function(v){
+                var n = (v || "").trim();
+                if(!n) return;
+                cat.name = n;
+                saveDB();
+                renderWxStickers();
+              });
+            }
+          },
+          {
+            label: "删除此分类（表情移回默认）",
+            danger: true,
+            action: function(){
+              (DB.stickers || []).forEach(function(st){
+                if(st && st.catId === cat.id) st.catId = "default";
+              });
+              DB.stickerCategories = DB.stickerCategories.filter(function(c){ return c.id !== cat.id; });
+              activeStickerCatId = "default";
+              saveDB();
+              renderWxStickers();
+            }
+          }
+        ]);
+        return;
+      }
+      activeStickerCatId = cat.id;
+      renderWxStickers();
+    };
+    tabsWrap.appendChild(tab);
+  });
 
   if(activeStickerCatId === "default"){
     $("wxStickerCatTitle").textContent = "添加的单个表情";
@@ -5608,7 +5627,6 @@ function renderStickerTabs(){
     $("wxStickerCatTitle").textContent = curCatObj ? curCatObj.name : "添加的单个表情";
   }
 }
-
 
 function openStickerManageSheet(st){
   if(!st) return;
@@ -7471,7 +7489,9 @@ function runReply(chat, t, opts){
   });
 }
 
+
 function flushPendingBatch(){
+  clearNoTypingGraceTimer();
   if(sendWaitTimer){
     clearTimeout(sendWaitTimer);
     sendWaitTimer = null;
