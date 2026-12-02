@@ -657,7 +657,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .sr-item-hd{font-size:12px;color:var(--sub);display:flex;justify-content:space-between}
 .sr-item-tx{font-size:14px;color:#eee;line-height:1.45;word-break:break-word}
 .sr-empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 0}
-#momentsProfileView.other-mode .prof-day-row,#momentsProfileView.other-mode .cover-change-btn,#momentsProfileView.other-mode #profCustomVisHint{display:none!important}
+#momentsProfileView.other-mode .prof-day-row,#momentsProfileView.other-mode #profCustomVisHint{display:none!important}
 .mom-feed-av{cursor:pointer}
 .mom-feed-imgs.four{max-width:198px}
 .prof-hist-row{display:flex;gap:12px;padding:10px 16px;align-items:flex-start}
@@ -680,6 +680,20 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .prof-hist-meta{font-size:11.5px;color:#7c9ac4;margin-top:4px}
 .prof-hist-priv{font-size:11px;color:#8e8e93;margin-left:6px}
 .prof-hist-row.sep{border-top:1px solid #222225;margin-top:6px}
+#contactProfileView{background:#161616}
+.cp-top{display:flex;gap:16px;padding:18px 20px 24px;align-items:flex-start}
+.cp-av{width:64px;height:64px;border-radius:8px;background:#2f2f32 center/cover;display:flex;align-items:center;justify-content:center;font-size:24px;color:#ddd;flex:none}
+.cp-name{font-size:22px;font-weight:600;color:#f2f2f2;word-break:break-all;line-height:1.25}
+.cp-sub{font-size:14px;color:#8e8e93;margin-top:5px;word-break:break-all}
+.cp-gap{height:10px;background:#0f0f10}
+.cp-row{display:flex;align-items:center;gap:14px;padding:16px 20px;background:#1c1c1e;cursor:pointer}
+.cp-row:active,.cp-act:active{background:#26262a}
+.cp-row-title{font-size:16px;color:#f2f2f2;width:62px;flex:none}
+.cp-thumbs{flex:1;display:flex;gap:6px;overflow:hidden;min-height:56px;align-items:center}
+.cp-thumb{width:56px;height:56px;border-radius:3px;background:#2a2a2e center/cover;flex:none;font-size:10px;line-height:1.3;color:#aaa;overflow:hidden;padding:4px;word-break:break-all}
+.cp-arrow{color:#6a6a70;font-size:20px;flex:none}
+.cp-act{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:#1c1c1e;color:#7c9ac4;font-size:16px;cursor:pointer;border-top:1px solid #262629}
+.cp-act svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .mom-feed-item{
   display:flex;gap:11px;padding:14px 16px;
   border-bottom:1px solid #222225;background:#111111
@@ -1113,6 +1127,10 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
             <input type="text" id="pCharName" placeholder="">
           </label>
           <label>
+            <span>对方微信号 / ID（选填）</span>
+            <input type="text" id="pCharId" placeholder="">
+          </label>
+          <label>
             <span>对方的人设</span>
             <textarea id="pCharPersona" placeholder=""></textarea>
           </label>
@@ -1412,6 +1430,42 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
           </div>
         </div>
         <div id="momFeedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 联系人详情页（点对方头像进入） ==================== -->
+  <div id="contactProfileView" class="view">
+    <header class="wx-header">
+      <button type="button" class="ib back-btn" id="backFromContactBtn" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </header>
+    <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column">
+      <div class="wx-pull-bg">继续下拉</div>
+      <div class="wx-scroll-inner">
+        <div class="cp-top">
+          <div class="cp-av" id="cpAvatar">对</div>
+          <div style="min-width:0">
+            <div class="cp-name" id="cpName">对方</div>
+            <div id="cpSubs"></div>
+          </div>
+        </div>
+        <div class="cp-gap"></div>
+        <div class="cp-row" id="cpMomentsRow">
+          <div class="cp-row-title">朋友圈</div>
+          <div class="cp-thumbs" id="cpThumbs"></div>
+          <div class="cp-arrow">›</div>
+        </div>
+        <div class="cp-gap"></div>
+        <div class="cp-act" id="cpSendBtn">
+          <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"/></svg>
+          <span>发消息</span>
+        </div>
+        <div class="cp-act" id="cpCallBtn">
+          <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+          <span>音视频通话</span>
+        </div>
       </div>
     </div>
   </div>
@@ -2662,7 +2716,7 @@ $("backToChatBtn").onclick = function(){
   updateTitleText();
 };
 $("infoAvatarItem").onclick = function(){
-  openCharMoments(curChat(), "chatInfoView");
+  openContactProfile(curChat(), "chatInfoView");
 };
 $("infoStartGroupBtn").onclick = function(){
   alert("群聊功能暂未开放");
@@ -2859,6 +2913,7 @@ function fillPersonaView(){
   var chat = curChat();
   $("pChatTitle").value = chat.title || "";
   $("pCharName").value = chat.name || "";
+  $("pCharId").value = chat.charId || "";
   $("pCharPersona").value = chat.charPersona || "";
   $("pCharPatSuffix").value = chat.charPatSuffix || "";
   $("pSummaryText").value = chat.summary || "";
@@ -2870,6 +2925,7 @@ function savePersonaFields(){
   var n = $("pCharName").value.trim();
   chat.title = t || chat.title || "新的聊天";
   chat.name = n || chat.name || "对方";
+  chat.charId = $("pCharId").value.trim();
   chat.charPersona = $("pCharPersona").value;
   var suf = $("pCharPatSuffix").value.trim();
   chat.charPatSuffix = suf;
@@ -2909,6 +2965,78 @@ $("avfile").onchange = function(){
     renderWxContacts();
     redraw();
   }, 400);
+};
+
+
+/* ==================== 联系人详情页 ==================== */
+var contactProfileBack = "chatView";
+var contactProfileChat = null;
+
+function chatRemark(c){
+  var t = ((c && c.title) || "").trim();
+  var n = ((c && c.name) || "").trim();
+  if(!t || t === "新的聊天" || t === n) return "";
+  return t;
+}
+
+function botPostsOf(chat){
+  return (DB.momentsPosts || []).filter(function(p){
+    if(!p || p.isFromUser !== false || p.privacy === "私密") return false;
+    return p.chatId ? p.chatId === chat.id : p.author === chat.name;
+  });
+}
+
+function renderContactProfile(){
+  var c = contactProfileChat;
+  if(!c) return;
+  dedupeMomentComments();
+  setBgOrText($("cpAvatar"), c.avatar, (c.name || "?").charAt(0));
+  var remark = chatRemark(c);
+  var nick = c.name || "对方";
+  var id = (c.charId || "").trim();
+  $("cpName").textContent = remark || nick;
+  var sub = $("cpSubs");
+  sub.innerHTML = "";
+  function line(t){
+    var d = document.createElement("div");
+    d.className = "cp-sub";
+    d.textContent = t;
+    sub.appendChild(d);
+  }
+  if(remark) line("昵称: " + nick);
+  if(id) line("微信号: " + id);
+
+  var th = $("cpThumbs");
+  th.innerHTML = "";
+  botPostsOf(c).slice(0, 4).forEach(function(p){
+    var t = document.createElement("div");
+    t.className = "cp-thumb";
+    var imgs = Array.isArray(p.imgs) ? p.imgs.filter(Boolean) : (p.img ? [p.img] : []);
+    if(imgs.length) t.style.backgroundImage = "url(" + imgs[0] + ")";
+    else t.textContent = (p.content || p.textImg || "").slice(0, 14);
+    th.appendChild(t);
+  });
+}
+
+function openContactProfile(chat, backViewId){
+  if(!chat) return;
+  contactProfileChat = chat;
+  contactProfileBack = backViewId || "chatView";
+  renderContactProfile();
+  showView("contactProfileView", "enter");
+}
+
+$("backFromContactBtn").onclick = function(){
+  showView(contactProfileBack || "chatView", "exit");
+};
+$("cpMomentsRow").onclick = function(){
+  if(contactProfileChat) openCharMoments(contactProfileChat, "contactProfileView");
+};
+$("cpSendBtn").onclick = function(){
+  if(contactProfileChat) openChatRoom(contactProfileChat.id);
+};
+$("cpCallBtn").onclick = function(){
+  alert("音视频通话暂未开放");
 };
 
 /* ==================== 个人资料 / 我的人设（补回） ==================== */
@@ -3127,6 +3255,27 @@ function dedupeMomentComments(){
     });
     if(out.length !== post.comments.length) post.comments = out;
   });
+  var posts = DB.momentsPosts || [];
+  var keep = [];
+  posts.forEach(function(pp){
+    if(!pp || pp.isFromUser !== false){ keep.push(pp); return; }
+    var di = -1;
+    for(var i = 0; i < keep.length; i++){
+      var q = keep[i];
+      if(!q || q.isFromUser !== false) continue;
+      if((q.chatId || q.author) !== (pp.chatId || pp.author)) continue;
+      if(Math.abs((q.time || 0) - (pp.time || 0)) > 15 * 60000) continue;
+      var a = String(pp.content || ""), b = String(q.content || "");
+      if(!a && !b) continue;
+      if(a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0){ di = i; break; }
+    }
+    if(di === -1) keep.push(pp);
+    else{
+      if(String(pp.content || "").length > String(keep[di].content || "").length) keep[di] = pp;
+      changed = true;
+    }
+  });
+  if(keep.length !== posts.length) DB.momentsPosts = keep;
   if(changed) saveDB();
 }
 
@@ -3170,7 +3319,7 @@ function renderMomentsFeed(){
     av.onclick = function(){
       if(post.isFromUser === false){
         var pc = findChatForPost(post);
-        if(pc) openCharMoments(pc, "momentsFeedView");
+        if(pc) openContactProfile(pc, "momentsFeedView");
       }else{
         openMomentsProfile("momentsFeedView", false);
       }
@@ -3304,6 +3453,7 @@ function escapeHtml(str){
 }
 
 var coverExpanded = null;
+var coverEditChat = null;
 function expandCover(hero){
   if(coverExpanded) return;
   var sc = (hero.id === "momFeedCover") ? $("momFeedScroll") : $("momProfScroll");
@@ -3349,6 +3499,7 @@ bindCover("momProfCover", "momProfUserAv");
 Array.prototype.forEach.call(document.querySelectorAll(".cover-change-btn"), function(btn){
   btn.onclick = function(ev){
     ev.stopPropagation();
+    coverEditChat = (btn.closest && btn.closest("#momProfCover") && profTarget) ? profTarget : null;
     $("momCoverFile").click();
   };
 });
@@ -3357,7 +3508,9 @@ $("momCoverFile").onchange = function(){
   this.value = "";
   if(!f) return;
   readImg(f, function(d){
-    DB.momentsCover = d;
+    if(coverEditChat) coverEditChat.momentsCover = d;
+    else DB.momentsCover = d;
+    coverEditChat = null;
     saveDB();
     renderMomentsProfile();
     renderMomentsFeed();
@@ -3462,7 +3615,7 @@ function renderMomentsProfile(){
     showAv = profTarget.avatar || "";
     $("momProfUserName").textContent = showName;
     applyAvatarStyle($("momProfUserAv"), showAv, showName.charAt(0));
-    applyCoverStyle($("momProfCover"), "");
+    applyCoverStyle($("momProfCover"), profTarget.momentsCover || "");
     $("momProfUserSig").textContent = "";
   }else{
     showName = DB.myName || "用户";
@@ -3999,7 +4152,7 @@ function avatarEl(chat){
     }
     a._tapTimer = setTimeout(function(){
       a._tapTimer = null;
-      openCharMoments(chat, "chatView");
+      openContactProfile(chat, "chatView");
     }, 260);
   };
   return a;
@@ -4677,9 +4830,9 @@ function applyMomentInteractionFromReply(rawText, chat){
   pendingMomentNotifyPostId = "";
 }
 
-function extractAndPublishMomentFromReply(rawText, chat){
+function extractAndPublishMomentFromReply(rawText, chat, dry){
   if(!rawText || !rawText.trim()) return rawText || "";
-  applyMomentInteractionFromReply(rawText, chat);
+  if(!dry) applyMomentInteractionFromReply(rawText, chat);
 
   var idx = rawText.search(/是否发布朋友圈\s*[：:]/);
   if(idx === -1) return rawText;
@@ -4689,7 +4842,7 @@ function extractAndPublishMomentFromReply(rawText, chat){
 
   var flagMatch = momPart.match(/是否发布朋友圈\s*[：:]\s*([^\r\n]+)/);
   var flagVal = flagMatch ? flagMatch[1].trim() : "";
-  if(/^是/.test(flagVal)){
+  if(/^是/.test(flagVal) && !dry){
     var pubMatch = momPart.match(/发布内容\s*[：:]\s*([^\r\n]*)/);
     var content = pubMatch ? pubMatch[1].trim() : "";
 
@@ -4733,7 +4886,12 @@ function extractAndPublishMomentFromReply(rawText, chat){
       if(likeCount < 1) likeCount = 1;
     }
 
-    if(content || textImg){
+    var dupPost = (DB.momentsPosts || []).some(function(q){
+      return q && q.isFromUser === false && q.chatId === chat.id &&
+        (q.content || "") === content && (q.textImg || "") === textImg &&
+        Date.now() - (q.time || 0) < 180000;
+    });
+    if((content || textImg) && !dupPost){
       if(!Array.isArray(DB.momentsPosts)) DB.momentsPosts = [];
       DB.momentsPosts.unshift({
         id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -4762,7 +4920,7 @@ function extractAndPublishMomentFromReply(rawText, chat){
   return chatPart;
 }
 
-function parseThinkAndLines(rawObj, chat){
+function parseThinkAndLines(rawObj, chat, dry){
   var extraThought = (rawObj && rawObj.thought) ? rawObj.thought : "";
   var raw = (rawObj && rawObj.text) ? rawObj.text : "";
   var collectedThinks = [];
@@ -4779,7 +4937,7 @@ function parseThinkAndLines(rawObj, chat){
     return "";
   });
 
-  cleaned = extractAndPublishMomentFromReply(cleaned, chat || curChat());
+  cleaned = extractAndPublishMomentFromReply(cleaned, chat || curChat(), !!dry);
 
   var lines = cleaned
     .split(/\r?\n+/)
@@ -5141,7 +5299,7 @@ function requestChatReplyStream(chat, userText, onLine){
   var finalThink = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
 
   function flush(isEnd){
-    var parsed = parseThinkAndLines({thought: rawThought.trim(), text: rawText}, chat);
+    var parsed = parseThinkAndLines({thought: rawThought.trim(), text: rawText}, chat, !isEnd);
     var lines = parsed.lines;
     var ready = isEnd ? lines.length : Math.max(0, lines.length - 1);
     for(; emitted < ready; emitted++){
