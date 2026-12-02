@@ -396,10 +396,10 @@ footer{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(-
       <input type="password" id="sApi2Key" placeholder="没设就留空">
     </label>
     <label>
-      <span>副 API 模型</span>
+      <span>选择 / 填写副 API 模型</span>
       <div class="inline-row">
-        <input type="text" id="sApi2Model" list="api2ModelList" placeholder="拉取后点输入框选择，或手动填写">
-        <datalist id="api2ModelList"></datalist>
+        <select id="sModel2Select" style="display:none"></select>
+        <input type="text" id="sApi2Model" placeholder="点击右侧拉取或手动填写模型名">
         <button type="button" class="btn sm" id="fetchModels2Btn">拉取模型</button>
       </div>
       <div class="status-tip" id="model2Status"></div>
@@ -488,6 +488,8 @@ function makeChat(title, name){
     name: name || "对方",
     avatar: "",
     charPersona: "",
+    summary: "",
+    roundCount: 0,
     msgs: []
   };
 }
@@ -508,7 +510,7 @@ var DEFAULT_SUM1 = [
   "字数在200字以内"
 ].join("\n");
 var SUM_EVERY = 30;
-var TIME_GAP_MS = 5 * 60 * 1000; /* 超过5分钟显示微信时间分隔条 */
+var TIME_GAP_MS = 5 * 60 * 1000;
 
 var DB = {
   activeId: "",
@@ -1877,15 +1879,50 @@ $("streamToggle").onclick = function(){
   saveDB();
 };
 
-function fillApi2List(){
-  var dl = $("api2ModelList");
-  dl.innerHTML = "";
-  (DB.api2Models || []).forEach(function(id){
-    var o = document.createElement("option");
-    o.value = id;
-    dl.appendChild(o);
-  });
+function syncModel2SelectUI(){
+  var sel = $("sModel2Select");
+  var inp = $("sApi2Model");
+  if(DB.api2Models && DB.api2Models.length){
+    sel.innerHTML = "";
+    DB.api2Models.forEach(function(m){
+      var opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m;
+      sel.appendChild(opt);
+    });
+    var customOpt = document.createElement("option");
+    customOpt.value = "__custom__";
+    customOpt.textContent = "手动输入模型...";
+    sel.appendChild(customOpt);
+
+    sel.style.display = "block";
+    if(DB.api2Model && DB.api2Models.indexOf(DB.api2Model) !== -1){
+      sel.value = DB.api2Model;
+      inp.style.display = "none";
+    }else if(DB.api2Model){
+      sel.value = "__custom__";
+      inp.style.display = "block";
+    }else{
+      sel.value = DB.api2Models[0];
+      inp.value = DB.api2Models[0];
+      inp.style.display = "none";
+    }
+  }else{
+    sel.style.display = "none";
+    inp.style.display = "block";
+  }
 }
+
+$("sModel2Select").onchange = function(){
+  var v = this.value;
+  if(v === "__custom__"){
+    $("sApi2Model").style.display = "block";
+    $("sApi2Model").focus();
+  }else{
+    $("sApi2Model").value = v;
+    $("sApi2Model").style.display = "none";
+  }
+};
 
 $("fetchModels2Btn").onclick = function(){
   var url = $("sApi2Url").value.trim();
@@ -1893,14 +1930,18 @@ $("fetchModels2Btn").onclick = function(){
   var tip = $("model2Status");
   var btn = $("fetchModels2Btn");
   tip.className = "status-tip";
-  tip.textContent = "拉取中…";
+  tip.textContent = "正在连接并拉取模型...";
   btn.disabled = true;
   fetchModelsFromServer(url, key).then(function(ids){
     DB.api2Models = ids;
+    if(!DB.api2Model || ids.indexOf(DB.api2Model) === -1){
+      DB.api2Model = ids[0];
+      $("sApi2Model").value = ids[0];
+    }
+    syncModel2SelectUI();
     saveDB();
-    fillApi2List();
     tip.className = "status-tip ok";
-    tip.textContent = "拉取成功，共 " + ids.length + " 个模型，点上方输入框可选择";
+    tip.textContent = "拉取成功，共 " + ids.length + " 个模型";
   }).catch(function(err){
     tip.className = "status-tip err";
     tip.textContent = "拉取失败：" + (err && err.message ? err.message : "请检查链接或端口");
@@ -2049,7 +2090,6 @@ function syncPanelFromDB(){
   $("sApi2Url").value = DB.api2Url || "";
   $("sApi2Key").value = DB.api2Key || "";
   $("sApi2Model").value = DB.api2Model || "";
-  fillApi2List();
   $("model2Status").textContent = "";
   $("model2Status").className = "status-tip";
   $("sSummaryText").value = chat.summary || "";
@@ -2066,6 +2106,7 @@ function syncPanelFromDB(){
   syncSendTimeUI();
   syncStreamUI();
   syncModelSelectUI();
+  syncModel2SelectUI();
 }
 
 function collectPanelToDB(){
@@ -2081,7 +2122,11 @@ function collectPanelToDB(){
   DB.userPersona = $("sUserPersona").value;
   DB.api2Url = $("sApi2Url").value.trim();
   DB.api2Key = $("sApi2Key").value.trim();
-  DB.api2Model = $("sApi2Model").value.trim();
+  if($("sModel2Select").style.display !== "none" && $("sModel2Select").value !== "__custom__"){
+    DB.api2Model = $("sModel2Select").value;
+  }else{
+    DB.api2Model = $("sApi2Model").value.trim();
+  }
   chat.summary = $("sSummaryText").value;
   DB.cotPrompt = $("sCotPrompt").value.trim() || DEFAULT_COT;
   var rawDelay = parseInt($("sSendDelay").value, 10);
@@ -2141,7 +2186,56 @@ $("sExport").onclick = function(){
   }
 };
 
-/* 导入资料 */
+/* 导入资料：仅覆盖文件中提供的字段与聊天记录，其余现有设置/对话保留不动 */
+function applyPartialImport(payload){
+  var updatedSections = [];
+  var globalKeys = [
+    "apiUrl", "apiKey", "apiModel", "models",
+    "api2Url", "api2Key", "api2Model", "api2Models",
+    "userPersona", "showCot", "sendRealTime", "stream",
+    "sendDelay", "sumMode", "sumPrompt3", "sumPrompt1", "cotPrompt"
+  ];
+  var hasAnyGlobal = false;
+  globalKeys.forEach(function(k){
+    if(Object.prototype.hasOwnProperty.call(payload, k) && payload[k] !== undefined && payload[k] !== null){
+      if(typeof payload[k] === "string" && !payload[k].trim()) return;
+      if(Array.isArray(payload[k]) && !payload[k].length) return;
+      DB[k] = payload[k];
+      hasAnyGlobal = true;
+    }
+  });
+  if(hasAnyGlobal) updatedSections.push("设置/人设");
+
+  if(Array.isArray(payload.chats) && payload.chats.length){
+    var targetChat = curChat();
+    var primaryImported = payload.chats.find(function(c){return c && c.id === payload.activeId;}) || payload.chats[0];
+
+    if(primaryImported && Array.isArray(primaryImported.msgs)){
+      targetChat.msgs = primaryImported.msgs.slice();
+      if(typeof primaryImported.title === "string" && primaryImported.title.trim()) targetChat.title = primaryImported.title.trim();
+      if(typeof primaryImported.name === "string" && primaryImported.name.trim()) targetChat.name = primaryImported.name.trim();
+      if(typeof primaryImported.avatar === "string" && primaryImported.avatar.trim()) targetChat.avatar = primaryImported.avatar;
+      if(typeof primaryImported.charPersona === "string" && primaryImported.charPersona.trim()) targetChat.charPersona = primaryImported.charPersona;
+      if(typeof primaryImported.summary === "string" && primaryImported.summary.trim()) targetChat.summary = primaryImported.summary;
+      if(typeof primaryImported.roundCount === "number") targetChat.roundCount = primaryImported.roundCount;
+      updatedSections.push("当前聊天记录（" + targetChat.msgs.length + " 条）");
+    }
+
+    payload.chats.forEach(function(c){
+      if(!c || c === primaryImported || !Array.isArray(c.msgs)) return;
+      var exists = DB.chats.some(function(existing){return existing.id === c.id;});
+      if(!exists){
+        var clone = Object.assign(makeChat(c.title || "导入聊天", c.name || "对方"), c);
+        clone.id = c.id || ("c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+        DB.chats.push(clone);
+      }
+    });
+  }
+
+  ensureSumDefaults();
+  return updatedSections;
+}
+
 $("sImport").onclick = function(){
   $("importFile").click();
 };
@@ -2155,42 +2249,22 @@ $("importFile").onchange = function(){
     try{
       var parsed = JSON.parse(reader.result);
       var payload = (parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed;
-      if(!payload || !Array.isArray(payload.chats) || !payload.chats.length){
-        alert("导入失败：文件里没有找到有效的聊天记录与资料。");
+      if(!payload || typeof payload !== "object"){
+        alert("导入失败：文件格式无效。");
         return;
       }
-      if(!confirm("导入资料会覆盖当前的聊天记录、API 与人设设置，确定导入吗？")) return;
 
       clearSendWait();
-      DB = Object.assign({
-        activeId: "",
-        apiUrl: "",
-        apiKey: "",
-        apiModel: "",
-        models: [],
-        userPersona: "",
-        cotEnabled: true,
-        showCot: true,
-        sendRealTime: true,
-        sendDelay: 5,
-        cotPrompt: DEFAULT_COT,
-        chats: []
-      }, payload);
-
-      DB.cotEnabled = true;
-      if(typeof DB.showCot !== "boolean") DB.showCot = true;
-      if(typeof DB.sendRealTime !== "boolean") DB.sendRealTime = true;
-      if(!DB.cotPrompt || !DB.cotPrompt.trim()) DB.cotPrompt = DEFAULT_COT;
-      if(!Array.isArray(DB.models)) DB.models = [];
-      ensureSumDefaults();
-      if(!DB.chats.some(function(c){return c.id === DB.activeId;})){
-        DB.activeId = DB.chats[0].id;
+      var sections = applyPartialImport(payload);
+      if(!sections.length){
+        alert("导入失败：文件中没有找到可覆盖的资料内容。");
+        return;
       }
 
       saveDB();
       syncPanelFromDB();
       redraw();
-      alert("资料导入成功！已恢复 " + DB.chats.length + " 个聊天会话及 API 设置。");
+      alert("已局部导入：" + sections.join("、") + "（其余未涉及的设置与聊天会话已保留）。");
     }catch(err){
       alert("导入失败：JSON 文件格式错误。");
     }
