@@ -32,7 +32,7 @@ header h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:center;white
 .ib svg{width:23px;height:23px;fill:currentColor}
 
 /* 紧凑聊天列表 */
-#msgs{flex:1;overflow-y:auto;padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px}
+#msgs{flex:1;overflow-y:auto;padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
 .row{display:flex;align-items:flex-end;gap:8px;max-width:100%;position:relative;transition:opacity .15s}
 .row.grouped{margin-top:-5px}
 .row.me{justify-content:flex-end}
@@ -49,33 +49,33 @@ header h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:center;white
 /* 对方分组第一条上方小名字 */
 .sender-name{font-size:11.5px;color:var(--sub);margin:0 0 1px 10px;line-height:1.2}
 
-/* 图2同款 iMessage 圆角胶囊气泡 + 尾角 */
+/* 还原标准 iMessage 圆角胶囊气泡 + 平滑弯曲小尾巴 */
 .b{
-  max-width:100%;padding:7px 13px;border-radius:18px;font-size:15px;line-height:1.38;
+  max-width:100%;min-width:34px;padding:7px 12px;border-radius:19px;
+  font-size:15px;line-height:1.36;text-align:left;
   white-space:pre-wrap;word-break:break-word;position:relative;
   user-select:none;-webkit-user-select:none
 }
+.b.short-one{text-align:center;padding:7px 11px}
 .me .b{background:var(--blue);color:#fff}
 .bot .b{background:var(--bot);color:#fff}
 
-/* 尾角（仅同组最后一条气泡显示） */
+/* 尾角（仅同组最后一条气泡显示，左右边线顺滑延伸出小弯钩） */
 .b.tail::after{
-  content:"";position:absolute;bottom:0;width:11px;height:14px;pointer-events:none;
-  background-repeat:no-repeat;background-size:11px 14px
+  content:"";position:absolute;bottom:0;width:16px;height:18px;pointer-events:none;
+  background-repeat:no-repeat;background-size:16px 18px
 }
-.me .b.tail{border-bottom-right-radius:14px}
 .me .b.tail::after{
   right:-5px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14'%3E%3Cpath d='M0 0v14c3.5 0 7.5-1.2 11-3.2C7.2 9.4 5.2 6.2 5.2 0H0z' fill='%230a84ff'/%3E%3C/svg%3E")
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M11 0v8.5c0 4.2 1.7 7.2 4.6 8.8.4.2.3.7-.2.7-3.4 0-6.2-.9-8.3-2.5C5.2 16.9 2.8 18 0 18V0h11z' fill='%230a84ff'/%3E%3C/svg%3E")
 }
-.bot .b.tail{border-bottom-left-radius:14px}
 .bot .b.tail::after{
   left:-5px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14'%3E%3Cpath d='M11 0v14C7.5 14 3.5 12.8 0 10.8 3.8 9.4 5.8 6.2 5.8 0H11z' fill='%23262629'/%3E%3C/svg%3E")
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M5 0v8.5c0 4.2-1.7 7.2-4.6 8.8-.4.2-.3.7.2.7 3.4 0 6.2-.9 8.3-2.5 1.9 1.4 4.3 2.5 7.1 2.5V0H5z' fill='%23262629'/%3E%3C/svg%3E")
 }
 
-.b img{display:block;max-width:100%;border-radius:13px;pointer-events:none}
-.b.pic{padding:3px}
+.b img{display:block;max-width:100%;border-radius:14px;pointer-events:none}
+.b.pic{padding:3px;min-width:0}
 .b.pic.tail::after{display:none}
 
 /* 思维链独立行 */
@@ -294,7 +294,7 @@ footer{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(-
 <input type="file" id="avfile" accept="image/*" hidden>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
-<!-- 长按操作菜单（定位在消息正下方） -->
+<!-- 长按操作菜单 -->
 <div id="msgMenuMask">
   <div id="msgMenu">
     <button type="button" id="actQuote">引用</button>
@@ -318,7 +318,7 @@ footer{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(-
   </div>
 </div>
 
-<!-- 左上角抽屉：仅切换聊天 + 新增聊天 -->
+<!-- 左上角抽屉 -->
 <div id="drawerMask">
   <aside id="drawer" aria-label="切换聊天">
     <div class="drawer-hd">
@@ -329,7 +329,7 @@ footer{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(-
   </aside>
 </div>
 
-<!-- 右上角设置弹窗 -->
+<!-- 总结提示词编辑弹窗 -->
 <div id="sumModal">
   <div id="sumEditBox">
     <h3 id="sumEditTitle">编辑总结提示词</h3>
@@ -342,6 +342,7 @@ footer{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(-
   </div>
 </div>
 
+<!-- 右上角设置弹窗 -->
 <div id="sheet">
   <div id="panel">
     <div class="panel-hd">
@@ -567,7 +568,7 @@ var $ = function(i){return document.getElementById(i);};
 var box = $("msgs");
 var sending = false;
 
-/* 发送防抖队列（等待几秒以便用户连续发送多条消息） */
+/* 发送防抖队列 */
 var sendWaitTimer = null;
 var sendCountdownTimer = null;
 var sendWaitLeft = 0;
@@ -935,7 +936,11 @@ function render(m, chat, index){
     im.src = m.img;
     b.appendChild(im);
   }else{
-    b.textContent = m.text;
+    var txtStr = m.text || "";
+    if(txtStr.length <= 2 && txtStr.indexOf("\n") === -1){
+      b.classList.add("short-one");
+    }
+    b.textContent = txtStr;
   }
   attachLongPress(b, index);
   col.appendChild(b);
