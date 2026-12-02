@@ -453,7 +453,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
   padding:16px 14px 28px;display:flex;flex-direction:column;gap:8px
 }
 
-#myProfileView,#myPersonasView,#favView,#globalSettingsView,#personaView{background:var(--bg)}
+#myProfileView,#myPersonasView,#favView,#globalSettingsView,#personaView,#momentsPrivacyView{background:var(--bg)}
 
 .page-scroll-body{
   flex:1;overflow-y:auto;padding:12px 14px 28px;
@@ -476,7 +476,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 }
 .p-card input:focus,.p-card select:focus,.p-card textarea:focus{border-color:var(--blue)}
 .p-card textarea{min-height:88px;resize:vertical;line-height:1.48}
-.p-card textarea.cot-area{min-height:165px;font-size:13px}
+.p-card textarea.cot-area{min-height:210px;font-size:13px}
 
 .persona-item-card{
   background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -590,6 +590,212 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .theme-opt-info{display:flex;flex-direction:column;gap:3px}
 .theme-opt-name{font-size:14.5px;font-weight:600;color:#fff}
 .theme-opt-desc{font-size:12px;color:#8e8e93}
+
+/* ==================== 朋友圈样式 ==================== */
+#momentsFeedView,#momentsProfileView,#momentsTextComposerView{background:#111111}
+
+.mom-float-header{
+  position:absolute;top:0;left:0;right:0;z-index:12;
+  height:48px;padding:0 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(0,0,0,.52),rgba(0,0,0,0));
+  pointer-events:none
+}
+.mom-float-header .ib,.mom-float-header .wx-icon-btn{
+  pointer-events:auto;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))
+}
+
+.mom-cover-hero{
+  position:relative;width:100%;height:265px;
+  background:linear-gradient(155deg,#091b52 0%,#143996 52%,#0c1738 100%) center/cover;
+  flex:none;margin-bottom:32px;cursor:pointer
+}
+.mom-cover-hero.compact{height:225px;margin-bottom:36px}
+.mom-hero-user{
+  position:absolute;right:16px;bottom:-22px;
+  display:flex;align-items:flex-end;gap:12px
+}
+.mom-hero-name{
+  font-size:17px;font-weight:600;color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.75);margin-bottom:28px;
+  max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.mom-hero-av{
+  width:68px;height:68px;border-radius:10px;
+  background:#2f2f32 center/cover;border:2px solid #1e1e1e;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:600;color:#fff;cursor:pointer;flex:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.45)
+}
+.mom-hero-sig{
+  position:absolute;right:16px;bottom:-42px;
+  font-size:12px;color:#8e8e93;max-width:240px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right
+}
+
+.mom-cover-hero{transition:height .4s cubic-bezier(.22,.72,.35,1)}
+.pull-scroll.cover-open{touch-action:none}
+.mom-cover-hero.expanded,.mom-cover-hero.compact.expanded{height:78vh;height:78dvh;cursor:default}
+.mom-cover-hero .mom-hero-user,.mom-cover-hero .mom-hero-sig{transition:opacity .22s ease}
+.mom-cover-hero.expanded .mom-hero-user,.mom-cover-hero.expanded .mom-hero-sig{opacity:0;pointer-events:none}
+.cover-change-btn{
+  position:absolute;right:18px;bottom:18px;z-index:5;
+  background:rgba(30,30,34,.55);border:0;
+  border-radius:10px;padding:8px 10px;color:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:12px;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .25s ease .12s
+}
+.mom-cover-hero.expanded .cover-change-btn{opacity:1;pointer-events:auto}
+.cover-change-btn:active{background:rgba(55,55,60,.95)}
+
+.fav-item{margin:10px 14px;padding:12px 14px;background:#1c1c1f;border:1px solid #2d2d32;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.fav-text{font-size:14.5px;line-height:1.5;color:#f2f2f2;white-space:pre-wrap;word-break:break-word}
+.fav-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#78787c}
+.fav-del{background:#222226;border:0;border-radius:5px;color:#9da3b0;font-size:12px;padding:3px 10px;cursor:pointer;font-family:inherit}
+.mom-feed-item{
+  display:flex;gap:11px;padding:14px 16px;
+  border-bottom:1px solid #222225;background:#111111
+}
+.mom-feed-av{
+  width:40px;height:40px;border-radius:6px;
+  background:#2f2f32 center/cover;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:600;color:#ddd
+}
+.mom-feed-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mom-feed-author{font-size:14.5px;font-weight:600;color:#6d8db8}
+.mom-feed-text{font-size:14.5px;line-height:1.45;color:#f2f2f2;white-space:pre-wrap;word-break:break-word}
+.mom-text-card{
+  background:#1c1c1f;border:1px solid #2d2d32;border-radius:8px;
+  padding:11px 12px;font-size:13.5px;line-height:1.45;color:#dcdce2;
+  white-space:pre-wrap;word-break:break-word
+}
+.mom-feed-imgs{display:flex;flex-wrap:wrap;gap:6px}
+.mom-feed-img{
+  max-width:220px;max-height:220px;border-radius:6px;
+  object-fit:cover;display:block;border:1px solid #28282c
+}
+.mom-feed-imgs.multi .mom-feed-img{width:96px;height:96px;max-width:none;max-height:none}
+.mom-feed-loc{font-size:11.5px;color:#6d8db8}
+.mom-feed-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:2px;font-size:12px;color:#78787c
+}
+.mom-feed-acts{display:flex;align-items:center;gap:10px}
+.mom-act-btn{
+  background:#222226;border:0;border-radius:5px;color:#9da3b0;
+  font-size:12px;padding:3px 8px;cursor:pointer;font-family:inherit
+}
+.mom-act-btn.liked{color:#ff5c5c}
+.mom-sub-panel{
+  background:#1a1a1d;border-radius:6px;padding:7px 10px;
+  margin-top:4px;display:flex;flex-direction:column;gap:5px;font-size:12.5px
+}
+.mom-likes-line{color:#7c9ac4;line-height:1.4}
+.mom-cmt-line{color:#d4d4d8;line-height:1.4}
+.mom-cmt-line strong{color:#7c9ac4;font-weight:500}
+
+.mom-cam-sheet{
+  position:fixed;inset:0;z-index:70;display:none;
+  align-items:flex-end;justify-content:center;background:rgba(0,0,0,.58)
+}
+.mom-cam-sheet.on{display:flex}
+.mom-cam-box{
+  width:100%;max-width:440px;background:#1c1c1e;
+  border-top-left-radius:14px;border-top-right-radius:14px;
+  padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column
+}
+.mom-cam-item{
+  background:none;border:0;color:#f2f2f2;font-size:15.5px;
+  padding:14px 18px;text-align:center;cursor:pointer;font-family:inherit;
+  border-bottom:1px solid #2a2a2e
+}
+.mom-cam-item:active{background:#2a2a2e}
+.mom-cam-cancel{
+  background:none;border:0;color:#98989f;font-size:15px;
+  padding:14px 18px;text-align:center;cursor:pointer;font-family:inherit;margin-top:4px
+}
+
+.txt-comp-top{
+  height:48px;padding:0 14px;display:flex;align-items:center;
+  justify-content:space-between;background:#111111;flex:none
+}
+.txt-comp-cancel{background:none;border:0;color:#f2f2f2;font-size:15px;cursor:pointer;font-family:inherit}
+.txt-comp-title{font-size:16px;font-weight:600;color:#f2f2f2}
+.txt-comp-pub{
+  background:var(--wx-green);color:#fff;border:0;border-radius:6px;
+  padding:6px 13px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit
+}
+.txt-comp-area{
+  width:100%;min-height:130px;background:transparent;border:0;
+  color:#f2f2f2;font-size:15.5px;line-height:1.5;padding:14px 16px;
+  resize:none;outline:none;font-family:inherit
+}
+.comp-media-grid{
+  display:flex;flex-wrap:wrap;gap:10px;padding:0 16px 14px
+}
+.comp-thumb-wrap{
+  position:relative;width:86px;height:86px;border-radius:6px;overflow:hidden;
+  background:#222225;border:1px solid #2e2e34
+}
+.comp-thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.comp-add-tile{
+  width:86px;height:86px;border-radius:6px;background:#222225;
+  border:1px solid #2e2e34;display:flex;align-items:center;justify-content:center;
+  color:#8e8e93;font-size:32px;font-weight:300;cursor:pointer
+}
+.comp-add-tile:active{background:#2d2d32}
+
+.txt-comp-opts{
+  margin-top:12px;border-top:1px solid #222225;border-bottom:1px solid #222225;
+  background:#141416
+}
+.txt-comp-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid #222225;cursor:pointer
+}
+.txt-comp-row:last-child{border-bottom:0}
+.txt-comp-row:active{background:#1d1d20}
+.txt-comp-row-l{display:flex;align-items:center;gap:12px;font-size:15px;color:#f2f2f2}
+.txt-comp-row-r{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#8e8e93}
+
+.prof-day-row{
+  display:flex;gap:14px;padding:12px 16px
+}
+.prof-day-label{width:46px;font-size:17px;font-weight:600;color:#f2f2f2;flex:none;padding-top:4px}
+.prof-day-cards{flex:1;display:flex;gap:8px}
+.prof-action-tile{
+  flex:1;height:82px;background:#1c1c1e;border-radius:4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;color:#9e9ea6;font-size:12.5px;cursor:pointer
+}
+.prof-action-tile:active{background:#28282c}
+.prof-hist-row{
+  display:flex;gap:14px;padding:8px 16px;align-items:flex-start
+}
+.prof-hist-date{width:46px;font-size:13.5px;font-weight:600;color:#d4d4d8;flex:none}
+.prof-hist-thumb{
+  width:72px;height:72px;border-radius:4px;background:#242428 center/cover;
+  flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;color:#b0b0b8;padding:6px;text-align:center;overflow:hidden
+}
+.prof-hist-snip{flex:1;font-size:13.5px;color:#d0d0d6;line-height:1.45;word-break:break-word}
+.prof-footer-hint{
+  margin-top:36px;padding:20px 16px 40px;text-align:center;
+  font-size:12px;color:#68686e;display:flex;flex-direction:column;gap:8px
+}
+.prof-footer-link{color:#7c9ac4;cursor:pointer;background:none;border:0;font-size:12px;font-family:inherit}
+
+.vis-option-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line);
+  cursor:pointer;user-select:none
+}
+.vis-option-row:last-child{border-bottom:0}
+.vis-option-row:active{background:#28282c}
+.vis-check{color:var(--wx-green);font-size:16px;font-weight:700}
 </style>
 </head>
 <body>
@@ -672,6 +878,16 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
               </svg>
             </div>
             <div class="wx-cell-title">收藏</div>
+            <span class="wx-arrow">›</span>
+          </div>
+          <div class="wx-cell has-ico" id="meMomentsOpenBtn">
+            <div class="wx-cell-ico">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="#4da6ff" stroke-width="1.8"/>
+                <path d="M12 3l3.2 5.5M20.2 8.2h-6.4M19.8 16.5l-3.2-5.5M12 21l-3.2-5.5M3.8 15.8h6.4M4.2 7.5l3.2 5.5" stroke="#52d681" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="wx-cell-title">朋友圈</div>
             <span class="wx-arrow">›</span>
           </div>
         </div>
@@ -1086,10 +1302,214 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
         </div>
 
         <div class="p-card">
+          <div class="p-card-hd"><span>朋友圈</span></div>
+          <div class="setting-inline-row" id="openMomentsPrivacyBtn" style="cursor:pointer">
+            <span>朋友圈可视设置</span>
+            <div class="sec-edit-wrap">
+              <span id="momentsVisVal">全部</span>
+              <span class="wx-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-card">
           <div class="p-card-hd"><span>数据备份与系统</span></div>
           <button type="button" class="btn sec" id="sExport">导出资料</button>
           <button type="button" class="btn sec" id="sImport">导入资料</button>
           <button type="button" class="btn g" id="sHardReload">重启页面（清楚缓存）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9.5 「朋友圈可视设置」全屏页 ==================== -->
+  <div id="momentsPrivacyView" class="view">
+    <header class="wx-header">
+      <button type="button" class="ib back-btn" id="backFromMomentsPrivacyBtn" aria-label="返回设置">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1>朋友圈可视设置</h1>
+    </header>
+
+    <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column">
+      <div class="wx-pull-bg">继续下拉</div>
+      <div class="wx-scroll-inner">
+        <div class="status-tip" style="padding:14px 16px 8px">允许朋友查看朋友圈的范围</div>
+        <div class="wx-group" style="margin-top:0">
+          <div class="vis-option-row" data-vis="最近半年">
+            <span>最近半年</span>
+            <span class="vis-check" id="visChkHalfYear"></span>
+          </div>
+          <div class="vis-option-row" data-vis="最近一个月">
+            <span>最近一个月</span>
+            <span class="vis-check" id="visChkMonth"></span>
+          </div>
+          <div class="vis-option-row" data-vis="最近三天">
+            <span>最近三天</span>
+            <span class="vis-check" id="visChkThreeDays"></span>
+          </div>
+          <div class="vis-option-row" data-vis="全部">
+            <span>全部</span>
+            <span class="vis-check" id="visChkAll">✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. 朋友圈动态流页 ==================== -->
+  <div id="momentsFeedView" class="view">
+    <div class="mom-float-header">
+      <button type="button" class="ib back-btn" id="backFromMomentsFeedBtn" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button type="button" class="wx-icon-btn" id="momCameraBtn" aria-label="发布朋友圈">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column" id="momFeedScroll">
+      <div class="wx-pull-bg">继续下拉</div>
+      <div class="wx-scroll-inner">
+        <div class="mom-cover-hero" id="momFeedCover">
+          <button type="button" class="cover-change-btn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+            <span>换封面</span>
+          </button>
+          <div class="mom-hero-user">
+            <div class="mom-hero-name" id="momFeedUserName">用户</div>
+            <div class="mom-hero-av" id="momFeedUserAv" title="查看个人朋友圈">我</div>
+          </div>
+        </div>
+        <div id="momFeedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. 个人朋友圈/相册页（右上角仅搜索与返回） ==================== -->
+  <div id="momentsProfileView" class="view">
+    <div class="mom-float-header">
+      <button type="button" class="ib back-btn" id="backFromMomentsProfileBtn" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:14px">
+        <button type="button" class="wx-icon-btn" id="momProfSearchBtn" aria-label="搜索">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="wx-search-wrap" id="momProfSearchWrap">
+      <input type="text" class="wx-search-input" id="momProfSearchInput" placeholder="搜索我的朋友圈...">
+    </div>
+
+    <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column" id="momProfScroll">
+      <div class="wx-pull-bg">继续下拉</div>
+      <div class="wx-scroll-inner">
+        <div class="mom-cover-hero compact" id="momProfCover">
+          <button type="button" class="cover-change-btn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+            <span>换封面</span>
+          </button>
+          <div class="mom-hero-user">
+            <div class="mom-hero-name" id="momProfUserName">用户</div>
+            <div class="mom-hero-av" id="momProfUserAv">我</div>
+          </div>
+          <div class="mom-hero-sig" id="momProfUserSig"></div>
+        </div>
+
+        <div class="prof-day-row">
+          <div class="prof-day-label">今天</div>
+          <div class="prof-day-cards">
+            <div class="prof-action-tile" id="profQuickPublishTile">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>发表</span>
+            </div>
+            <div class="prof-action-tile" id="profQuickPrivateTile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <span>私密发表</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="momProfHistoryList"></div>
+
+        <div class="prof-footer-hint" id="profCustomVisHint" style="display:none">
+          <div id="profCustomVisText"></div>
+          <button type="button" class="prof-footer-link" id="profGoPrivacySettingBtn">前往设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== 13. 发表朋友圈页（无 AI 帮写，带 + 添图） ==================== -->
+  <div id="momentsTextComposerView" class="view">
+    <div class="txt-comp-top">
+      <button type="button" class="txt-comp-cancel" id="txtCompCancelBtn">取消</button>
+      <div class="txt-comp-title" id="txtCompHeaderTitle">发表文字</div>
+      <button type="button" class="txt-comp-pub" id="txtCompPublishBtn">发表</button>
+    </div>
+
+    <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column">
+      <div class="wx-pull-bg">继续下拉</div>
+      <div class="wx-scroll-inner">
+        <textarea class="txt-comp-area" id="txtCompInput" placeholder="这一刻的想法..."></textarea>
+
+        <div id="txtCompTextImgPreviewWrap" style="display:none;padding:0 16px 10px">
+          <div class="mom-text-card" id="txtCompTextImgPreview"></div>
+        </div>
+
+        <div class="comp-media-grid" id="compMediaGrid" style="display:none"></div>
+
+        <div class="txt-comp-opts">
+          <div class="txt-comp-row" id="txtCompLocRow">
+            <div class="txt-comp-row-l">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span>所在位置</span>
+            </div>
+            <div class="txt-comp-row-r">
+              <span id="txtCompLocVal"></span>
+              <span class="wx-arrow">›</span>
+            </div>
+          </div>
+
+          <div class="txt-comp-row" id="txtCompMentionRow">
+            <div class="txt-comp-row-l">
+              <span style="width:20px;text-align:center;font-size:17px;font-weight:600">@</span>
+              <span>提醒谁看</span>
+            </div>
+            <div class="txt-comp-row-r">
+              <span id="txtCompMentionVal"></span>
+              <span class="wx-arrow">›</span>
+            </div>
+          </div>
+
+          <div class="txt-comp-row" id="txtCompPrivRow">
+            <div class="txt-comp-row-l">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>谁可以看</span>
+            </div>
+            <div class="txt-comp-row-r">
+              <span id="txtCompPrivVal">公开</span>
+              <span class="wx-arrow">›</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1103,6 +1523,18 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 <input type="file" id="bgfile" accept="image/*" hidden>
 <input type="file" id="myAvFile" accept="image/*" hidden>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="momImgFile" accept="image/*" hidden>
+<input type="file" id="momCoverFile" accept="image/*" hidden>
+
+<!-- 朋友圈右上角相机弹出菜单（拍摄 / 从相册选择 / 文字图） -->
+<div id="momCamSheet" class="mom-cam-sheet">
+  <div class="mom-cam-box">
+    <button type="button" class="mom-cam-item" id="momOptShoot">拍摄</button>
+    <button type="button" class="mom-cam-item" id="momOptAlbum">从相册选择</button>
+    <button type="button" class="mom-cam-item" id="momOptTextImg">文字图</button>
+    <button type="button" class="mom-cam-cancel" id="momCamCancel">取消</button>
+  </div>
+</div>
 
 <!-- 右上角 + 弹出菜单（发起群聊 / 添加好友） -->
 <div id="plusMenuMask" class="wx-pop-mask">
@@ -1224,11 +1656,22 @@ var DEFAULT_COT = [
   "-",
   "分析当前人设：",
   "-",
+  "分析当前场景：",
+  "-",
   "当前人设会做出什么反应？",
   "-",
-  "当前为线上场景，如何自然，友善的和user对话？",
+  "当前为线上场景，如何和user对话？",
   "-",
-  "上轮发送什么？一共几条消息？如何避免使用上轮语句，防止重复？",
+  "思考这次回复需要输出多少，几句？发送几条，防止与上一条重复：",
+  "-",
+  "上次回复几条这次回复几条？如果上次只回复一条，则这次需要回复2-3条或者4-5条",
+  "",
+  "上次输出的话语，如何避免重复使用？",
+  "-上次回复的话：",
+  "-",
+  "-如何避免：",
+  "-",
+  "-这次如何回复：",
   "-",
   "接下来要发送什么？",
   "-"
@@ -1282,6 +1725,10 @@ var DB = {
   mySignature: "",
   myPatSuffix: "",
   myAvatar: "",
+  momentsCover: "",
+  momentsVisibility: "全部",
+  momentsVisibilitySetByUser: false,
+  momentsPosts: [],
   userPersona: "",
   userPersonas: [],
   favorites: [],
@@ -1322,6 +1769,14 @@ function ensureSumDefaults(){
   if(typeof DB.myPatSuffix !== "string") DB.myPatSuffix = "";
   sanitizePlaceholderFields();
   if(typeof DB.myAvatar !== "string") DB.myAvatar = "";
+  if(typeof DB.momentsCover !== "string") DB.momentsCover = "";
+  if(["全部", "最近半年", "最近一个月", "最近三天"].indexOf(DB.momentsVisibility) === -1){
+    DB.momentsVisibility = "全部";
+  }
+  if(typeof DB.momentsVisibilitySetByUser !== "boolean"){
+    DB.momentsVisibilitySetByUser = false;
+  }
+  if(!Array.isArray(DB.momentsPosts)) DB.momentsPosts = [];
   if(!Array.isArray(DB.userPersonas)) DB.userPersonas = [];
   if(DB.userPersona && DB.userPersona.trim() && !DB.userPersonas.length){
     DB.userPersonas.push({
@@ -1413,6 +1868,7 @@ var sending = false;
 var activeViewId = "mainView";
 
 function showView(targetId, direction){
+  if(typeof collapseCover === "function") collapseCover();
   if(targetId === activeViewId) return;
   var prevEl = $(activeViewId);
   var nextEl = $(targetId);
@@ -1883,7 +2339,7 @@ function attachChatListLongPress(rowEl, chat){
   rowEl.addEventListener("mousedown", function(e){
     if(e.button === 0) start();
   });
-  rowEl.addEventListener("mousemove", function(){moved = true; clearTimer();});
+  rowEl.addEventListener("mousemove", function(){if(!moved){moved = true; clearTimer();}});
   rowEl.addEventListener("mouseup", clearTimer);
   rowEl.addEventListener("mouseleave", clearTimer);
   rowEl.addEventListener("contextmenu", function(e){
@@ -2071,622 +2527,740 @@ $("wxSearchInput").oninput = function(){
 };
 
 $("momentsEntry").onclick = function(){
-  alert("朋友圈功能将在后续添加~");
+  openMomentsFeed();
 };
 
-function renderMyProfileView(){
-  sanitizePlaceholderFields();
-  var prev = $("mpAvatarPreview");
-  if(DB.myAvatar){
-    prev.style.backgroundImage = "url(" + DB.myAvatar + ")";
-    prev.textContent = "";
-  }else{
-    prev.style.backgroundImage = "none";
-    prev.textContent = (DB.myName || "我").charAt(0);
-  }
-  $("mpNameVal").textContent = DB.myName || "用户";
-  $("mpGenderVal").textContent = DB.myGender || "";
-  $("mpRegionVal").textContent = DB.myRegion || "";
-  $("mpIdVal").textContent = DB.myId || "";
-  $("mpSignVal").textContent = DB.mySignature || "";
-  $("mpPatVal").textContent = DB.myPatSuffix || "";
-  $("mpMyPersonaCount").textContent = DB.userPersonas.length ? (DB.userPersonas.length + " 个人设") : "";
-}
-
-$("meAvatarBox").onclick = function(ev){
-  ev.stopPropagation();
-  $("myAvFile").click();
-};
-$("meProfileOpenBtn").onclick = function(){
-  renderMyProfileView();
-  showView("myProfileView", "enter");
-};
-$("backFromMyProfileBtn").onclick = function(){
-  renderMePage();
-  showView("mainView", "exit");
+$("meMomentsOpenBtn").onclick = function(){
+  openMomentsProfile("mainView", false);
 };
 
-$("mpAvatarRow").onclick = function(){
-  $("myAvFile").click();
-};
-$("myAvFile").onchange = function(){
-  var f = this.files[0];
-  if(f){
-    readImg(f, function(d){
-      DB.myAvatar = d;
-      saveDB();
-      renderMyProfileView();
-      renderMePage();
-    }, 300);
-  }
-  this.value = "";
-};
-
-$("mpNameRow").onclick = function(){
-  openTextPrompt("名字", DB.myName || "", false, "", function(v){
-    DB.myName = (v || "").trim() || "用户";
-    saveDB();
-    renderMyProfileView();
-    renderMePage();
-  });
-};
-
-$("mpGenderRow").onclick = function(){
-  openTextPrompt("性别", DB.myGender || "", false, "", function(v){
-    DB.myGender = (v || "").trim();
-    saveDB();
-    renderMyProfileView();
-  });
-};
-
-$("mpRegionRow").onclick = function(){
-  openTextPrompt("地区", DB.myRegion || "", false, "", function(v){
-    DB.myRegion = (v || "").trim();
-    saveDB();
-    renderMyProfileView();
-  });
-};
-
-$("mpIdRow").onclick = function(){
-  openTextPrompt("ID", DB.myId || "", false, "", function(v){
-    DB.myId = (v || "").trim();
-    saveDB();
-    renderMyProfileView();
-    renderMePage();
-  });
-};
-
-$("mpSignRow").onclick = function(){
-  openTextPrompt("签名", DB.mySignature || "", false, "", function(v){
-    DB.mySignature = (v || "").trim();
-    saveDB();
-    renderMyProfileView();
-  });
-};
-
-$("mpPatRow").onclick = function(){
-  openTextPrompt("拍一拍", DB.myPatSuffix || "", false, "", function(v){
-    DB.myPatSuffix = (v || "").trim();
-    saveDB();
-    renderMyProfileView();
-  });
-};
-
-function renderMyPersonasList(){
-  var wrap = $("myPersonaList");
-  wrap.innerHTML = "";
-
-  if(!DB.userPersonas.length){
-    var tip = document.createElement("div");
-    tip.className = "wx-empty-tip";
-    tip.textContent = "";
-    wrap.appendChild(tip);
-    return;
-  }
-
-  DB.userPersonas.forEach(function(item, idx){
-    var card = document.createElement("div");
-    card.className = "persona-item-card";
-
-    var top = document.createElement("div");
-    top.className = "persona-item-top";
-
-    var titleInp = document.createElement("input");
-    titleInp.type = "text";
-    titleInp.className = "my-persona-title";
-    titleInp.value = item.name || ("人设 " + (idx + 1));
-    titleInp.placeholder = "";
-    titleInp.onchange = function(){
-      item.name = this.value.trim() || ("人设 " + (idx + 1));
-      saveDB();
-    };
-
-    var delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "btn xs g";
-    delBtn.textContent = "删除";
-    delBtn.onclick = function(){
-      DB.userPersonas.splice(idx, 1);
-      saveDB();
-      renderMyPersonasList();
-      renderMyProfileView();
-    };
-
-    top.appendChild(titleInp);
-    top.appendChild(delBtn);
-
-    var area = document.createElement("textarea");
-    area.className = "my-persona-body";
-    area.value = item.content || "";
-    area.placeholder = "填写我的人设...";
-    area.oninput = function(){
-      item.content = this.value;
-      saveDB();
-    };
-
-    var bindLabel = document.createElement("div");
-    bindLabel.className = "status-tip";
-    bindLabel.textContent = "绑定联系人";
-
-    var chipWrap = document.createElement("div");
-    chipWrap.className = "bind-chip-wrap";
-
-    if(!Array.isArray(item.boundChatIds)) item.boundChatIds = [];
-
-    DB.chats.forEach(function(c){
-      var isBound = item.boundChatIds.indexOf(c.id) !== -1;
-      var chip = document.createElement("div");
-      chip.className = "bind-chip" + (isBound ? " on" : "");
-      chip.textContent = (isBound ? "✓ " : "+ ") + (c.name || c.title || "对方");
-      chip.onclick = function(){
-        var pos = item.boundChatIds.indexOf(c.id);
-        if(pos === -1){
-          DB.userPersonas.forEach(function(other){
-            if(Array.isArray(other.boundChatIds)){
-              other.boundChatIds = other.boundChatIds.filter(function(id){return id !== c.id;});
-            }
-          });
-          item.boundChatIds.push(c.id);
-        }else{
-          item.boundChatIds.splice(pos, 1);
-        }
-        saveDB();
-        renderMyPersonasList();
-      };
-      chipWrap.appendChild(chip);
-    });
-
-    card.appendChild(top);
-    card.appendChild(area);
-    card.appendChild(bindLabel);
-    card.appendChild(chipWrap);
-    wrap.appendChild(card);
-  });
-}
-
-$("mpMyPersonaRow").onclick = function(){
-  renderMyPersonasList();
-  showView("myPersonasView", "enter");
-};
-$("backFromMyPersonasBtn").onclick = function(){
-  renderMyProfileView();
-  showView("myProfileView", "exit");
-};
-$("addMyPersonaBtn").onclick = function(){
-  DB.userPersonas.push({
-    id: "up_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-    name: "人设 " + (DB.userPersonas.length + 1),
-    content: "",
-    boundChatIds: []
-  });
-  saveDB();
-  renderMyPersonasList();
-  renderMyProfileView();
-};
-
-var favFilterKw = "";
-
+/* ==================== 收藏 ==================== */
+var favKw = "";
 function addToFavorites(text){
-  var clean = (text || "").trim();
-  if(!clean) return;
+  text = String(text || "").trim();
+  if(!text) return;
   if(!Array.isArray(DB.favorites)) DB.favorites = [];
-  DB.favorites.unshift(clean);
-  saveDB();
-}
-
-function renderFavPage(){
-  var wrap = $("favPageList");
-  if(!wrap) return;
-  wrap.innerHTML = "";
-  var kw = favFilterKw.trim().toLowerCase();
-  var list = (DB.favorites || []).filter(function(item){
-    if(!kw) return true;
-    return String(item).toLowerCase().indexOf(kw) !== -1;
+  DB.favorites.unshift({
+    id: "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    text: text,
+    time: Date.now()
   });
-
-  if(!list.length){
+  saveDB();
+  renderFavorites();
+}
+function renderFavorites(){
+  var listEl = $("favPageList");
+  if(!listEl) return;
+  listEl.innerHTML = "";
+  var kw = favKw.trim().toLowerCase();
+  var items = (DB.favorites || []).filter(function(f){
+    return f && (!kw || String(f.text || "").toLowerCase().indexOf(kw) !== -1);
+  });
+  if(!items.length){
     var empty = document.createElement("div");
     empty.className = "wx-empty-tip";
-    empty.textContent = "";
-    wrap.appendChild(empty);
+    empty.textContent = kw ? "没有找到相关收藏" : "还没有收藏，长按聊天消息可以收藏";
+    listEl.appendChild(empty);
     return;
   }
-
-  list.forEach(function(item, idx){
+  items.forEach(function(f){
     var card = document.createElement("div");
-    card.className = "search-msg-item";
-
-    var txt = document.createElement("div");
-    txt.className = "search-msg-txt";
-    txt.style.whiteSpace = "pre-wrap";
-    txt.textContent = item;
-
-    var actRow = document.createElement("div");
-    actRow.style.cssText = "display:flex;justify-content:flex-end;margin-top:4px";
-    var delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "btn xs g";
-    delBtn.textContent = "移除";
-    delBtn.onclick = function(){
-      var realIdx = DB.favorites.indexOf(item);
-      if(realIdx !== -1) DB.favorites.splice(realIdx, 1);
-      else DB.favorites.splice(idx, 1);
+    card.className = "fav-item";
+    var t = document.createElement("div");
+    t.className = "fav-text";
+    t.textContent = f.text;
+    var meta = document.createElement("div");
+    meta.className = "fav-meta";
+    var tm = document.createElement("span");
+    tm.textContent = (typeof formatWeChatTime === "function" ? formatWeChatTime(f.time) : "") || "";
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "fav-del";
+    del.textContent = "删除";
+    del.onclick = function(){
+      DB.favorites = DB.favorites.filter(function(x){ return x.id !== f.id; });
       saveDB();
-      renderFavPage();
+      renderFavorites();
     };
-    actRow.appendChild(delBtn);
-
-    card.appendChild(txt);
-    card.appendChild(actRow);
-    wrap.appendChild(card);
+    meta.appendChild(tm);
+    meta.appendChild(del);
+    card.appendChild(t);
+    card.appendChild(meta);
+    listEl.appendChild(card);
   });
 }
-
 $("meFavOpenBtn").onclick = function(){
-  favFilterKw = "";
+  favKw = "";
   $("favSearchInput").value = "";
-  renderFavPage();
+  renderFavorites();
   showView("favView", "enter");
 };
 $("backFromFavBtn").onclick = function(){
   showView("mainView", "exit");
 };
 $("favSearchInput").oninput = function(){
-  favFilterKw = this.value;
-  renderFavPage();
+  favKw = this.value;
+  renderFavorites();
 };
 $("favAddBtn").onclick = function(){
-  openTextPrompt("新增收藏", "", true, "", function(val){
-    if(val && val.trim()){
-      addToFavorites(val.trim());
-      renderFavPage();
-    }
-  });
+  var t = prompt("输入要收藏的内容");
+  if(t && t.trim()) addToFavorites(t);
 };
 
-var activeSrType = "all";
+/* ==================== 朋友圈与可视范围设置 ==================== */
+var momentsFromView = "mainView";
+var momentsProfBackView = "momentsFeedView";
+var composerMode = "public";
+var composerTextImgDesc = "";
+var composerImgs = [];
+var composerLoc = "";
+var composerMention = "";
+var composerPrivacy = "公开";
+var profSearchKw = "";
+var pendingMomentNotifyPostId = "";
 
-function runSearchRecords(){
-  var chat = curChat();
-  var kw = ($("srInput").value || "").trim().toLowerCase();
-  var resBox = $("srResults");
-  resBox.innerHTML = "";
+function formatMomentTime(ts){
+  if(!ts || typeof ts !== "number") return "刚刚";
+  var diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if(diff < 60) return "刚刚";
+  if(diff < 3600) return Math.floor(diff / 60) + "分钟前";
+  if(diff < 86400) return Math.floor(diff / 3600) + "小时前";
+  var d = new Date(ts);
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
 
-  var matched = (chat.msgs || []).filter(function(m){
-    if(!m || m.recalled) return false;
-    if(activeSrType === "image") return !!m.img;
-    if(activeSrType === "sticker") return !m.img && m.text && (m.text.indexOf("表情") !== -1 || /[\uD800-\uDBFF][\uDC00-\uDFFF]/.test(m.text));
-    if(activeSrType === "location") return !m.img && m.text && (m.text.indexOf("位置") !== -1 || m.text.indexOf("定位") !== -1 || m.text.indexOf("地址") !== -1);
-    if(activeSrType === "date"){
-      if(!kw) return true;
-      var dtStr = formatWeChatTime(m.time).toLowerCase();
-      return dtStr.indexOf(kw) !== -1;
-    }
-    if(!kw) return false;
-    return !!(m.text && m.text.toLowerCase().indexOf(kw) !== -1);
+function applyCoverStyle(el, coverUrl){
+  if(!el) return;
+  if(coverUrl){
+    el.style.backgroundImage = "url(" + coverUrl + ")";
+  }else{
+    el.style.backgroundImage = "linear-gradient(155deg,#091b52 0%,#143996 52%,#0c1738 100%)";
+  }
+}
+
+function applyAvatarStyle(el, avUrl, fallbackChar){
+  if(!el) return;
+  if(avUrl){
+    el.style.backgroundImage = "url(" + avUrl + ")";
+    el.textContent = "";
+  }else{
+    el.style.backgroundImage = "none";
+    el.textContent = fallbackChar || "我";
+  }
+}
+
+function openMomentsFeed(){
+  momentsFromView = "mainView";
+  renderMomentsFeed();
+  showView("momentsFeedView", "enter");
+}
+
+$("backFromMomentsFeedBtn").onclick = function(){
+  if(collapseCover()) return;
+  showView(momentsFromView || "mainView", "exit");
+};
+
+function renderMomentsFeed(){
+  var myName = DB.myName || "用户";
+  $("momFeedUserName").textContent = myName;
+  applyAvatarStyle($("momFeedUserAv"), DB.myAvatar, myName.charAt(0));
+  applyCoverStyle($("momFeedCover"), DB.momentsCover);
+
+  var listEl = $("momFeedList");
+  listEl.innerHTML = "";
+
+  var visiblePosts = (DB.momentsPosts || []).filter(function(p){
+    return p && p.privacy !== "私密";
   });
 
-  if(!kw && activeSrType === "all"){
+  if(!visiblePosts.length){
+    var empty = document.createElement("div");
+    empty.className = "wx-empty-tip";
+    empty.textContent = "暂无朋友圈动态，点击右上角相机发布一条吧";
+    listEl.appendChild(empty);
     return;
   }
 
-  if(!matched.length){
-    resBox.innerHTML = "";
-    return;
-  }
-
-  matched.slice().reverse().forEach(function(m){
+  visiblePosts.forEach(function(post){
     var item = document.createElement("div");
-    item.className = "search-msg-item";
+    item.className = "mom-feed-item";
+
+    var av = document.createElement("div");
+    av.className = "mom-feed-av";
+    applyAvatarStyle(av, post.avatar, (post.author || "?").charAt(0));
+
+    var main = document.createElement("div");
+    main.className = "mom-feed-main";
+
+    var author = document.createElement("div");
+    author.className = "mom-feed-author";
+    author.textContent = post.author || "用户";
+    main.appendChild(author);
+
+    if(post.content){
+      var txt = document.createElement("div");
+      txt.className = "mom-feed-text";
+      txt.textContent = post.content;
+      main.appendChild(txt);
+    }
+
+    if(post.textImg){
+      var tCard = document.createElement("div");
+      tCard.className = "mom-text-card";
+      tCard.textContent = "【文字图】" + post.textImg;
+      main.appendChild(tCard);
+    }
+
+    var imgs = Array.isArray(post.imgs) ? post.imgs : (post.img ? [post.img] : []);
+    if(imgs.length){
+      var imgBox = document.createElement("div");
+      imgBox.className = "mom-feed-imgs" + (imgs.length > 1 ? " multi" : "");
+      imgs.forEach(function(src){
+        var im = document.createElement("img");
+        im.className = "mom-feed-img";
+        im.src = src;
+        imgBox.appendChild(im);
+      });
+      main.appendChild(imgBox);
+    }
+
+    if(post.location){
+      var loc = document.createElement("div");
+      loc.className = "mom-feed-loc";
+      loc.textContent = post.location;
+      main.appendChild(loc);
+    }
+
     var meta = document.createElement("div");
-    meta.className = "search-msg-meta";
-    meta.innerHTML = "<span>" + (m.who === "me" ? "我" : (chat.name || "对方")) + "</span><span>" + formatWeChatTime(m.time) + "</span>";
-    var txt = document.createElement("div");
-    txt.className = "search-msg-txt";
-    txt.textContent = m.img ? "[图片]" : (m.text || "");
-    item.appendChild(meta);
-    item.appendChild(txt);
-    resBox.appendChild(item);
+    meta.className = "mom-feed-meta";
+
+    var tm = document.createElement("span");
+    tm.textContent = formatMomentTime(post.time) + (post.privacy && post.privacy !== "公开" ? " · " + post.privacy : "");
+
+    var acts = document.createElement("div");
+    acts.className = "mom-feed-acts";
+
+    var likeBtn = document.createElement("button");
+    likeBtn.type = "button";
+    likeBtn.className = "mom-act-btn" + (post.likedByMe ? " liked" : "");
+    var likeCnt = (typeof post.likeCount === "number") ? post.likeCount : (Array.isArray(post.likes) ? post.likes.length : 0);
+    likeBtn.textContent = (post.likedByMe ? "♥ " : "♡ ") + (likeCnt > 0 ? likeCnt : "赞");
+    likeBtn.onclick = function(){
+      post.likedByMe = !post.likedByMe;
+      if(typeof post.likeCount !== "number") post.likeCount = Array.isArray(post.likes) ? post.likes.length : 0;
+      post.likeCount += post.likedByMe ? 1 : -1;
+      if(post.likeCount < 0) post.likeCount = 0;
+      if(!Array.isArray(post.likes)) post.likes = [];
+      var uName = DB.myName || "我";
+      if(post.likedByMe){
+        if(post.likes.indexOf(uName) === -1) post.likes.unshift(uName);
+      }else{
+        post.likes = post.likes.filter(function(x){return x !== uName;});
+      }
+      saveDB();
+      renderMomentsFeed();
+    };
+
+    var cmtBtn = document.createElement("button");
+    cmtBtn.type = "button";
+    cmtBtn.className = "mom-act-btn";
+    cmtBtn.textContent = "评论";
+    cmtBtn.onclick = function(){
+      openTextPrompt("发表评论", "", false, "说点什么...", function(val){
+        var clean = (val || "").trim();
+        if(!clean) return;
+        if(!Array.isArray(post.comments)) post.comments = [];
+        post.comments.push({who: DB.myName || "我", text: clean});
+        saveDB();
+        renderMomentsFeed();
+      });
+    };
+
+    acts.appendChild(likeBtn);
+    acts.appendChild(cmtBtn);
+    meta.appendChild(tm);
+    meta.appendChild(acts);
+    main.appendChild(meta);
+
+    var likesArr = Array.isArray(post.likes) ? post.likes.slice() : [];
+    var cmtsArr = Array.isArray(post.comments) ? post.comments : [];
+    if(likesArr.length || cmtsArr.length){
+      var panel = document.createElement("div");
+      panel.className = "mom-sub-panel";
+      if(likesArr.length){
+        var lLine = document.createElement("div");
+        lLine.className = "mom-likes-line";
+        lLine.textContent = "♥ " + likesArr.join("、");
+        panel.appendChild(lLine);
+      }
+      cmtsArr.forEach(function(c){
+        var cLine = document.createElement("div");
+        cLine.className = "mom-cmt-line";
+        cLine.innerHTML = "<strong>" + escapeHtml(c.who || "好友") + "</strong>：" + escapeHtml(c.text || "");
+        panel.appendChild(cLine);
+      });
+      main.appendChild(panel);
+    }
+
+    item.appendChild(av);
+    item.appendChild(main);
+    listEl.appendChild(item);
   });
 }
 
-$("infoSearchMsgBtn").onclick = function(){
-  activeSrType = "all";
-  $("srInput").value = "";
-  $("srResults").innerHTML = "";
-  showView("searchRecordView", "enter");
-};
-$("srCancelBtn").onclick = function(){
-  showView("chatInfoView", "exit");
-};
-$("srInput").oninput = function(){
-  if(!this.value.trim() && activeSrType === "all"){
-    $("srResults").innerHTML = "";
-    return;
-  }
-  runSearchRecords();
-};
-document.querySelectorAll(".sr-quick-btn").forEach(function(btn){
-  btn.onclick = function(){
-    var t = this.getAttribute("data-sr-type");
-    activeSrType = (activeSrType === t) ? "all" : t;
-    if(activeSrType === "date" && !$("srInput").value.trim()){
-      var now = new Date();
-      $("srInput").value = (now.getMonth() + 1) + "月" + now.getDate() + "日";
+function escapeHtml(str){
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+var coverExpanded = null;
+function expandCover(hero){
+  if(coverExpanded) return;
+  var sc = (hero.id === "momFeedCover") ? $("momFeedScroll") : $("momProfScroll");
+  coverExpanded = {hero: hero, sc: sc, top: sc.scrollTop};
+  try{ sc.scrollTo({top: 0, behavior: "smooth"}); }catch(e){ sc.scrollTop = 0; }
+  sc.classList.add("cover-open");
+  hero.classList.add("expanded");
+}
+function collapseCover(){
+  if(!coverExpanded) return false;
+  var st = coverExpanded;
+  st.hero.classList.remove("expanded");
+  st.sc.classList.remove("cover-open");
+  coverExpanded = null;
+  setTimeout(function(){ if(!coverExpanded) st.sc.scrollTop = st.top; }, 420);
+  return true;
+}
+function bindCover(id, avId){
+  $(id).onclick = function(ev){
+    var t = ev.target;
+    if(t.closest && (t.closest("#" + avId) || t.closest(".cover-change-btn"))) return;
+    if(coverExpanded) collapseCover(); else expandCover(this);
+  };
+}
+bindCover("momFeedCover", "momFeedUserAv");
+bindCover("momProfCover", "momProfUserAv");
+(function(){
+  ["momFeedScroll","momProfScroll"].forEach(function(id){
+    var el = $(id), startY = null;
+    function begin(y){ startY = (coverExpanded && coverExpanded.sc === el) ? y : null; }
+    function move(y){
+      if(startY === null) return;
+      if(y - startY > 16){ startY = null; collapseCover(); }
     }
-    runSearchRecords();
+    el.addEventListener("touchstart", function(e){ begin(e.touches[0].clientY); }, {passive:true});
+    el.addEventListener("touchmove", function(e){ move(e.touches[0].clientY); }, {passive:true});
+    el.addEventListener("touchend", function(){ startY = null; }, {passive:true});
+    el.addEventListener("mousedown", function(e){ begin(e.clientY); });
+    el.addEventListener("mousemove", function(e){ if(e.buttons) move(e.clientY); });
+    el.addEventListener("mouseup", function(){ startY = null; });
+  });
+})();
+Array.prototype.forEach.call(document.querySelectorAll(".cover-change-btn"), function(btn){
+  btn.onclick = function(ev){
+    ev.stopPropagation();
+    $("momCoverFile").click();
+  };
+});
+$("momCoverFile").onchange = function(){
+  var f = this.files[0];
+  this.value = "";
+  if(!f) return;
+  readImg(f, function(d){
+    DB.momentsCover = d;
+    saveDB();
+    renderMomentsProfile();
+    renderMomentsFeed();
+  }, 1280);
+};
+
+$("momFeedUserAv").onclick = function(ev){
+  if(ev) ev.stopPropagation();
+  collapseCover();
+  openMomentsProfile("momentsFeedView", true);
+};
+
+function openMomentsProfile(backViewId, scrollToCover){
+  momentsProfBackView = backViewId || "momentsFeedView";
+  profSearchKw = "";
+  $("momProfSearchInput").value = "";
+  $("momProfSearchWrap").classList.remove("on");
+  renderMomentsProfile();
+  showView("momentsProfileView", "enter");
+  if(scrollToCover){
+    setTimeout(function(){
+      var sc = $("momProfScroll");
+      var cov = $("momProfCover");
+      if(sc && cov){
+        sc.scrollTop = Math.max(0, cov.offsetTop);
+      }
+    }, 220);
+  }
+}
+
+$("backFromMomentsProfileBtn").onclick = function(){
+  if(collapseCover()) return;
+  showView(momentsProfBackView || "momentsFeedView", "exit");
+};
+
+$("momProfSearchBtn").onclick = function(){
+  var wrap = $("momProfSearchWrap");
+  wrap.classList.toggle("on");
+  if(wrap.classList.contains("on")){
+    $("momProfSearchInput").focus();
+  }else{
+    profSearchKw = "";
+    $("momProfSearchInput").value = "";
+    renderMomentsProfile();
+  }
+};
+
+$("momProfSearchInput").oninput = function(){
+  profSearchKw = this.value;
+  renderMomentsProfile();
+};
+
+function renderMomentsProfile(){
+  var myName = DB.myName || "用户";
+  $("momProfUserName").textContent = myName;
+  applyAvatarStyle($("momProfUserAv"), DB.myAvatar, myName.charAt(0));
+  applyCoverStyle($("momProfCover"), DB.momentsCover);
+  $("momProfUserSig").textContent = DB.mySignature || "";
+
+  var histEl = $("momProfHistoryList");
+  histEl.innerHTML = "";
+  var kw = profSearchKw.trim().toLowerCase();
+
+  var mine = (DB.momentsPosts || []).filter(function(p){
+    if(!p || p.isFromUser === false) return false;
+    if(!kw) return true;
+    return (p.content || "").toLowerCase().indexOf(kw) !== -1 ||
+      (p.textImg || "").toLowerCase().indexOf(kw) !== -1 ||
+      (p.location || "").toLowerCase().indexOf(kw) !== -1;
+  });
+
+  mine.forEach(function(p){
+    var row = document.createElement("div");
+    row.className = "prof-hist-row";
+
+    var dObj = new Date(p.time || Date.now());
+    var dt = document.createElement("div");
+    dt.className = "prof-hist-date";
+    dt.textContent = (dObj.getMonth() + 1) + "月" + dObj.getDate() + "日";
+
+    var thumb = document.createElement("div");
+    thumb.className = "prof-hist-thumb";
+    var imgs = Array.isArray(p.imgs) ? p.imgs : (p.img ? [p.img] : []);
+    if(imgs.length){
+      thumb.style.backgroundImage = "url(" + imgs[0] + ")";
+    }else if(p.textImg){
+      thumb.textContent = p.textImg;
+    }else{
+      thumb.textContent = "文字";
+    }
+
+    var snip = document.createElement("div");
+    snip.className = "prof-hist-snip";
+    snip.textContent = (p.content || p.textImg || "") + (p.privacy === "私密" ? " [私密]" : "");
+
+    row.appendChild(dt);
+    row.appendChild(thumb);
+    row.appendChild(snip);
+    histEl.appendChild(row);
+  });
+
+  var hintWrap = $("profCustomVisHint");
+  var hintText = $("profCustomVisText");
+  if(DB.momentsVisibilitySetByUser && DB.momentsVisibility !== "全部"){
+    var mapTip = {
+      "最近三天": "—— 仅对朋友展示最近三天的内容 ——",
+      "最近一个月": "—— 仅对朋友展示最近一个月的内容 ——",
+      "最近半年": "—— 仅对朋友展示最近半年的内容 ——"
+    };
+    hintText.textContent = mapTip[DB.momentsVisibility] || "";
+    hintWrap.style.display = hintText.textContent ? "flex" : "none";
+  }else{
+    hintWrap.style.display = "none";
+  }
+}
+
+$("profGoPrivacySettingBtn").onclick = function(){
+  openMomentsPrivacyView();
+};
+
+function syncMomentsVisibilityUI(){
+  var cur = DB.momentsVisibility || "全部";
+  if($("momentsVisVal")) $("momentsVisVal").textContent = cur;
+  var mapIds = {
+    "最近半年": "visChkHalfYear",
+    "最近一个月": "visChkMonth",
+    "最近三天": "visChkThreeDays",
+    "全部": "visChkAll"
+  };
+  Object.keys(mapIds).forEach(function(k){
+    var el = $(mapIds[k]);
+    if(el) el.textContent = (k === cur) ? "✓" : "";
+  });
+}
+
+function openMomentsPrivacyView(){
+  syncMomentsVisibilityUI();
+  showView("momentsPrivacyView", "enter");
+}
+
+$("openMomentsPrivacyBtn").onclick = openMomentsPrivacyView;
+$("backFromMomentsPrivacyBtn").onclick = function(){
+  showView("globalSettingsView", "exit");
+};
+document.querySelectorAll(".vis-option-row").forEach(function(row){
+  row.onclick = function(){
+    var v = this.getAttribute("data-vis") || "全部";
+    DB.momentsVisibility = v;
+    DB.momentsVisibilitySetByUser = (v !== "全部");
+    saveDB();
+    syncMomentsVisibilityUI();
+    renderMomentsProfile();
   };
 });
 
-function openGroupModal(){
-  var wrap = $("groupMemberChoices");
-  wrap.innerHTML = "";
-  $("groupNameInput").value = "";
-
-  DB.chats.forEach(function(c){
-    var lbl = document.createElement("label");
-    lbl.style.cssText = "flex-direction:row;align-items:center;justify-content:space-between;background:#121212;border:1px solid #2c2c2e;border-radius:9px;padding:9px 11px;color:#fff;font-size:14px;cursor:pointer";
-    var sp = document.createElement("span");
-    sp.textContent = c.name || c.title || "对方";
-    var cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.value = c.id;
-    cb.style.width = "18px";
-    cb.style.height = "18px";
-    lbl.appendChild(sp);
-    lbl.appendChild(cb);
-    wrap.appendChild(lbl);
-  });
-
-  $("groupModal").classList.add("on");
+function openMomentCamSheet(){
+  $("momCamSheet").classList.add("on");
+}
+function closeMomentCamSheet(){
+  $("momCamSheet").classList.remove("on");
 }
 
-$("infoStartGroupBtn").onclick = openGroupModal;
+var momCameraBtn = $("momCameraBtn");
+var momCamTimer = null;
+var momCamLongPressed = false;
 
-$("groupCancel").onclick = function(){
-  $("groupModal").classList.remove("on");
-};
-
-$("groupConfirm").onclick = function(){
-  var checkedIds = [];
-  $("groupMemberChoices").querySelectorAll("input[type=checkbox]:checked").forEach(function(cb){
-    checkedIds.push(cb.value);
-  });
-  var pickedChats = DB.chats.filter(function(c){return checkedIds.indexOf(c.id) !== -1;});
-  var gName = ($("groupNameInput").value || "").trim() ||
-    (pickedChats.length ? pickedChats.map(function(c){return c.name || c.title;}).slice(0, 3).join("、") + "的群聊" : "新群聊");
-
-  var mergedPersona = pickedChats.map(function(c){
-    return (c.name || c.title) + "：" + (c.charPersona || "群聊成员");
-  }).join("\n");
-
-  var groupChat = makeChat(gName, gName);
-  groupChat.avatar = pickedChats[0] ? pickedChats[0].avatar : "";
-  groupChat.charPersona = mergedPersona ? ("这是一个群聊，成员设定如下：\n" + mergedPersona) : "";
-
-  $("groupModal").classList.remove("on");
-  DB.chats.unshift(groupChat);
-  DB.activeId = groupChat.id;
-  saveDB();
-  applyChatBackground(groupChat);
-  showView("chatView", "enter");
-  redraw();
-  scrollToBottom();
-};
-
-function renderChatInfoView(){
-  var chat = curChat();
-  var avEl = $("infoMemberAv");
-  if(chat.avatar){
-    avEl.style.backgroundImage = "url(" + chat.avatar + ")";
-    avEl.textContent = "";
-  }else{
-    avEl.style.backgroundImage = "none";
-    avEl.textContent = (chat.name || chat.title || "?").charAt(0);
+momCameraBtn.addEventListener("touchstart", function(){
+  momCamLongPressed = false;
+  clearTimeout(momCamTimer);
+  momCamTimer = setTimeout(function(){
+    momCamLongPressed = true;
+    openComposer({mode: "public", returnView: "momentsFeedView", title: "发表文字", showMediaGrid: false});
+  }, 450);
+}, {passive: true});
+momCameraBtn.addEventListener("touchend", function(){ clearTimeout(momCamTimer); });
+momCameraBtn.addEventListener("touchcancel", function(){ clearTimeout(momCamTimer); });
+momCameraBtn.addEventListener("mousedown", function(e){
+  if(e.button !== 0) return;
+  momCamLongPressed = false;
+  clearTimeout(momCamTimer);
+  momCamTimer = setTimeout(function(){
+    momCamLongPressed = true;
+    openComposer({mode: "public", returnView: "momentsFeedView", title: "发表文字", showMediaGrid: false});
+  }, 450);
+});
+momCameraBtn.addEventListener("mouseup", function(){ clearTimeout(momCamTimer); });
+momCameraBtn.addEventListener("mouseleave", function(){ clearTimeout(momCamTimer); });
+momCameraBtn.onclick = function(){
+  if(momCamLongPressed){
+    momCamLongPressed = false;
+    return;
   }
-  $("infoMemberName").textContent = chat.name || chat.title || "对方";
-  $("infoMuteSwitch").classList.toggle("on", !!chat.muted);
-  $("infoPinSwitch").classList.toggle("on", !!chat.pinned);
-  $("infoBgState").textContent = chat.bgImg ? "已设置" : "";
-  $("infoThemeVal").textContent = chat.theme || "iTextStories";
-}
-
-$("openChatInfoBtn").onclick = function(){
-  renderChatInfoView();
-  showView("chatInfoView", "enter");
+  openMomentCamSheet();
 };
 
-$("backToChatBtn").onclick = function(){
-  applyChatBackground(curChat());
-  showView("chatView", "exit");
-  redraw();
-  scrollToBottom();
+$("momCamCancel").onclick = closeMomentCamSheet;
+$("momCamSheet").onclick = function(e){
+  if(e.target === $("momCamSheet")) closeMomentCamSheet();
 };
 
-$("infoAvatarItem").onclick = function(){
-  openPersonaView();
+$("momOptShoot").onclick = function(){
+  closeMomentCamSheet();
+  $("momImgFile").setAttribute("capture", "environment");
+  $("momImgFile").click();
 };
 
-function renderThemeOptions(){
-  var chat = curChat();
-  var current = chat.theme || "iTextStories";
-  var list = $("themeOptionsList");
-  list.innerHTML = "";
-  THEME_PRESETS.forEach(function(t){
-    var on = (t.id === current);
-    var row = document.createElement("div");
-    row.className = "theme-opt" + (on ? " on" : "");
+$("momOptAlbum").onclick = function(){
+  closeMomentCamSheet();
+  $("momImgFile").removeAttribute("capture");
+  $("momImgFile").click();
+};
 
-    var info = document.createElement("div");
-    info.className = "theme-opt-info";
-    var nm = document.createElement("div");
-    nm.className = "theme-opt-name";
-    nm.textContent = t.name;
-    var desc = document.createElement("div");
-    desc.className = "theme-opt-desc";
-    desc.textContent = t.desc;
-    info.appendChild(nm);
-    info.appendChild(desc);
-
-    var chk = document.createElement("div");
-    chk.className = "circle-chk" + (on ? " on" : "");
-    chk.textContent = on ? "✓" : "";
-
-    row.appendChild(info);
-    row.appendChild(chk);
-    row.onclick = function(){
-      chat.theme = t.id;
-      saveDB();
-      renderThemeOptions();
-      renderChatInfoView();
-    };
-    list.appendChild(row);
+$("momOptTextImg").onclick = function(){
+  closeMomentCamSheet();
+  openTextPrompt("填写文字图描述", "", true, "用文字描述这张图片...", function(desc){
+    var clean = (desc || "").trim();
+    if(!clean) return;
+    openComposer({mode: "public", textImgDesc: clean, returnView: "momentsFeedView", title: "发表文字", showMediaGrid: false});
   });
-}
-
-$("infoThemeBtn").onclick = function(){
-  renderThemeOptions();
-  $("themeModal").classList.add("on");
-};
-$("themeModalClose").onclick = function(){
-  $("themeModal").classList.remove("on");
-};
-$("themeModal").onclick = function(e){
-  if(e.target === this) $("themeModal").classList.remove("on");
 };
 
-$("infoMuteRow").onclick = function(){
-  var chat = curChat();
-  chat.muted = !chat.muted;
-  saveDB();
-  renderChatInfoView();
-};
-
-$("infoPinRow").onclick = function(){
-  var chat = curChat();
-  chat.pinned = !chat.pinned;
-  saveDB();
-  renderChatInfoView();
-};
-
-$("infoBgBtn").onclick = function(){
-  var chat = curChat();
-  if(chat.bgImg){
-    if(confirm("是否清除当前聊天背景？（取消则重新选择图片）")){
-      chat.bgImg = "";
-      saveDB();
-      renderChatInfoView();
+$("momImgFile").onchange = function(){
+  var f = this.files[0];
+  this.value = "";
+  if(!f) return;
+  readImg(f, function(dataUrl){
+    if(activeViewId === "momentsTextComposerView"){
+      composerImgs.push(dataUrl);
+      renderComposerMediaGrid();
       return;
     }
-  }
-  $("bgfile").click();
+    openComposer({
+      mode: "public",
+      imgs: [dataUrl],
+      returnView: "momentsFeedView",
+      title: "发表",
+      showMediaGrid: true
+    });
+  }, 1080);
 };
 
-$("bgfile").onchange = function(){
-  var f = this.files[0];
-  if(f){
-    readImg(f, function(d){
-      curChat().bgImg = d;
-      saveDB();
-      renderChatInfoView();
-    }, 1280);
-  }
-  this.value = "";
+$("profQuickPublishTile").onclick = function(){
+  openComposer({mode: "public", returnView: "momentsProfileView", title: "发表文字", showMediaGrid: false});
 };
 
-$("infoClearMsgBtn").onclick = function(){
-  if(confirm("确定清空当前聊天记录吗？")){
-    clearSendWait();
-    curChat().msgs = [];
-    curChat().roundCount = 0;
-    saveDB();
-  }
+$("profQuickPrivateTile").onclick = function(){
+  openComposer({mode: "private", returnView: "momentsProfileView", title: "发表文字", showMediaGrid: false});
 };
 
-function openPersonaView(){
-  var chat = curChat();
-  $("pChatTitle").value = chat.title || "";
-  $("pCharName").value = chat.name || "";
-  $("pCharPersona").value = chat.charPersona || "";
-  $("pCharPatSuffix").value = chat.charPatSuffix || "";
-  $("pSummaryText").value = chat.summary || "";
-  setSumStatus("");
-  syncSumModeUI();
-  showView("personaView", "enter");
+var composerReturnView = "momentsFeedView";
+var composerShowMediaGrid = false;
+
+function renderComposerMediaGrid(){
+  var grid = $("compMediaGrid");
+  if(!composerShowMediaGrid){
+    grid.style.display = "none";
+    grid.innerHTML = "";
+    return;
+  }
+  grid.style.display = "flex";
+  grid.innerHTML = "";
+  composerImgs.forEach(function(src){
+    var wrap = document.createElement("div");
+    wrap.className = "comp-thumb-wrap";
+    var im = document.createElement("img");
+    im.src = src;
+    wrap.appendChild(im);
+    grid.appendChild(wrap);
+  });
+  var addBtn = document.createElement("div");
+  addBtn.className = "comp-add-tile";
+  addBtn.textContent = "+";
+  addBtn.onclick = function(){
+    $("momImgFile").removeAttribute("capture");
+    $("momImgFile").click();
+  };
+  grid.appendChild(addBtn);
 }
 
-$("infoPersonaBtn").onclick = openPersonaView;
+function openComposer(opts){
+  opts = opts || {};
+  composerMode = (opts.mode === "private") ? "private" : "public";
+  composerTextImgDesc = (opts.textImgDesc || "").trim();
+  composerImgs = Array.isArray(opts.imgs) ? opts.imgs.slice() : [];
+  composerReturnView = opts.returnView || "momentsFeedView";
+  composerShowMediaGrid = !!opts.showMediaGrid;
+  composerLoc = "";
+  composerMention = "";
+  composerPrivacy = (composerMode === "private") ? "私密" : "公开";
 
-$("backToChatInfoBtn").onclick = function(){
-  renderChatInfoView();
-  showView("chatInfoView", "exit");
-};
-
-$("savePersonaBtn").onclick = function(){
-  var chat = curChat();
-  chat.title = $("pChatTitle").value.trim() || "新的聊天";
-  chat.name = $("pCharName").value.trim() || "对方";
-  chat.charPersona = $("pCharPersona").value;
-  var patVal = ($("pCharPatSuffix").value || "").trim();
-  chat.charPatSuffix = patVal;
-  if(patVal) chat.patInitialized = true;
-  chat.summary = $("pSummaryText").value;
-  saveDB();
-  renderChatInfoView();
-  showView("chatInfoView", "exit");
-};
-
-$("pChangeAvBtn").onclick = function(){
-  $("avfile").click();
-};
-$("avfile").onchange = function(){
-  var f = this.files[0];
-  if(f){
-    readImg(f, function(d){
-      curChat().avatar = d;
-      saveDB();
-      renderChatInfoView();
-    }, 200);
+  $("txtCompHeaderTitle").textContent = opts.title || "发表文字";
+  $("txtCompInput").value = "";
+  if(composerTextImgDesc){
+    $("txtCompTextImgPreviewWrap").style.display = "block";
+    $("txtCompTextImgPreview").textContent = "文字图：" + composerTextImgDesc;
+  }else{
+    $("txtCompTextImgPreviewWrap").style.display = "none";
+    $("txtCompTextImgPreview").textContent = "";
   }
-  this.value = "";
+  renderComposerMediaGrid();
+  $("txtCompLocVal").textContent = composerLoc;
+  $("txtCompMentionVal").textContent = composerMention;
+  $("txtCompPrivVal").textContent = composerPrivacy;
+  showView("momentsTextComposerView", "enter");
+  setTimeout(function(){ $("txtCompInput").focus(); }, 180);
+}
+
+$("txtCompCancelBtn").onclick = function(){
+  showView(composerReturnView || "momentsFeedView", "exit");
 };
 
-$("infoDeleteContactBtn").onclick = function(){
+$("txtCompLocRow").onclick = function(){
+  openTextPrompt("所在位置", composerLoc, false, "输入位置...", function(v){
+    composerLoc = (v || "").trim();
+    $("txtCompLocVal").textContent = composerLoc;
+  });
+};
+
+$("txtCompMentionRow").onclick = function(){
+  openTextPrompt("提醒谁看", composerMention, false, "输入联系人名字...", function(v){
+    composerMention = (v || "").trim();
+    $("txtCompMentionVal").textContent = composerMention;
+  });
+};
+
+$("txtCompPrivRow").onclick = function(){
+  openTextPrompt("谁可以看", composerPrivacy, false, "公开 / 私密 / 不给xx看 / 给xx看", function(v){
+    var clean = (v || "").trim();
+    if(clean) composerPrivacy = clean;
+    $("txtCompPrivVal").textContent = composerPrivacy;
+  });
+};
+
+function notifyAiAboutUserMoment(post){
   var chat = curChat();
-  var cname = chat.name || chat.title || "该联系人";
-  if(!confirm("确定删除联系人“" + cname + "”吗？")) return;
-  if(pendingBatchChatId === chat.id) clearSendWait();
-  DB.chats = DB.chats.filter(function(x){return x.id !== chat.id;});
-  if(!DB.chats.length){
-    var fallback = makeChat("新的聊天", "对方");
-    DB.chats = [fallback];
+  if(!chat || !normalizeBase(DB.apiUrl) || !(DB.apiModel || "").trim()) return;
+  pendingMomentNotifyPostId = post.id;
+  var hasImg = Array.isArray(post.imgs) && post.imgs.length > 0;
+  var likesArr = Array.isArray(post.likes) ? post.likes : [];
+  var cmtsArr = Array.isArray(post.comments) ? post.comments : [];
+  var notifyText =
+    "用户发布朋友圈是否查看:\n" +
+    "  朋友圈内容: " + (post.content || post.textImg || "（无文字）") + "\n" +
+    "   朋友圈图片: " + (hasImg ? ("有（共" + post.imgs.length + "张）") : (post.textImg ? ("文字图：" + post.textImg) : "无")) + "\n" +
+    "    点赞量: " + (post.likeCount || likesArr.length || 0) + "\n" +
+    "       评论: " + (cmtsArr.length ? cmtsArr.map(function(c){return c.who + "：" + c.text;}).join("；") : "暂无") + "\n" +
+    "是否点赞？是/否\n" +
+    "是否评论？是/否\n" +
+    "是则按照以下格式发布评论，否则回复否\n" +
+    "给用户（" + (post.content || post.textImg || "") + "）发布评论:";
+
+  if(!sending){
+    runReply(chat, notifyText, {silentUserMsg: true, isMomentNotify: true});
   }
-  DB.activeId = DB.chats[0].id;
+}
+
+$("txtCompPublishBtn").onclick = function(){
+  var mainText = ($("txtCompInput").value || "").trim();
+  if(!mainText && !composerTextImgDesc && !composerImgs.length) return;
+
+  var post = {
+    id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    author: DB.myName || "用户",
+    avatar: DB.myAvatar || "",
+    isFromUser: true,
+    content: mainText,
+    textImg: composerTextImgDesc,
+    img: composerImgs[0] || "",
+    imgs: composerImgs.slice(),
+    location: composerLoc,
+    mention: composerMention,
+    privacy: composerPrivacy,
+    likeCount: 0,
+    likedByMe: false,
+    likes: [],
+    comments: [],
+    time: Date.now()
+  };
+
+  if(!Array.isArray(DB.momentsPosts)) DB.momentsPosts = [];
+  DB.momentsPosts.unshift(post);
   saveDB();
-  renderWxChatList();
-  renderWxContacts();
-  renderMePage();
-  showView("mainView", "exit");
+
+  renderMomentsProfile();
+  renderMomentsFeed();
+  showView(composerReturnView || "momentsFeedView", "exit");
+
+  if(post.privacy !== "私密"){
+    notifyAiAboutUserMoment(post);
+  }
 };
 
 /* ==================== 拍一拍：用户拍对方显示“你拍了拍对方[后缀]”；对方拍用户显示“对方拍了拍你[用户后缀]” ==================== */
@@ -2708,11 +3282,14 @@ function parsePatSuffixFromReply(chat, rawText){
     saveDB();
     return;
   }
-  var m = rawText.match(/\[\s*([^\[\]]+?)\s*\]/);
-  if(m && m[1] && m[1].trim() !== "留空"){
-    chat.charPatSuffix = m[1].trim();
+  var re = /\[\s*([^\[\]]+?)\s*\]/g, m;
+  while((m = re.exec(rawText))){
+    var v = (m[1] || "").trim();
+    if(!v || v === "留空" || v === "拍一拍" || v === "撤回" || v.length > 8) continue;
+    chat.charPatSuffix = v;
     chat.patInitialized = true;
     saveDB();
+    return;
   }
 }
 
@@ -3334,7 +3911,8 @@ function buildSystemPrompt(chat){
       "这是你们的第一次对话。请你为【你自己的拍一拍动作】设置一个后缀（也可以选择留空）。\n" +
       "若选择留空，请在回复中附带 [留空]；若选择后缀，请在 [ ] 中写明后缀，例如 [的肩膀]（只填后缀本身，不要加多余字）。\n" +
       "注意：你只能设置你自己的拍一拍后缀，绝对不能擅自设置或更改用户的拍一拍后缀（用户当前拍一拍后缀为：" + (userPat ? userPat : "留空/未设置") + "）。\n" +
-      "拍一拍格式说明：用户拍你时显示 你拍了拍" + botName + (chat.charPatSuffix || "") + "；你拍用户时系统会自动显示「" + expectedBotPatUser + "」。若你想主动拍用户，只需在消息中写 [拍一拍]，不要自己手写拍一拍文案或编造后缀。"
+      "拍一拍格式说明：用户拍你时显示 你拍了拍" + botName + (chat.charPatSuffix || "") + "；你拍用户时系统会自动显示「" + expectedBotPatUser + "」。若你想主动拍用户，只需在消息中写 [拍一拍]，不要自己手写拍一拍文案或编造后缀。" +
+      " 注意：「"+botName+"拍了拍你…」这类文字只能由系统生成，你绝对不要自己写出来；你拍用户时用的是用户的后缀，不是你自己的后缀。"
     );
   }else{
     parts.push(
@@ -3342,7 +3920,8 @@ function buildSystemPrompt(chat){
       "你的名字是：" + botName + "，你当前的拍一拍后缀为：" + (chat.charPatSuffix ? ("[" + chat.charPatSuffix + "]") : "[留空]") + "。\n" +
       "用户的拍一拍后缀为：" + (userPat ? ("[" + userPat + "]") : "[留空/未设置]") + "（严禁擅自设置或修改用户的拍一拍后缀）。\n" +
       "用户拍你时显示：你拍了拍" + botName + (chat.charPatSuffix || "") + "。\n" +
-      "你拍用户时系统会自动显示：「" + expectedBotPatUser + "」。若你想主动拍用户，只需在回复行中写 [拍一拍]，不要自己手写拍一拍文案或编造后缀。"
+      "你拍用户时系统会自动显示：「" + expectedBotPatUser + "」。若你想主动拍用户，只需在回复行中写 [拍一拍]，不要自己手写拍一拍文案或编造后缀。" +
+      " 注意：「"+botName+"拍了拍你…」这类文字只能由系统生成，你绝对不要自己写出来；你拍用户时用的是用户的后缀，不是你自己的后缀。"
     );
   }
 
@@ -3363,7 +3942,25 @@ function buildSystemPrompt(chat){
     "6. 撤回消息的格式：在想撤回的那条消息末尾加上【撤回】，例如：这是一条消息【撤回】。适合说错话、害羞、反悔等场景，不要滥用；被撤回的消息对方只会看到一条撤回提示。\n" +
     "7. 如果你发送的是英文句子，必须在同一行末尾用「」附上中文翻译，例如：I miss you「我想你」。中文消息不要加。\n" +
     "8. 对方发来的消息如果带有【】前缀，表示对方在引用那条消息进行回复。以上格式都写在同一行里，不要拆成多行。\n" +
-    "9. 再次强调：思维链之后一定要有正式消息，只有思维链没有正文属于错误输出。"
+    "9. 每次回复时，顺便在末尾附上朋友圈判定段落（严格按以下格式）：\n" +
+    "是否发布朋友圈：是/否\n" +
+    "若为“是”，紧接着输出：\n" +
+    "朋友圈格式:\n" +
+    " 发布内容:\n" +
+    "  是否添加文字图:\n" +
+    "   是则用文字描写，否则填否\n" +
+    "    是否限制权限？\n" +
+    "    是则输出不给xx看，给xx看，或者直接私密，否则填否\n" +
+    "   点赞量:\n" +
+    "   是否要自己点赞:\n" +
+    "  是/否\n" +
+    "   评论:\n" +
+    "若不发布朋友圈，则在“是否发布朋友圈：”后填“否”。\n" +
+    "10. 当用户发布朋友圈询问是否查看/点赞/评论时，请回复：\n" +
+    "是否点赞？是/否\n" +
+    "是否评论？是/否\n" +
+    "若评论，请按格式输出：给用户（朋友圈内容）发布评论:你的评论内容\n" +
+    "11. 再次强调：思维链之后一定要有正式消息，只有思维链没有正文属于错误输出。"
   );
   if(retryHint) parts.push(retryHint);
   return parts.join("\n\n");
@@ -3415,7 +4012,130 @@ function extractReplyPayload(data){
   return {thought: "", text: ""};
 }
 
-function parseThinkAndLines(rawObj){
+function applyMomentInteractionFromReply(rawText, chat){
+  if(!rawText || !Array.isArray(DB.momentsPosts) || !DB.momentsPosts.length) return;
+  var targetPost = null;
+  if(pendingMomentNotifyPostId){
+    targetPost = DB.momentsPosts.find(function(p){return p.id === pendingMomentNotifyPostId;});
+  }
+  if(!targetPost){
+    targetPost = DB.momentsPosts.find(function(p){return p && p.isFromUser !== false;});
+  }
+  if(!targetPost) return;
+
+  var didChange = false;
+  var actor = chat.name || "对方";
+
+  var likeQ = rawText.match(/是否点赞[？?：:\s]*([^\r\n]+)/);
+  if(likeQ && /^是/.test(likeQ[1].trim())){
+    if(!Array.isArray(targetPost.likes)) targetPost.likes = [];
+    if(targetPost.likes.indexOf(actor) === -1){
+      targetPost.likes.push(actor);
+      targetPost.likeCount = (typeof targetPost.likeCount === "number" ? targetPost.likeCount : 0) + 1;
+      didChange = true;
+    }
+  }
+
+  var cmtLine = rawText.match(/给用户（[^）]*）发布评论\s*[：:]\s*([^\r\n]+)/);
+  if(cmtLine && cmtLine[1].trim()){
+    if(!Array.isArray(targetPost.comments)) targetPost.comments = [];
+    targetPost.comments.push({who: actor, text: cmtLine[1].trim()});
+    didChange = true;
+  }
+
+  if(didChange){
+    saveDB();
+    renderMomentsFeed();
+    renderMomentsProfile();
+  }
+  pendingMomentNotifyPostId = "";
+}
+
+function extractAndPublishMomentFromReply(rawText, chat){
+  if(!rawText || !rawText.trim()) return rawText || "";
+  applyMomentInteractionFromReply(rawText, chat);
+
+  var idx = rawText.search(/是否发布朋友圈\s*[：:]/);
+  if(idx === -1) return rawText;
+
+  var chatPart = rawText.slice(0, idx).trim();
+  var momPart = rawText.slice(idx).trim();
+
+  var flagMatch = momPart.match(/是否发布朋友圈\s*[：:]\s*([^\r\n]+)/);
+  var flagVal = flagMatch ? flagMatch[1].trim() : "";
+  if(/^是/.test(flagVal)){
+    var pubMatch = momPart.match(/发布内容\s*[：:]\s*([^\r\n]*)/);
+    var content = pubMatch ? pubMatch[1].trim() : "";
+
+    var textImgMatch = momPart.match(/是否添加文字图\s*[：:]\s*([^\r\n]*)/);
+    var rawTextImg = textImgMatch ? textImgMatch[1].trim() : "";
+    var textImg = "";
+    if(rawTextImg && !/^否/.test(rawTextImg)){
+      textImg = rawTextImg.replace(/^是[，,：:\s]*/, "").trim() || rawTextImg;
+    }
+
+    var permMatch = momPart.match(/是否限制权限[？?：:\s]*([^\r\n]*)/);
+    var rawPerm = permMatch ? permMatch[1].trim() : "";
+    var privacy = "公开";
+    if(/私密/.test(rawPerm)){
+      privacy = "私密";
+    }else if(rawPerm && !/^否/.test(rawPerm)){
+      privacy = rawPerm.replace(/^是[，,：:\s]*/, "").trim() || "公开";
+    }
+
+    var likeCntMatch = momPart.match(/点赞量\s*[：:]\s*(\d+)/);
+    var likeCount = likeCntMatch ? parseInt(likeCntMatch[1], 10) : 0;
+
+    var selfLikeMatch = momPart.match(/是否要自己点赞\s*[：:]\s*([^\r\n]*)/);
+    var selfLike = selfLikeMatch && /^是/.test(selfLikeMatch[1].trim());
+
+    var cmtMatch = momPart.match(/评论\s*[：:]\s*([\s\S]*)$/);
+    var rawCmt = cmtMatch ? cmtMatch[1].trim() : "";
+    var comments = [];
+    if(rawCmt && !/^(无|否|没有|暂无)$/.test(rawCmt)){
+      rawCmt.split(/\r?\n/).forEach(function(line){
+        var c = line.trim().replace(/^[-•*]\s*/, "");
+        if(c && !/^(无|否|没有)$/.test(c)){
+          comments.push({who: chat.name || "对方", text: c});
+        }
+      });
+    }
+
+    var likes = [];
+    if(selfLike){
+      likes.push(chat.name || "对方");
+      if(likeCount < 1) likeCount = 1;
+    }
+
+    if(content || textImg){
+      if(!Array.isArray(DB.momentsPosts)) DB.momentsPosts = [];
+      DB.momentsPosts.unshift({
+        id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        author: chat.name || "对方",
+        avatar: chat.avatar || "",
+        isFromUser: false,
+        content: content,
+        textImg: textImg,
+        img: "",
+        imgs: [],
+        location: "",
+        mention: "",
+        privacy: privacy,
+        likeCount: likeCount,
+        likedByMe: false,
+        likes: likes,
+        comments: comments,
+        time: Date.now()
+      });
+      saveDB();
+      renderMomentsFeed();
+    }
+  }
+
+  return chatPart;
+}
+
+function parseThinkAndLines(rawObj, chat){
   var extraThought = (rawObj && rawObj.thought) ? rawObj.thought : "";
   var raw = (rawObj && rawObj.text) ? rawObj.text : "";
   var collectedThinks = [];
@@ -3432,10 +4152,17 @@ function parseThinkAndLines(rawObj){
     return "";
   });
 
+  cleaned = extractAndPublishMomentFromReply(cleaned, chat || curChat());
+
   var lines = cleaned
     .split(/\r?\n+/)
     .map(function(s){return s.trim();})
-    .filter(Boolean);
+    .filter(function(s){
+      if(!s) return false;
+      if(/^是否(点赞|评论)[？?：:]/.test(s)) return false;
+      if(/^给用户（[^）]*）发布评论\s*[：:]/.test(s)) return false;
+      return true;
+    });
 
   return {
     think: collectedThinks.join("\n\n"),
@@ -3443,7 +4170,8 @@ function parseThinkAndLines(rawObj){
   };
 }
 
-function requestChatReply(chat, userText){
+function requestChatReply(chat, userText, opts){
+  opts = opts || {};
   var base = normalizeBase(DB.apiUrl);
   var apiKey = (DB.apiKey || "").trim();
   var model = (DB.apiModel || "").trim().replace(/^models\//, "");
@@ -3522,16 +4250,11 @@ function makeBotItem(line, chat){
   var botName = chat.name || "对方";
   var botPatTriggered = /\[\s*拍一拍\s*\]/.test(s);
 
-  /* 拦截模型擅自手写的“X拍了拍你...”并统一规范为用户实际设置的拍一拍格式 */
   var escBot = botName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  var manualPatRe = new RegExp("^[\"“「\\[]?" + escBot + "拍了拍你[^\"”」\\]]*[\"”」\\]]?$");
-  if(manualPatRe.test(s)){
-    return {
-      who: "sys",
-      recalled: true,
-      text: buildBotPatUserText(botName),
-      time: Date.now()
-    };
+  var patSegRe = new RegExp("[\\*\"“「『（(\\[【《]*(?:" + escBot + "|我)?拍了拍你[^\\s，。,.!！？?\\*\"”」』）)\\]】》]*[\\*\"”」』）)\\]】》]*");
+  if(patSegRe.test(s)){
+    s = s.replace(patSegRe, "").replace(/^[\s，,。.、]+/, "").trim();
+    botPatTriggered = true;
   }
 
   s = s.replace(/\[\s*留空\s*\]/g, "").replace(/\[\s*[^\[\]]+?\s*\]/g, "").trim();
@@ -3674,7 +4397,7 @@ function summarizeChat(chat){
     });
   }).then(function(data){
     var ex = extractReplyPayload(data);
-    var text = parseThinkAndLines({thought: "", text: ex.text}).lines.join("\n").trim();
+    var text = parseThinkAndLines({thought: "", text: ex.text}, chat).lines.join("\n").trim();
     if(!text) throw new Error("接口返回为空");
     var d = new Date();
     var stamp = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
@@ -3791,7 +4514,7 @@ function requestChatReplyStream(chat, userText, onLine){
   var finalThink = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
 
   function flush(isEnd){
-    var parsed = parseThinkAndLines({thought: rawThought.trim(), text: rawText});
+    var parsed = parseThinkAndLines({thought: rawThought.trim(), text: rawText}, chat);
     var lines = parsed.lines;
     var ready = isEnd ? lines.length : Math.max(0, lines.length - 1);
     for(; emitted < ready; emitted++){
@@ -3881,7 +4604,9 @@ function requestChatReplyStream(chat, userText, onLine){
   });
 }
 
-function runReply(chat, t){
+function runReply(chat, t, opts){
+  opts = opts || {};
+  var silent = !!opts.silentUserMsg;
   sending = true;
   setTyping(true);
   var attempt = 0;
@@ -3889,12 +4614,15 @@ function runReply(chat, t){
   function once(){
     var job;
     if(DB.stream){
-      job = requestChatReplyStream(chat, t, function(item){ addBot(item); });
+      job = requestChatReplyStream(chat, t, function(item){
+        if(!silent) addBot(item);
+      });
     }else{
-      job = requestChatReply(chat, t).then(function(rawObj){
-        var parsed = parseThinkAndLines(rawObj);
+      job = requestChatReply(chat, t, opts).then(function(rawObj){
+        var parsed = parseThinkAndLines(rawObj, chat);
         var finalThink = parsed.think || (DB.cotPrompt && DB.cotPrompt.trim() ? DB.cotPrompt.trim() : DEFAULT_COT);
         if(!parsed.lines.length){
+          if(silent) return;
           var nb = new Error("NO_BODY");
           nb.code = "NO_BODY";
           nb.think = finalThink;
@@ -3904,7 +4632,7 @@ function runReply(chat, t){
         var sentCount = 0;
         parsed.lines.forEach(function(line){
           var msgItem = makeBotItem(line, chat);
-          if(msgItem){
+          if(msgItem && !silent){
             if(sentCount === 0) msgItem.think = finalThink;
             addBot(msgItem);
             sentCount++;
@@ -3913,7 +4641,7 @@ function runReply(chat, t){
       });
     }
     return job.catch(function(err){
-      if(err && err.code === "NO_BODY" && attempt < 2){
+      if(!silent && err && err.code === "NO_BODY" && attempt < 2){
         attempt++;
         retryHint = "【注意】你上一次回复只输出了思维链，没有输出正文。这一次必须在 </think> 之后另起一行，输出至少一条正式聊天消息，不能只输出思维链。";
         return once();
@@ -3923,6 +4651,7 @@ function runReply(chat, t){
   }
 
   return once().catch(function(err){
+    if(silent) return;
     if(err && err.code === "NO_BODY"){
       add({
         who: "bot",
@@ -4275,6 +5004,7 @@ function syncGlobalPanelFromDB(){
   syncStreamUI();
   syncModelSelectUI();
   syncModel2SelectUI();
+  syncMomentsVisibilityUI();
 }
 
 function collectGlobalPanelToDB(){
@@ -4342,7 +5072,7 @@ $("sExport").onclick = function(){
 function applyPartialImport(payload){
   var updatedSections = [];
   var globalKeys = [
-    "myName", "myId", "myGender", "myRegion", "mySignature", "myPatSuffix", "myAvatar", "userPersonas", "favorites",
+    "myName", "myId", "myGender", "myRegion", "mySignature", "myPatSuffix", "myAvatar", "momentsCover", "momentsVisibility", "momentsVisibilitySetByUser", "momentsPosts", "userPersonas", "favorites",
     "apiUrl", "apiKey", "apiModel", "models",
     "api2Url", "api2Key", "api2Model", "api2Models",
     "userPersona", "showCot", "sendRealTime", "stream",
