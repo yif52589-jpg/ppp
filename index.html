@@ -592,7 +592,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .theme-opt-desc{font-size:12px;color:#8e8e93}
 
 /* ==================== 朋友圈样式 ==================== */
-#momentsFeedView,#momentsProfileView,#momentsTextComposerView{background:#111111}
+#momentsFeedView,#momentsProfileView,#momentsTextComposerView,#momentDetailView{background:#111111}
 
 .mom-float-header{
   position:absolute;top:0;left:0;right:0;z-index:12;
@@ -660,7 +660,8 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 #momentsProfileView.other-mode .prof-day-row,#momentsProfileView.other-mode #profCustomVisHint{display:none!important}
 .mom-feed-av{cursor:pointer}
 .mom-feed-imgs.four{max-width:198px}
-.prof-hist-row{display:flex;gap:12px;padding:10px 16px;align-items:flex-start}
+.prof-hist-row{display:flex;gap:12px;padding:10px 16px;align-items:flex-start;cursor:pointer}
+.prof-hist-row:active{background:rgba(255,255,255,.04)}
 .prof-hist-row.first{padding-top:22px}
 .prof-hist-date{width:58px;flex:none;color:#e4e4e8;line-height:1}
 .prof-hist-date .big{font-size:22px;font-weight:700;display:block}
@@ -680,6 +681,116 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .prof-hist-meta{font-size:11.5px;color:#7c9ac4;margin-top:4px}
 .prof-hist-priv{font-size:11px;color:#8e8e93;margin-left:6px}
 .prof-hist-row.sep{border-top:1px solid #222225;margin-top:6px}
+
+/* ==================== 朋友圈详情页样式 ==================== */
+.md-scroll{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 14px 24px
+}
+.md-card{
+  display:flex;gap:11px;align-items:flex-start
+}
+.md-av{
+  width:42px;height:42px;border-radius:6px;
+  background:#2f2f32 center/cover;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:600;color:#ddd
+}
+.md-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.md-author{font-size:15px;font-weight:600;color:#7c9ac4;line-height:1.25}
+.md-text{
+  font-size:15.5px;line-height:1.48;color:#f2f2f2;
+  white-space:pre-wrap;word-break:break-word
+}
+.md-text-card{
+  background:#1c1c1f;border:1px solid #2d2d32;border-radius:6px;
+  padding:10px 12px;font-size:13.5px;line-height:1.45;color:#dcdce2;
+  white-space:pre-wrap;word-break:break-word
+}
+.md-imgs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  max-width:250px
+}
+.md-imgs.single{
+  display:block;max-width:220px
+}
+.md-imgs.single img{
+  width:100%;max-height:260px;object-fit:cover;border-radius:3px;display:block
+}
+.md-imgs:not(.single) img{
+  width:100%;aspect-ratio:1 / 1;object-fit:cover;border-radius:3px;display:block
+}
+.md-loc{font-size:12px;color:#7c9ac4}
+.md-meta-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:2px;font-size:12px;color:#8a8a90
+}
+.md-meta-left{display:flex;align-items:center;gap:8px}
+.md-del-btn{
+  background:none;border:0;color:#8a8a90;padding:2px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center
+}
+.md-del-btn:active{color:var(--danger)}
+.md-dots-btn{
+  background:#232327;border:0;border-radius:4px;color:#9ea3ae;
+  font-size:12px;padding:3px 9px;cursor:pointer;line-height:1.2;letter-spacing:1px
+}
+.md-dots-btn:active{background:#303036}
+
+.md-inter-box{
+  margin-top:6px;background:#1a1a1d;border-radius:4px;
+  padding:8px 10px;display:flex;flex-direction:column;gap:8px
+}
+.md-likes-row{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap
+}
+.md-heart-btn{
+  background:none;border:0;padding:0;color:#8e8e93;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;flex:none
+}
+.md-heart-btn.liked{color:#ff5c5c}
+.md-like-avs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.md-like-av{
+  width:28px;height:28px;border-radius:4px;
+  background:#2f2f32 center/cover;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#ddd;font-weight:600
+}
+.md-cmt-list{
+  display:flex;flex-direction:column;gap:5px;
+  border-top:1px solid #26262a;padding-top:7px
+}
+.md-cmt-item{
+  font-size:13px;line-height:1.42;color:#e2e2e6;word-break:break-word
+}
+.md-cmt-item strong{color:#7c9ac4;font-weight:500}
+
+.md-footer{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  background:#18181a;border-top:1px solid #262629;flex:none
+}
+.md-input-wrap{
+  flex:1;min-width:0;display:flex;align-items:center;
+  background:#232326;border-radius:5px;padding:7px 10px
+}
+.md-input-wrap input{
+  flex:1;min-width:0;background:none;border:0;color:#f2f2f2;
+  font-size:14px;outline:none;font-family:inherit
+}
+.md-input-wrap input::placeholder{color:#6e6e74}
+.md-tool-btn{
+  background:none;border:0;color:#b8b8be;padding:4px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;flex:none
+}
+.md-tool-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.md-send-btn{
+  background:#262629;color:#7a7a80;border:0;border-radius:5px;
+  padding:7px 11px;font-size:13px;cursor:pointer;font-family:inherit;flex:none
+}
+.md-send-btn.ready{background:var(--wx-green);color:#fff;font-weight:600}
+
 #contactProfileView{background:#161616}
 .cp-top{display:flex;gap:16px;padding:18px 20px 24px;align-items:flex-start}
 .cp-av{width:64px;height:64px;border-radius:8px;background:#2f2f32 center/cover;display:flex;align-items:center;justify-content:center;font-size:24px;color:#ddd;flex:none}
@@ -1402,7 +1513,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
     </div>
   </div>
 
-  <!-- ==================== 10. 朋友圈动态流页 ==================== -->
+  <!-- ==================== 10. 朋友圈动态流页（发现-朋友圈，此处不跳转详情） ==================== -->
   <div id="momentsFeedView" class="view">
     <div class="mom-float-header">
       <button type="button" class="ib back-btn" id="backFromMomentsFeedBtn" aria-label="返回">
@@ -1470,7 +1581,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
     </div>
   </div>
 
-  <!-- ==================== 11. 个人朋友圈/相册页（右上角仅搜索与返回） ==================== -->
+  <!-- ==================== 11. 个人朋友圈/对方朋友圈相册页（点击条目可打开详情） ==================== -->
   <div id="momentsProfileView" class="view">
     <div class="mom-float-header">
       <button type="button" class="ib back-btn" id="backFromMomentsProfileBtn" aria-label="返回">
@@ -1484,7 +1595,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
     </div>
 
     <div class="wx-search-wrap" id="momProfSearchWrap">
-      <input type="text" class="wx-search-input" id="momProfSearchInput" placeholder="搜索我的朋友圈...">
+      <input type="text" class="wx-search-input" id="momProfSearchInput" placeholder="搜索朋友圈...">
     </div>
 
     <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column" id="momProfScroll">
@@ -1532,6 +1643,42 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
     </div>
   </div>
 
+  <!-- ==================== 12. 朋友圈详情页（仅我-朋友圈 / 对方朋友圈可点出） ==================== -->
+  <div id="momentDetailView" class="view">
+    <header class="wx-header" style="background:#18181a;border-bottom-color:#262629">
+      <button type="button" class="ib back-btn" id="backFromMomentDetailBtn" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1>详情</h1>
+      <div class="wx-hd-actions">
+        <button type="button" class="wx-icon-btn" id="mdMoreBtn" aria-label="更多">
+          <svg viewBox="0 0 24 24" style="stroke:none;fill:currentColor">
+            <circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="md-scroll" id="mdScroll">
+      <div id="mdContent"></div>
+    </div>
+
+    <div class="md-footer">
+      <div class="md-input-wrap">
+        <input type="text" id="mdCommentInput" placeholder="发表评论:" autocomplete="off">
+      </div>
+      <button type="button" class="md-tool-btn" id="mdVoiceBtn" aria-label="语音">
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button type="button" class="md-tool-btn" id="mdEmojiBtn" aria-label="表情">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" style="fill:currentColor;stroke:none"/><circle cx="15" cy="10" r="1" style="fill:currentColor;stroke:none"/><path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2"/></svg>
+      </button>
+      <button type="button" class="md-tool-btn" id="mdImgBtn" aria-label="图片">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+      </button>
+      <button type="button" class="md-send-btn" id="mdCommentSendBtn">发送</button>
+    </div>
+  </div>
 
   <!-- ==================== 13. 发表朋友圈页（无 AI 帮写，带 + 添图） ==================== -->
   <div id="momentsTextComposerView" class="view">
@@ -2688,7 +2835,7 @@ $("favAddBtn").onclick = function(){
   if(t && t.trim()) addToFavorites(t);
 };
 
-/* ==================== 聊天信息 / 搜索记录 / 角色信息 / 美化（补回） ==================== */
+/* ==================== 聊天信息 / 搜索记录 / 角色信息 / 美化 ==================== */
 function setBgOrText(el, url, text){
   if(!el) return;
   if(url){ el.style.backgroundImage = "url(" + url + ")"; el.textContent = ""; }
@@ -2779,7 +2926,6 @@ $("infoDeleteContactBtn").onclick = function(){
   backToMainView();
 };
 
-/* 主题（美化）选择 */
 function renderThemeOptions(){
   var list = $("themeOptionsList");
   list.innerHTML = "";
@@ -2815,7 +2961,6 @@ $("themeModalClose").onclick = function(){
   $("themeModal").classList.remove("on");
 };
 
-/* 查找聊天记录 */
 function fmtSrTime(ts){
   if(!ts) return "";
   var d = new Date(ts);
@@ -2908,7 +3053,6 @@ Array.prototype.forEach.call(document.querySelectorAll(".sr-quick-btn"), functio
   };
 });
 
-/* 角色信息 */
 function fillPersonaView(){
   var chat = curChat();
   $("pChatTitle").value = chat.title || "";
@@ -2966,7 +3110,6 @@ $("avfile").onchange = function(){
     redraw();
   }, 400);
 };
-
 
 /* ==================== 联系人详情页 ==================== */
 var contactProfileBack = "chatView";
@@ -3039,7 +3182,7 @@ $("cpCallBtn").onclick = function(){
   alert("音视频通话暂未开放");
 };
 
-/* ==================== 个人资料 / 我的人设（补回） ==================== */
+/* ==================== 个人资料 / 我的人设 ==================== */
 function renderMyProfile(){
   setBgOrText($("mpAvatarPreview"), DB.myAvatar, (DB.myName || "我").charAt(0));
   $("mpNameVal").textContent = DB.myName || "";
@@ -3180,7 +3323,7 @@ $("addMyPersonaBtn").onclick = function(){
   renderMyPersonas();
 };
 
-/* ==================== 朋友圈与可视范围设置 ==================== */
+/* ==================== 朋友圈、可视范围设置与详情页 ==================== */
 var momentsFromView = "mainView";
 var momentsProfBackView = "momentsFeedView";
 var composerMode = "public";
@@ -3192,6 +3335,9 @@ var composerPrivacy = "公开";
 var profSearchKw = "";
 var pendingMomentNotifyPostId = "";
 
+var detailPostId = "";
+var detailBackView = "momentsProfileView";
+
 function formatMomentTime(ts){
   if(!ts || typeof ts !== "number") return "刚刚";
   var diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
@@ -3200,6 +3346,24 @@ function formatMomentTime(ts){
   if(diff < 86400) return Math.floor(diff / 3600) + "小时前";
   var d = new Date(ts);
   return (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+
+function formatDetailTime(ts){
+  if(!ts || typeof ts !== "number") return "刚刚";
+  var d = new Date(ts);
+  if(isNaN(d.getTime())) return "刚刚";
+  var pad = function(n){ return n < 10 ? "0" + n : "" + n; };
+  var hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  var now = new Date();
+  var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  var targetStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  var dayDiff = Math.round((todayStart - targetStart) / 86400000);
+  if(dayDiff === 0) return "今天 " + hm;
+  if(dayDiff === 1) return "昨天 " + hm;
+  if(d.getFullYear() === now.getFullYear()){
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+  }
+  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
 }
 
 function applyCoverStyle(el, coverUrl){
@@ -3287,6 +3451,7 @@ function findChatForPost(post){
   return c || null;
 }
 
+/* 注意：发现-朋友圈（renderMomentsFeed）严禁打开 #momentDetailView */
 function renderMomentsFeed(){
   dedupeMomentComments();
   var myName = DB.myName || "用户";
@@ -3452,6 +3617,236 @@ function escapeHtml(str){
     .replace(/"/g, "&quot;");
 }
 
+/* ==================== 朋友圈详情页逻辑（仅我-朋友圈 / 对方朋友圈可进入） ==================== */
+function findAvatarForLiker(name){
+  if(!name) return "";
+  if(name === (DB.myName || "用户") || name === "我") return DB.myAvatar || "";
+  var c = DB.chats.find(function(x){ return x && (x.name === name || x.title === name); });
+  return c ? (c.avatar || "") : "";
+}
+
+function openMomentDetail(post, fromViewId){
+  if(!post || !post.id) return;
+  detailPostId = post.id;
+  detailBackView = fromViewId || "momentsProfileView";
+  $("mdCommentInput").value = "";
+  $("mdCommentSendBtn").classList.remove("ready");
+  renderMomentDetail();
+  showView("momentDetailView", "enter");
+}
+
+function renderMomentDetail(){
+  var wrap = $("mdContent");
+  if(!wrap) return;
+  wrap.innerHTML = "";
+
+  var post = (DB.momentsPosts || []).find(function(p){ return p && p.id === detailPostId; });
+  if(!post){
+    var empty = document.createElement("div");
+    empty.className = "wx-empty-tip";
+    empty.textContent = "该朋友圈已删除或不存在";
+    wrap.appendChild(empty);
+    return;
+  }
+
+  dedupeMomentComments();
+
+  var card = document.createElement("div");
+  card.className = "md-card";
+
+  var av = document.createElement("div");
+  av.className = "md-av";
+  applyAvatarStyle(av, post.avatar, (post.author || "?").charAt(0));
+
+  var main = document.createElement("div");
+  main.className = "md-main";
+
+  var author = document.createElement("div");
+  author.className = "md-author";
+  author.textContent = post.author || "用户";
+  main.appendChild(author);
+
+  if(post.content){
+    var txt = document.createElement("div");
+    txt.className = "md-text";
+    txt.textContent = post.content;
+    main.appendChild(txt);
+  }
+
+  if(post.textImg){
+    var tCard = document.createElement("div");
+    tCard.className = "md-text-card";
+    tCard.textContent = "【文字图】" + post.textImg;
+    main.appendChild(tCard);
+  }
+
+  var imgs = Array.isArray(post.imgs) ? post.imgs.filter(Boolean) : (post.img ? [post.img] : []);
+  if(imgs.length){
+    var imgBox = document.createElement("div");
+    imgBox.className = "md-imgs" + (imgs.length === 1 ? " single" : "");
+    imgs.forEach(function(src){
+      var im = document.createElement("img");
+      im.src = src;
+      imgBox.appendChild(im);
+    });
+    main.appendChild(imgBox);
+  }
+
+  if(post.location){
+    var loc = document.createElement("div");
+    loc.className = "md-loc";
+    loc.textContent = post.location;
+    main.appendChild(loc);
+  }
+
+  var meta = document.createElement("div");
+  meta.className = "md-meta-bar";
+
+  var metaLeft = document.createElement("div");
+  metaLeft.className = "md-meta-left";
+
+  var tm = document.createElement("span");
+  tm.textContent = formatDetailTime(post.time);
+  metaLeft.appendChild(tm);
+
+  if(post.isFromUser !== false){
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "md-del-btn";
+    delBtn.title = "删除";
+    delBtn.setAttribute("aria-label", "删除朋友圈");
+    delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+    delBtn.onclick = function(){
+      if(!confirm("确定删除这条朋友圈吗？")) return;
+      DB.momentsPosts = (DB.momentsPosts || []).filter(function(x){ return x.id !== post.id; });
+      saveDB();
+      renderMomentsProfile();
+      renderMomentsFeed();
+      showView(detailBackView || "momentsProfileView", "exit");
+    };
+    metaLeft.appendChild(delBtn);
+  }
+
+  var dotsBtn = document.createElement("button");
+  dotsBtn.type = "button";
+  dotsBtn.className = "md-dots-btn";
+  dotsBtn.textContent = "..";
+  dotsBtn.onclick = function(){
+    $("mdCommentInput").focus();
+  };
+
+  meta.appendChild(metaLeft);
+  meta.appendChild(dotsBtn);
+  main.appendChild(meta);
+
+  var interBox = document.createElement("div");
+  interBox.className = "md-inter-box";
+
+  var likesRow = document.createElement("div");
+  likesRow.className = "md-likes-row";
+
+  var heartBtn = document.createElement("button");
+  heartBtn.type = "button";
+  heartBtn.className = "md-heart-btn" + (post.likedByMe ? " liked" : "");
+  heartBtn.setAttribute("aria-label", "点赞");
+  heartBtn.innerHTML = post.likedByMe
+    ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+
+  heartBtn.onclick = function(){
+    post.likedByMe = !post.likedByMe;
+    if(typeof post.likeCount !== "number") post.likeCount = Array.isArray(post.likes) ? post.likes.length : 0;
+    post.likeCount += post.likedByMe ? 1 : -1;
+    if(post.likeCount < 0) post.likeCount = 0;
+    if(!Array.isArray(post.likes)) post.likes = [];
+    var uName = DB.myName || "用户";
+    if(post.likedByMe){
+      if(post.likes.indexOf(uName) === -1) post.likes.unshift(uName);
+    }else{
+      post.likes = post.likes.filter(function(x){ return x !== uName; });
+    }
+    saveDB();
+    renderMomentDetail();
+    renderMomentsFeed();
+  };
+
+  likesRow.appendChild(heartBtn);
+
+  var likeAvs = document.createElement("div");
+  likeAvs.className = "md-like-avs";
+  var likesArr = Array.isArray(post.likes) ? post.likes.slice() : [];
+  if(post.likedByMe && likesArr.indexOf(DB.myName || "用户") === -1){
+    likesArr.unshift(DB.myName || "用户");
+  }
+  likesArr.forEach(function(nm){
+    var lav = document.createElement("div");
+    lav.className = "md-like-av";
+    lav.title = nm;
+    applyAvatarStyle(lav, findAvatarForLiker(nm), (nm || "?").charAt(0));
+    likeAvs.appendChild(lav);
+  });
+  likesRow.appendChild(likeAvs);
+  interBox.appendChild(likesRow);
+
+  var cmtsArr = Array.isArray(post.comments) ? post.comments : [];
+  if(cmtsArr.length){
+    var cmtList = document.createElement("div");
+    cmtList.className = "md-cmt-list";
+    cmtsArr.forEach(function(c){
+      var item = document.createElement("div");
+      item.className = "md-cmt-item";
+      item.innerHTML = "<strong>" + escapeHtml(c.who || "好友") + "</strong>：" + escapeHtml(c.text || "");
+      cmtList.appendChild(item);
+    });
+    interBox.appendChild(cmtList);
+  }
+
+  main.appendChild(interBox);
+  card.appendChild(av);
+  card.appendChild(main);
+  wrap.appendChild(card);
+}
+
+function submitDetailComment(){
+  var inp = $("mdCommentInput");
+  var val = (inp.value || "").trim();
+  if(!val) return;
+  var post = (DB.momentsPosts || []).find(function(p){ return p && p.id === detailPostId; });
+  if(!post) return;
+  if(!Array.isArray(post.comments)) post.comments = [];
+  post.comments.push({who: DB.myName || "用户", text: val});
+  saveDB();
+  inp.value = "";
+  $("mdCommentSendBtn").classList.remove("ready");
+  renderMomentDetail();
+  renderMomentsFeed();
+}
+
+$("backFromMomentDetailBtn").onclick = function(){
+  showView(detailBackView || "momentsProfileView", "exit");
+};
+$("mdMoreBtn").onclick = function(){
+  alert("更多操作暂未开放");
+};
+$("mdCommentInput").oninput = function(){
+  $("mdCommentSendBtn").classList.toggle("ready", !!this.value.trim());
+};
+$("mdCommentInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.isComposing){
+    e.preventDefault();
+    submitDetailComment();
+  }
+});
+$("mdCommentSendBtn").onclick = submitDetailComment;
+$("mdVoiceBtn").onclick = function(){ alert("语音评论暂未开放"); };
+$("mdEmojiBtn").onclick = function(){
+  var inp = $("mdCommentInput");
+  inp.value = (inp.value || "") + "😊";
+  $("mdCommentSendBtn").classList.toggle("ready", !!inp.value.trim());
+  inp.focus();
+};
+$("mdImgBtn").onclick = function(){ alert("图片评论暂未开放"); };
+
 var coverExpanded = null;
 var coverEditChat = null;
 function expandCover(hero){
@@ -3605,6 +4000,7 @@ function buildHistDate(dObj){
   return box;
 }
 
+/* 我-朋友圈 与 对方朋友圈 均支持点击某一条打开详情页 */
 function renderMomentsProfile(){
   dedupeMomentComments();
   var view = $("momentsProfileView");
@@ -3724,6 +4120,10 @@ function renderMomentsProfile(){
     }
 
     row.appendChild(body);
+    row.onclick = function(){
+      if(collapseCover()) return;
+      openMomentDetail(p, "momentsProfileView");
+    };
     histEl.appendChild(row);
   });
 
@@ -4018,7 +4418,7 @@ $("txtCompPublishBtn").onclick = function(){
   }
 };
 
-/* ==================== 拍一拍：用户拍对方显示“你拍了拍对方[后缀]”；对方拍用户显示“对方拍了拍你[用户后缀]” ==================== */
+/* ==================== 拍一拍 ==================== */
 function buildUserPatBotText(botName, botSuffix){
   var s = (botSuffix || "").trim();
   return "你拍了拍" + botName + s;
@@ -4825,7 +5225,7 @@ function applyMomentInteractionFromReply(rawText, chat){
   if(didChange){
     saveDB();
     renderMomentsFeed();
-    renderMomentsProfile();
+    renderMomentDetail();
   }
   pendingMomentNotifyPostId = "";
 }
