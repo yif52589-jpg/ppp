@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>短信发送</title>
+<title>微信</title>
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1429,6 +1429,7 @@ function showView(targetId, direction){
       if(prevEl) prevEl.classList.remove("active");
       nextEl.classList.remove("enter-rtl");
       nextEl.classList.add("active");
+      if(targetId === "chatView") scrollToBottom();
     }, 205);
   }else if(direction === "exit"){
     nextEl.classList.add("active");
@@ -1437,18 +1438,20 @@ function showView(targetId, direction){
       setTimeout(function(){
         prevEl.classList.remove("exit-ltr", "active");
         nextEl.classList.add("active");
+        if(targetId === "chatView") scrollToBottom();
       }, 195);
     }
   }else{
     nextEl.classList.add("active");
+    if(targetId === "chatView") scrollToBottom();
   }
 
   activeViewId = targetId;
 }
 
-function scrollToLastIfNotFirst(){
-  var chat = curChat();
-  if(!chat || !chat.msgs || chat.msgs.length <= 1) return;
+function scrollToBottom(){
+  if(!box) return;
+  box.scrollTop = box.scrollHeight;
   requestAnimationFrame(function(){
     box.scrollTop = box.scrollHeight;
   });
@@ -1456,14 +1459,14 @@ function scrollToLastIfNotFirst(){
 
 function bindKeyboardScrollBehavior(){
   $("in").addEventListener("focus", function(){
-    setTimeout(scrollToLastIfNotFirst, 120);
-    setTimeout(scrollToLastIfNotFirst, 320);
+    setTimeout(scrollToBottom, 120);
+    setTimeout(scrollToBottom, 320);
   });
 
   if(window.visualViewport){
     window.visualViewport.addEventListener("resize", function(){
       if(activeViewId === "chatView" && document.activeElement === $("in")){
-        scrollToLastIfNotFirst();
+        scrollToBottom();
       }
     });
   }
@@ -1698,8 +1701,9 @@ function openChatRoom(chatId){
   chat.hiddenInList = false;
   saveDB();
   applyChatBackground(chat);
-  redraw();
   showView("chatView", "enter");
+  redraw();
+  scrollToBottom();
 }
 
 function backToMainView(){
@@ -2485,8 +2489,9 @@ $("groupConfirm").onclick = function(){
   DB.activeId = groupChat.id;
   saveDB();
   applyChatBackground(groupChat);
-  redraw();
   showView("chatView", "enter");
+  redraw();
+  scrollToBottom();
 };
 
 function renderChatInfoView(){
@@ -2513,8 +2518,9 @@ $("openChatInfoBtn").onclick = function(){
 
 $("backToChatBtn").onclick = function(){
   applyChatBackground(curChat());
-  redraw();
   showView("chatView", "exit");
+  redraw();
+  scrollToBottom();
 };
 
 $("infoAvatarItem").onclick = function(){
@@ -2683,10 +2689,15 @@ $("infoDeleteContactBtn").onclick = function(){
   showView("mainView", "exit");
 };
 
-/* ==================== 拍一拍：用户拍对方显示“你拍了拍[对方]”；对方拍用户显示“[对方]拍了拍你” ==================== */
-function buildPatText(actorName, targetName, suffix){
-  var s = (suffix || "").trim();
-  return actorName + "拍了拍" + targetName + (s ? (" " + s) : "");
+/* ==================== 拍一拍：用户拍对方显示“你拍了拍对方[后缀]”；对方拍用户显示“对方拍了拍你[用户后缀]” ==================== */
+function buildUserPatBotText(botName, botSuffix){
+  var s = (botSuffix || "").trim();
+  return "你拍了拍" + botName + s;
+}
+
+function buildBotPatUserText(botName){
+  var userSuffix = (DB.myPatSuffix || "").trim();
+  return botName + "拍了拍你" + userSuffix;
 }
 
 function parsePatSuffixFromReply(chat, rawText){
@@ -2708,7 +2719,7 @@ function parsePatSuffixFromReply(chat, rawText){
 function triggerPatOnAvatar(chat){
   var botName = chat.name || "对方";
   var suffix = chat.charPatSuffix || "";
-  var displayPat = buildPatText("你", botName, suffix);
+  var displayPat = buildUserPatBotText(botName, suffix);
 
   add({
     who: "sys",
@@ -3199,11 +3210,7 @@ function redraw(){
   chat.msgs.forEach(function(m, idx){render(m, chat, idx);});
   updateTitleText();
   updateQuoteBar();
-  if(chat.msgs.length > 1){
-    box.scrollTop = box.scrollHeight;
-  }else{
-    box.scrollTop = 0;
-  }
+  scrollToBottom();
 }
 
 function redrawKeepScroll(){
@@ -3299,22 +3306,43 @@ function buildSystemPrompt(chat){
   if(chat.charPersona && chat.charPersona.trim()){
     parts.push("【对方人设】\n" + chat.charPersona.trim());
   }
+
+  var userNetName = (DB.myName || "用户").trim();
+  var userGender = (DB.myGender || "").trim();
+  var userRegion = (DB.myRegion || "").trim();
+  var userId = (DB.myId || "").trim();
+  var userSign = (DB.mySignature || "").trim();
+  var userPat = (DB.myPatSuffix || "").trim();
+
+  parts.push(
+    "【用户的个人资料（以下未填写的项即为空白，严禁擅自编造、补充或设定用户的未填写资料）】\n" +
+    "网名：" + userNetName + "\n" +
+    "性别：" + userGender + "\n" +
+    "地区：" + userRegion + "\n" +
+    "ID：" + userId + "\n" +
+    "签名：" + userSign + "\n" +
+    "拍一拍后缀：" + userPat
+  );
+
   var myPersonaStr = getBoundUserPersonaText(chat);
   var botName = chat.name || "对方";
+  var expectedBotPatUser = buildBotPatUserText(botName);
 
   if(!chat.patInitialized){
     parts.push(
       "【首次对话拍一拍后缀设置】\n" +
-      "这是你们的第一次对话。请你为拍一拍动作设置一个后缀（也可以选择留空）。\n" +
+      "这是你们的第一次对话。请你为【你自己的拍一拍动作】设置一个后缀（也可以选择留空）。\n" +
       "若选择留空，请在回复中附带 [留空]；若选择后缀，请在 [ ] 中写明后缀，例如 [的肩膀]（只填后缀本身，不要加多余字）。\n" +
-      "拍一拍格式说明：用户拍你时显示 你拍了拍" + botName + (chat.charPatSuffix ? (" " + chat.charPatSuffix) : "") + "；你拍用户时显示 " + botName + "拍了拍你" + (chat.charPatSuffix ? (" " + chat.charPatSuffix) : "") + "。若你想拍用户，可在消息中写 [拍一拍]。"
+      "注意：你只能设置你自己的拍一拍后缀，绝对不能擅自设置或更改用户的拍一拍后缀（用户当前拍一拍后缀为：" + (userPat ? userPat : "留空/未设置") + "）。\n" +
+      "拍一拍格式说明：用户拍你时显示 你拍了拍" + botName + (chat.charPatSuffix || "") + "；你拍用户时系统会自动显示「" + expectedBotPatUser + "」。若你想主动拍用户，只需在消息中写 [拍一拍]，不要自己手写拍一拍文案或编造后缀。"
     );
   }else{
     parts.push(
       "【拍一拍格式说明】\n" +
-      "你的名字是：" + botName + "，当前拍一拍后缀为：" + (chat.charPatSuffix ? ("[" + chat.charPatSuffix + "]") : "[留空]") + "。\n" +
-      "用户拍你时显示：你拍了拍" + botName + (chat.charPatSuffix ? (" " + chat.charPatSuffix) : "") + "。\n" +
-      "你拍用户时显示：" + botName + "拍了拍你" + (chat.charPatSuffix ? (" " + chat.charPatSuffix) : "") + "。若你想主动拍用户，可在回复行中写 [拍一拍]。"
+      "你的名字是：" + botName + "，你当前的拍一拍后缀为：" + (chat.charPatSuffix ? ("[" + chat.charPatSuffix + "]") : "[留空]") + "。\n" +
+      "用户的拍一拍后缀为：" + (userPat ? ("[" + userPat + "]") : "[留空/未设置]") + "（严禁擅自设置或修改用户的拍一拍后缀）。\n" +
+      "用户拍你时显示：你拍了拍" + botName + (chat.charPatSuffix || "") + "。\n" +
+      "你拍用户时系统会自动显示：「" + expectedBotPatUser + "」。若你想主动拍用户，只需在回复行中写 [拍一拍]，不要自己手写拍一拍文案或编造后缀。"
     );
   }
 
@@ -3491,14 +3519,28 @@ function makeBotItem(line, chat){
     parsePatSuffixFromReply(chat, s);
   }
 
+  var botName = chat.name || "对方";
   var botPatTriggered = /\[\s*拍一拍\s*\]/.test(s);
+
+  /* 拦截模型擅自手写的“X拍了拍你...”并统一规范为用户实际设置的拍一拍格式 */
+  var escBot = botName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  var manualPatRe = new RegExp("^[\"“「\\[]?" + escBot + "拍了拍你[^\"”」\\]]*[\"”」\\]]?$");
+  if(manualPatRe.test(s)){
+    return {
+      who: "sys",
+      recalled: true,
+      text: buildBotPatUserText(botName),
+      time: Date.now()
+    };
+  }
+
   s = s.replace(/\[\s*留空\s*\]/g, "").replace(/\[\s*[^\[\]]+?\s*\]/g, "").trim();
 
   if(botPatTriggered && !s){
     return {
       who: "sys",
       recalled: true,
-      text: buildPatText(chat.name || "对方", "你", chat.charPatSuffix || ""),
+      text: buildBotPatUserText(botName),
       time: Date.now()
     };
   }
@@ -3536,7 +3578,7 @@ function addBot(item){
     add({
       who: "sys",
       recalled: true,
-      text: buildPatText(chat.name || "对方", "你", chat.charPatSuffix || ""),
+      text: buildBotPatUserText(chat.name || "对方"),
       time: Date.now()
     });
   }
