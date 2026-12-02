@@ -49,35 +49,40 @@ header h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:center;white
 /* 对方分组第一条上方小名字 */
 .sender-name{font-size:11.5px;color:var(--sub);margin:0 0 1px 10px;line-height:1.2}
 
-/* 气泡主体 + 无多余凸角的贴合小尾巴 */
+/* 还原图2原版 iMessage 气泡 + 双层遮罩顺滑尾角 */
 .b{
-  max-width:100%;min-width:34px;padding:7px 12px;border-radius:19px;
-  font-size:15px;line-height:1.36;text-align:left;
+  max-width:100%;padding:7px 11px;border-radius:18px;
+  font-size:15px;line-height:1.35;text-align:left;
   white-space:pre-wrap;word-break:break-word;position:relative;
   user-select:none;-webkit-user-select:none
 }
-.b.short-one{text-align:center;padding:7px 11px}
 .me .b{background:var(--blue);color:#fff}
 .bot .b{background:var(--bot);color:#fff}
 
-.me .b.tail{border-bottom-right-radius:3px}
-.me .b.tail::after{
-  content:"";position:absolute;bottom:0;right:-6px;width:9px;height:12px;pointer-events:none;
-  background-repeat:no-repeat;background-size:9px 12px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M0 0h4c0 5.5 1.8 8.8 4.6 10.6.5.3.2 1.4-.5 1.4H0V0z' fill='%230a84ff'/%3E%3C/svg%3E")
+/* 尾角：::before 负责延伸出的彩色弯尾，::after 用背景色切出底部内凹弧度 */
+.b.tail::before,.b.tail::after{
+  content:"";position:absolute;bottom:0;height:18px;pointer-events:none
 }
-
-.bot .b.tail{border-bottom-left-radius:3px}
+.me .b.tail::before{
+  right:-6px;width:18px;background:var(--blue);
+  border-bottom-left-radius:15px 13px
+}
+.me .b.tail::after{
+  right:-9px;width:9px;background:var(--bg);
+  border-bottom-left-radius:9px 14px
+}
+.bot .b.tail::before{
+  left:-6px;width:18px;background:var(--bot);
+  border-bottom-right-radius:15px 13px
+}
 .bot .b.tail::after{
-  content:"";position:absolute;bottom:0;left:-6px;width:9px;height:12px;pointer-events:none;
-  background-repeat:no-repeat;background-size:9px 12px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M9 0H5c0 5.5-1.8 8.8-4.6 10.6-.5.3-.2 1.4.5 1.4H9V0z' fill='%23262629'/%3E%3C/svg%3E")
+  left:-9px;width:9px;background:var(--bg);
+  border-bottom-right-radius:9px 14px
 }
 
 .b img{display:block;max-width:100%;border-radius:14px;pointer-events:none}
-.b.pic{padding:3px;min-width:0}
-.b.pic.tail{border-bottom-right-radius:14px;border-bottom-left-radius:14px}
-.b.pic.tail::after{display:none}
+.b.pic{padding:3px}
+.b.pic.tail::before,.b.pic.tail::after{display:none}
 
 /* 思维链独立行 */
 .think-row{
@@ -102,7 +107,7 @@ header h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:center;white
 }
 .think-bubble.open .think-body{display:block}
 
-/* 气泡下方小框：中文翻译 / 引用 */
+/* 气泡下方小框：中文翻译 / 单行省略引用 */
 .sub-box{
   max-width:100%;font-size:12.5px;line-height:1.38;color:#b0b0b6;
   background:rgba(255,255,255,.08);border-radius:10px;padding:4px 9px;
@@ -110,7 +115,7 @@ header h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:center;white
 }
 .sub-box.quote{
   border-left:2.5px solid #5a5a5e;border-radius:6px;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
 #quoteBar{
   display:none;align-items:center;gap:8px;padding:6px 12px;
@@ -658,6 +663,15 @@ function attachLongPress(targetEl, index){
 
 var pendingQuote = null;
 
+function formatSingleLineQuote(text){
+  var s = String(text || "");
+  var nlIdx = s.search(/\r?\n/);
+  if(nlIdx !== -1){
+    s = s.slice(0, nlIdx).trim() + "...";
+  }
+  return s;
+}
+
 function updateQuoteBar(){
   var chat = curChat();
   if(pendingQuote && pendingQuote.chatId !== chat.id) pendingQuote = null;
@@ -665,7 +679,7 @@ function updateQuoteBar(){
   if(!bar) return;
   if(pendingQuote){
     var nm = pendingQuote.who === "me" ? "我" : (chat.name || "对方");
-    $("quoteTxt").textContent = "回复 " + nm + "：" + pendingQuote.text;
+    $("quoteTxt").textContent = "回复 " + nm + "：" + formatSingleLineQuote(pendingQuote.text);
     bar.classList.add("on");
   }else{
     bar.classList.remove("on");
@@ -685,7 +699,7 @@ $("actQuote").onclick = function(){
   var m = chat.msgs[idx];
   if(!m || m.recalled) return;
   var t = m.img ? "[图片]" : (m.text || "");
-  if(t.length > 200) t = t.slice(0, 200) + "…";
+  if(t.length > 200) t = t.slice(0, 200) + "...";
   pendingQuote = {who: m.who === "me" ? "me" : "bot", text: t, chatId: chat.id};
   updateQuoteBar();
   $("in").focus();
@@ -937,11 +951,7 @@ function render(m, chat, index){
     im.src = m.img;
     b.appendChild(im);
   }else{
-    var txtStr = m.text || "";
-    if(txtStr.length <= 2 && txtStr.indexOf("\n") === -1){
-      b.classList.add("short-one");
-    }
-    b.textContent = txtStr;
+    b.textContent = m.text;
   }
   attachLongPress(b, index);
   col.appendChild(b);
@@ -949,7 +959,7 @@ function render(m, chat, index){
     var qb = document.createElement("div");
     qb.className = "sub-box quote";
     var qn = m.quote.who === "me" ? "我" : (m.quote.who === "bot" ? (chat.name || "对方") : "");
-    qb.textContent = (qn ? qn + "：" : "") + m.quote.text;
+    qb.textContent = (qn ? qn + "：" : "") + formatSingleLineQuote(m.quote.text);
     col.appendChild(qb);
   }
   if(m.trans){
