@@ -67,6 +67,27 @@ header h1{font-size:18px;font-weight:600;margin:0;flex:1;text-align:center;white
 }
 .think-bubble.open .think-body{display:block}
 
+/* 气泡下方小框：中文翻译 / 引用 */
+.sub-box{
+  max-width:100%;font-size:13px;line-height:1.4;color:#b0b0b6;
+  background:rgba(255,255,255,.08);border-radius:10px;padding:5px 10px;
+  white-space:pre-wrap;word-break:break-word
+}
+.sub-box.quote{
+  border-left:3px solid #5a5a5e;border-radius:6px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
+}
+#quoteBar{
+  display:none;align-items:center;gap:10px;padding:7px 14px;
+  background:var(--bar);border-top:1px solid var(--line)
+}
+#quoteBar.on{display:flex}
+#quoteTxt{
+  flex:1;min-width:0;font-size:13px;color:var(--sub);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#quoteX{background:none;border:0;color:var(--sub);font-size:16px;padding:2px 6px;cursor:pointer}
+
 /* 撤回提示气泡 */
 .recalled-tip{
   align-self:center;font-size:12px;color:var(--sub);
@@ -214,6 +235,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
     <button type="button" class="btn sm g" id="multiDelete">删除所选</button>
   </div>
 </div>
+<div id="quoteBar"><div id="quoteTxt"></div><button type="button" id="quoteX" aria-label="取消引用">✕</button></div>
 <footer id="footerBar">
 <button class="ib" id="pic" aria-label="发送图片"><svg viewBox="0 0 24 24"><defs><mask id="picMask"><rect width="24" height="24" fill="#fff"/><path d="M0 22L8.6 13.6l3.6 3.8 3.2-3.2L24 22.4" fill="none" stroke="#000" stroke-width=".9"/><circle cx="7.8" cy="9" r="2.7" fill="#000"/><circle cx="7.8" cy="9" r="1.85" fill="#fff"/></mask></defs><rect x="2" y="3.5" width="20" height="17" rx="3.5" mask="url(#picMask)"/></svg></button>
 <input id="in" placeholder="Aa" autocomplete="off" enterkeyhint="send">
@@ -228,6 +250,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 <!-- 长按操作菜单（定位在消息正下方） -->
 <div id="msgMenuMask">
   <div id="msgMenu">
+    <button type="button" id="actQuote">引用</button>
     <button type="button" id="actEdit">编辑</button>
     <button type="button" id="actRecall">撤回</button>
     <button type="button" id="actDelete" class="danger">删除</button>
@@ -540,6 +563,41 @@ function attachLongPress(targetEl, index){
   });
 }
 
+var pendingQuote = null;
+
+function updateQuoteBar(){
+  var chat = curChat();
+  if(pendingQuote && pendingQuote.chatId !== chat.id) pendingQuote = null;
+  var bar = $("quoteBar");
+  if(!bar) return;
+  if(pendingQuote){
+    var nm = pendingQuote.who === "me" ? "我" : (chat.name || "对方");
+    $("quoteTxt").textContent = "回复 " + nm + "：" + pendingQuote.text;
+    bar.classList.add("on");
+  }else{
+    bar.classList.remove("on");
+  }
+}
+
+$("quoteX").onclick = function(){
+  pendingQuote = null;
+  updateQuoteBar();
+};
+
+$("actQuote").onclick = function(){
+  var idx = activeMenuIndex;
+  closeMsgMenu();
+  if(idx < 0) return;
+  var chat = curChat();
+  var m = chat.msgs[idx];
+  if(!m || m.recalled) return;
+  var t = m.img ? "[图片]" : (m.text || "");
+  if(t.length > 200) t = t.slice(0, 200) + "…";
+  pendingQuote = {who: m.who === "me" ? "me" : "bot", text: t, chatId: chat.id};
+  updateQuoteBar();
+  $("in").focus();
+};
+
 function openMsgMenu(index, bubbleEl){
   var chat = curChat();
   var m = chat.msgs[index];
@@ -664,15 +722,7 @@ $("multiDelete").onclick = function(){
   exitMultiMode();
 };
 
-function render(m, chat, index){
-  if(m.recalled){
-    var tip = document.createElement("div");
-    tip.className = "recalled-tip";
-    tip.textContent = m.text || "撤回了一条消息";
-    box.appendChild(tip);
-    return;
-  }
-
+function renderThinkRow(m){
   /* 思维链独立渲染在最左侧，不和左侧留空 */
   if(DB.showCot && m.who !== "me" && m.think && m.think.trim()){
     var trow = document.createElement("div");
@@ -704,6 +754,18 @@ function render(m, chat, index){
     };
     trow.appendChild(tb);
     box.appendChild(trow);
+  }
+
+}
+
+function render(m, chat, index){
+  renderThinkRow(m);
+  if(m.recalled){
+    var tip = document.createElement("div");
+    tip.className = "recalled-tip";
+    tip.textContent = m.text || "撤回了一条消息";
+    box.appendChild(tip);
+    return;
   }
 
   var isChecked = selectedIndices.indexOf(index) !== -1;
@@ -741,6 +803,19 @@ function render(m, chat, index){
   }
   attachLongPress(b, index);
   col.appendChild(b);
+  if(m.quote && m.quote.text){
+    var qb = document.createElement("div");
+    qb.className = "sub-box quote";
+    var qn = m.quote.who === "me" ? "我" : (m.quote.who === "bot" ? (chat.name || "对方") : "");
+    qb.textContent = (qn ? qn + "：" : "") + m.quote.text;
+    col.appendChild(qb);
+  }
+  if(m.trans){
+    var tbx = document.createElement("div");
+    tbx.className = "sub-box";
+    tbx.textContent = "「" + m.trans + "」";
+    col.appendChild(tbx);
+  }
   row.appendChild(col);
   box.appendChild(row);
 }
@@ -749,8 +824,16 @@ function redraw(){
   var chat = curChat();
   box.innerHTML = "";
   chat.msgs.forEach(function(m, idx){render(m, chat, idx);});
-  $("title").textContent = chat.title || "新的聊天";
+  $("title").textContent = typingOn ? "对方正在输入中..." : (chat.title || "新的聊天");
+  updateQuoteBar();
   box.scrollTop = box.scrollHeight;
+}
+
+function redrawKeepScroll(){
+  var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  var top = box.scrollTop;
+  redraw();
+  if(!nearBottom) box.scrollTop = top;
 }
 
 function add(m){
@@ -847,7 +930,11 @@ function buildSystemPrompt(chat){
     "1. 每次回复前，必须先输出完整的思维链，并用 <think> 和 </think> 标签严格包裹。\n" +
     "2. 思维链内容按以下格式填写：\n<think>\n" + tpl + "\n</think>\n" +
     "3. 在 </think> 标签闭合之后再输出正式聊天消息，不要把正文写进 <think> 里面。\n" +
-    "4. 发送正式消息时，每换一行代表发送下一条独立消息气泡，例如：\n这是第一条消息\n这是第二条消息"
+    "4. 发送正式消息时，每换一行代表发送下一条独立消息气泡，例如：\n这是第一条消息\n这是第二条消息\n" +
+    "5. 引用消息的格式：在回复前面用【】包住被引用消息的原文，例如：【这是对方发送的消息】这是回复的一条消息。只在确实需要指明回复哪一条时使用，【】里的内容要和原消息一致。\n" +
+    "6. 撤回消息的格式：在想撤回的那条消息末尾加上【撤回】，例如：这是一条消息【撤回】。适合说错话、害羞、反悔等场景，不要滥用；被撤回的消息对方只会看到一条撤回提示。\n" +
+    "7. 如果你发送的是英文句子，必须在同一行末尾用「」附上中文翻译，例如：I miss you「我想你」。中文消息不要加。\n" +
+    "8. 对方发来的消息如果带有【】前缀，表示对方在引用那条消息进行回复。以上格式都写在同一行里，不要拆成多行。"
   );
   return parts.join("\n\n");
 }
@@ -925,7 +1012,7 @@ function requestChatReply(chat, userText){
   if(!model) return Promise.reject(new Error("请先拉取或填写模型名称"));
 
   var sys = buildSystemPrompt(chat);
-  var history = chat.msgs.slice(-24).filter(function(m){return !!(m && m.text && !m.recalled);});
+  var history = chat.msgs.slice(-24).filter(inHistory);
   if(!history.length || history[history.length - 1].text !== userText){
     history.push({who: "me", text: userText});
   }
@@ -935,7 +1022,7 @@ function requestChatReply(chat, userText){
   var contents = history.map(function(m){
     return {
       role: m.who === "me" ? "user" : "model",
-      parts: [{text: m.text}]
+      parts: [{text: historyText(m)}]
     };
   });
   var payload = {contents: contents};
@@ -966,6 +1053,74 @@ function requestChatReply(chat, userText){
     }
     throw err;
   });
+}
+
+function findQuote(chat, qtext){
+  var q = qtext.replace(/(…|\.\.\.)$/, "").trim();
+  var found = null;
+  if(q){
+    for(var i = chat.msgs.length - 1; i >= 0; i--){
+      var m = chat.msgs[i];
+      var t = m && (m.recalled ? m.orig : m.text);
+      if(!t) continue;
+      if(t === q || t.indexOf(q) !== -1 || q.indexOf(t) !== -1){ found = m; break; }
+    }
+  }
+  if(found){
+    var ft = found.recalled ? found.orig : found.text;
+    return {who: found.who === "me" ? "me" : "bot", text: ft};
+  }
+  return {who: "", text: qtext};
+}
+
+function makeBotItem(line, chat){
+  var s = (line || "").trim();
+  var recall = false;
+  var mR = s.match(/^([\s\S]*?)\s*[【\[]\s*撤回\s*[】\]]\s*$/);
+  if(mR && mR[1].trim()){ recall = true; s = mR[1].trim(); }
+  var quote = null;
+  var mQ = s.match(/^【([^】]+)】\s*([\s\S]+)$/);
+  if(mQ && mQ[2].trim()){ quote = findQuote(chat, mQ[1].trim()); s = mQ[2].trim(); }
+  var trans = "";
+  var mT = s.match(/^([\s\S]*?)\s*「([^」]*)」\s*$/);
+  if(mT && mT[1].trim() && /[A-Za-z]/.test(mT[1]) && !/[\u4e00-\u9fff]/.test(mT[1])){
+    s = mT[1].trim();
+    trans = mT[2].trim();
+  }
+  var item = {who: "bot", text: s};
+  if(quote) item.quote = quote;
+  if(trans) item.trans = trans;
+  if(recall) item._recall = true;
+  return item;
+}
+
+function addBot(item){
+  var willRecall = !!item._recall;
+  delete item._recall;
+  var chat = curChat();
+  add(item);
+  if(willRecall){
+    var name = chat.name || "对方";
+    setTimeout(function(){
+      item.orig = item.text;
+      item.text = "“" + name + "”撤回了一条消息";
+      item.recalled = true;
+      saveDB();
+      redrawKeepScroll();
+    }, 1500 + Math.floor(Math.random() * 1000));
+  }
+}
+
+/* 发给模型的历史文字：带引用、翻译、撤回标记 */
+function inHistory(m){
+  return !!(m && ((m.recalled && m.orig) || (m.text && !m.recalled)));
+}
+function historyText(m){
+  var t = m.recalled ? (m.orig || "") : (m.text || "");
+  if(m.trans && !m.recalled) t += "「" + m.trans + "」";
+  if(m.quote && m.quote.text) t = "【" + m.quote.text + "】" + t;
+  if(m.recalled && m.orig) t += "【撤回】";
+  return t;
 }
 
 var sumBusy = false;
@@ -1057,7 +1212,9 @@ function summarizeChat(chat){
   });
 }
 
+var typingOn = false;
 function setTyping(on){
+  typingOn = !!on;
   var t = $("title");
   if(on) t.textContent = "对方正在输入中...";
   else t.textContent = curChat().title || "新的聊天";
@@ -1065,12 +1222,12 @@ function setTyping(on){
 
 function buildGeminiBody(chat, userText){
   var sys = buildSystemPrompt(chat);
-  var history = chat.msgs.slice(-24).filter(function(m){return !!(m && m.text && !m.recalled);});
+  var history = chat.msgs.slice(-24).filter(inHistory);
   if(!history.length || history[history.length - 1].text !== userText){
     history.push({who: "me", text: userText});
   }
   var payload = {contents: history.map(function(m){
-    return {role: m.who === "me" ? "user" : "model", parts: [{text: m.text}]};
+    return {role: m.who === "me" ? "user" : "model", parts: [{text: historyText(m)}]};
   })};
   if(sys) payload.systemInstruction = {parts: [{text: sys}]};
   return payload;
@@ -1103,7 +1260,7 @@ function requestChatReplyStream(chat, userText, onLine){
     var lines = parsed.lines;
     var ready = isEnd ? lines.length : Math.max(0, lines.length - 1);
     for(; emitted < ready; emitted++){
-      var item = {who: "bot", text: lines[emitted]};
+      var item = makeBotItem(lines[emitted], chat);
       if(!thinkSent){
         item.think = parsed.think || finalThink;
         thinkSent = true;
@@ -1186,7 +1343,13 @@ function send(){
   var t = $("in").value.trim();
   if(!t) return;
   $("in").value = "";
-  add({who: "me", text: t});
+  var userMsg = {who: "me", text: t};
+  if(pendingQuote && pendingQuote.chatId === curChat().id){
+    userMsg.quote = {who: pendingQuote.who, text: pendingQuote.text};
+  }
+  pendingQuote = null;
+  updateQuoteBar();
+  add(userMsg);
 
   var chat = curChat();
   sending = true;
@@ -1195,7 +1358,7 @@ function send(){
 
   var job;
   if(DB.stream){
-    job = requestChatReplyStream(chat, t, function(item){ add(item); });
+    job = requestChatReplyStream(chat, t, function(item){ addBot(item); });
   }else{
     job = requestChatReply(chat, t).then(function(rawObj){
       var parsed = parseThinkAndLines(rawObj);
@@ -1205,9 +1368,9 @@ function send(){
         return;
       }
       parsed.lines.forEach(function(line, idx){
-        var msgItem = {who: "bot", text: line};
+        var msgItem = makeBotItem(line, chat);
         if(idx === 0) msgItem.think = finalThink;
-        add(msgItem);
+        addBot(msgItem);
       });
     });
   }
