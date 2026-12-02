@@ -610,7 +610,7 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
   background:linear-gradient(155deg,#091b52 0%,#143996 52%,#0c1738 100%) center/cover;
   flex:none;margin-bottom:32px;cursor:pointer
 }
-.mom-cover-hero.compact{height:225px;margin-bottom:36px}
+.mom-cover-hero.compact{height:300px;margin-bottom:54px}
 .mom-hero-user{
   position:absolute;right:16px;bottom:-22px;
   display:flex;align-items:flex-end;gap:12px
@@ -837,8 +837,10 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .mom-feed-acts{display:flex;align-items:center;gap:10px}
 .mom-act-btn{
   background:#222226;border:0;border-radius:5px;color:#9da3b0;
-  font-size:12px;padding:3px 8px;cursor:pointer;font-family:inherit
+  font-size:12px;padding:4px 9px;cursor:pointer;font-family:inherit;
+  display:inline-flex;align-items:center;gap:4px;line-height:1
 }
+.mom-act-btn svg{width:13px;height:13px;flex:none;display:block}
 .mom-act-btn.liked{color:#ff5c5c}
 .mom-sub-panel{
   background:#1a1a1d;border-radius:6px;padding:7px 10px;
@@ -914,26 +916,16 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .txt-comp-row-r{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#8e8e93}
 
 .prof-day-row{
-  display:flex;gap:14px;padding:12px 16px
+  display:flex;gap:12px;padding:18px 16px 14px
 }
-.prof-day-label{width:46px;font-size:17px;font-weight:600;color:#f2f2f2;flex:none;padding-top:4px}
-.prof-day-cards{flex:1;display:flex;gap:8px}
+.prof-day-label{width:58px;font-size:22px;font-weight:700;color:#f2f2f2;flex:none;padding-top:2px;line-height:1}
+.prof-day-cards{display:flex;gap:6px}
 .prof-action-tile{
-  flex:1;height:82px;background:#1c1c1e;border-radius:4px;
+  width:100px;height:100px;flex:none;background:#1c1c1e;border-radius:3px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;color:#9e9ea6;font-size:12.5px;cursor:pointer
+  gap:8px;color:#8e8e93;font-size:12.5px;cursor:pointer
 }
 .prof-action-tile:active{background:#28282c}
-.prof-hist-row{
-  display:flex;gap:14px;padding:8px 16px;align-items:flex-start
-}
-.prof-hist-date{width:46px;font-size:13.5px;font-weight:600;color:#d4d4d8;flex:none}
-.prof-hist-thumb{
-  width:72px;height:72px;border-radius:4px;background:#242428 center/cover;
-  flex:none;display:flex;align-items:center;justify-content:center;
-  font-size:11.5px;color:#b0b0b8;padding:6px;text-align:center;overflow:hidden
-}
-.prof-hist-snip{flex:1;font-size:13.5px;color:#d0d0d6;line-height:1.45;word-break:break-word}
 .prof-footer-hint{
   margin-top:36px;padding:20px 16px 40px;text-align:center;
   font-size:12px;color:#68686e;display:flex;flex-direction:column;gap:8px
@@ -3545,7 +3537,10 @@ function renderMomentsFeed(){
     likeBtn.type = "button";
     likeBtn.className = "mom-act-btn" + (post.likedByMe ? " liked" : "");
     var likeCnt = (typeof post.likeCount === "number") ? post.likeCount : (Array.isArray(post.likes) ? post.likes.length : 0);
-    likeBtn.textContent = (post.likedByMe ? "♥ " : "♡ ") + (likeCnt > 0 ? likeCnt : "赞");
+    var heartSvg = post.likedByMe
+      ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    likeBtn.innerHTML = heartSvg + "<span>" + (likeCnt > 0 ? likeCnt : "赞") + "</span>";
     likeBtn.onclick = function(){
       post.likedByMe = !post.likedByMe;
       if(typeof post.likeCount !== "number") post.likeCount = Array.isArray(post.likes) ? post.likes.length : 0;
@@ -6369,3 +6364,4 @@ switchMainTab("chats");
 </script>
 </body>
 </html>
+
