@@ -38,6 +38,13 @@ header h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:center;white
 .row.me{justify-content:flex-end}
 .row.selecting{cursor:pointer}
 
+/* 微信风格时间分隔条 */
+.time-divider{
+  align-self:center;font-size:11.5px;color:var(--sub);
+  background:rgba(255,255,255,.06);padding:2px 9px;border-radius:6px;
+  margin:4px 0 2px;line-height:1.4;letter-spacing:.2px;user-select:none
+}
+
 /* 头像与占位（同组仅最后一条显示头像） */
 .av-slot{width:32px;height:32px;flex:none;display:flex;align-items:flex-end;justify-content:center}
 .av{width:32px;height:32px;border-radius:50%;background:#3a3a3c center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#ddd;font-weight:500}
@@ -49,7 +56,7 @@ header h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:center;white
 /* 对方分组第一条上方小名字 */
 .sender-name{font-size:11.5px;color:var(--sub);margin:0 0 1px 10px;line-height:1.2}
 
-/* 还原图2原版 iMessage 气泡 + 双层遮罩顺滑尾角 */
+/* 还原原版 iMessage 气泡 + 双层遮罩顺滑尾角 */
 .b{
   max-width:100%;padding:7px 11px;border-radius:18px;
   font-size:15px;line-height:1.35;text-align:left;
@@ -433,6 +440,10 @@ footer{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(-
       <span>显示思维链</span>
       <div class="circle-chk on" id="showCotChk">✓</div>
     </div>
+    <div class="toggle-row" id="sendTimeToggle" role="checkbox" aria-checked="true" tabindex="0">
+      <span>发送当前时间</span>
+      <div class="circle-chk on" id="sendTimeChk">✓</div>
+    </div>
     <div class="setting-inline-row">
       <span>发送之后等待时间</span>
       <div class="sec-edit-wrap">
@@ -497,6 +508,7 @@ var DEFAULT_SUM1 = [
   "字数在200字以内"
 ].join("\n");
 var SUM_EVERY = 30;
+var TIME_GAP_MS = 5 * 60 * 1000; /* 超过5分钟显示微信时间分隔条 */
 
 var DB = {
   activeId: "",
@@ -507,6 +519,7 @@ var DB = {
   userPersona: "",
   cotEnabled: true,
   showCot: true,
+  sendRealTime: true,
   stream: true,
   sendDelay: 5,
   api2Url: "",
@@ -529,6 +542,7 @@ function ensureSumDefaults(){
   if(!DB.sumPrompt3 || !DB.sumPrompt3.trim()) DB.sumPrompt3 = DEFAULT_SUM3;
   if(!DB.sumPrompt1 || !DB.sumPrompt1.trim()) DB.sumPrompt1 = DEFAULT_SUM1;
   if(typeof DB.sendDelay !== "number" || isNaN(DB.sendDelay) || DB.sendDelay < 0) DB.sendDelay = 5;
+  if(typeof DB.sendRealTime !== "boolean") DB.sendRealTime = true;
   if(Array.isArray(DB.chats)){
     DB.chats.forEach(function(c){
       if(typeof c.summary !== "string") c.summary = "";
@@ -547,6 +561,7 @@ function loadDB(){
 
   DB.cotEnabled = true;
   if(typeof DB.showCot !== "boolean") DB.showCot = true;
+  if(typeof DB.sendRealTime !== "boolean") DB.sendRealTime = true;
   if(typeof DB.stream !== "boolean") DB.stream = true;
   if(!DB.cotPrompt || !DB.cotPrompt.trim()) DB.cotPrompt = DEFAULT_COT;
 
@@ -573,6 +588,40 @@ function curChat(){
 var $ = function(i){return document.getElementById(i);};
 var box = $("msgs");
 var sending = false;
+
+/* 微信风格时间格式化 */
+function formatWeChatTime(ts){
+  if(!ts || typeof ts !== "number") return "";
+  var d = new Date(ts);
+  if(isNaN(d.getTime())) return "";
+  var now = new Date();
+  var pad = function(n){return n < 10 ? "0" + n : "" + n;};
+  var hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+
+  var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  var targetStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  var dayDiff = Math.round((todayStart - targetStart) / 86400000);
+
+  if(dayDiff === 0) return hm;
+  if(dayDiff === 1) return "昨天 " + hm;
+  if(dayDiff > 1 && dayDiff < 7){
+    var weeks = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+    return weeks[d.getDay()] + " " + hm;
+  }
+  if(d.getFullYear() === now.getFullYear()){
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+  }
+  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+}
+
+/* 发送给AI的完整现实时间 */
+function formatFullRealTime(){
+  var d = new Date();
+  var pad = function(n){return n < 10 ? "0" + n : "" + n;};
+  var weeks = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " +
+    weeks[d.getDay()] + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+}
 
 /* 发送防抖队列 */
 var sendWaitTimer = null;
@@ -800,7 +849,7 @@ $("actRecall").onclick = function(){
   var m = chat.msgs[idx];
   if(!m) return;
   var whoLabel = m.who === "me" ? "你" : ("“" + (chat.name || "对方") + "”");
-  chat.msgs[idx] = {who: m.who, recalled: true, text: whoLabel + "撤回了一条消息"};
+  chat.msgs[idx] = {who: m.who, recalled: true, text: whoLabel + "撤回了一条消息", time: m.time};
   saveDB();
   redraw();
 };
@@ -889,7 +938,32 @@ function hasVisibleThink(m){
   return !!(DB.showCot && m && m.who !== "me" && m.think && m.think.trim());
 }
 
+function shouldShowTimeDivider(chat, index){
+  var m = chat.msgs[index];
+  if(!m || typeof m.time !== "number") return false;
+  var prevTime = 0;
+  for(var i = index - 1; i >= 0; i--){
+    if(chat.msgs[i] && typeof chat.msgs[i].time === "number"){
+      prevTime = chat.msgs[i].time;
+      break;
+    }
+  }
+  if(!prevTime) return true;
+  return (m.time - prevTime) >= TIME_GAP_MS;
+}
+
 function render(m, chat, index){
+  var showTime = shouldShowTimeDivider(chat, index);
+  if(showTime){
+    var timeText = formatWeChatTime(m.time);
+    if(timeText){
+      var td = document.createElement("div");
+      td.className = "time-divider";
+      td.textContent = timeText;
+      box.appendChild(td);
+    }
+  }
+
   renderThinkRow(m);
   if(m.recalled){
     var tip = document.createElement("div");
@@ -901,9 +975,10 @@ function render(m, chat, index){
 
   var prev = index > 0 ? chat.msgs[index - 1] : null;
   var next = index < chat.msgs.length - 1 ? chat.msgs[index + 1] : null;
+  var nextHasTime = next ? shouldShowTimeDivider(chat, index + 1) : false;
 
-  var isFirstInGroup = !prev || prev.recalled || prev.who !== m.who || hasVisibleThink(m);
-  var isLastInGroup = !next || next.recalled || next.who !== m.who || hasVisibleThink(next);
+  var isFirstInGroup = showTime || !prev || prev.recalled || prev.who !== m.who || hasVisibleThink(m);
+  var isLastInGroup = nextHasTime || !next || next.recalled || next.who !== m.who || hasVisibleThink(next);
 
   var isChecked = selectedIndices.indexOf(index) !== -1;
   var row = document.createElement("div");
@@ -989,6 +1064,7 @@ function redrawKeepScroll(){
 }
 
 function add(m){
+  if(typeof m.time !== "number") m.time = Date.now();
   var chat = curChat();
   chat.msgs.push(m);
   saveDB();
@@ -1066,6 +1142,9 @@ function fetchModelsFromServer(rawUrl, apiKey){
 function buildSystemPrompt(chat){
   var parts = [];
   if(chat.name) parts.push("你的名字是：" + chat.name + "。");
+  if(DB.sendRealTime){
+    parts.push("【当前现实时间】\n现在是：" + formatFullRealTime() + "。请结合这个真实时间自然地互动（如早晚问候、作息、季节与日期等）。");
+  }
   if(chat.charPersona && chat.charPersona.trim()){
     parts.push("【对方人设】\n" + chat.charPersona.trim());
   }
@@ -1250,7 +1329,7 @@ function makeBotItem(line, chat){
     s = mT[1].trim();
     trans = mT[2].trim();
   }
-  var item = {who: "bot", text: s};
+  var item = {who: "bot", text: s, time: Date.now()};
   if(quote) item.quote = quote;
   if(trans) item.trans = trans;
   if(recall) item._recall = true;
@@ -1545,10 +1624,11 @@ function runReply(chat, t){
       add({
         who: "bot",
         text: "（模型连续几次只输出了思维链，没有正文" + (err.finish ? "，结束原因：" + err.finish : "") + "。长按这条消息点“重生”可以再试一次）",
-        think: err.think
+        think: err.think,
+        time: Date.now()
       });
     }else{
-      add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败")});
+      add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败"), time: Date.now()});
     }
   }).finally(function(){
     retryHint = "";
@@ -1594,7 +1674,7 @@ function send(){
     clearSendWait();
   }
 
-  var userMsg = {who: "me", text: t};
+  var userMsg = {who: "me", text: t, time: Date.now()};
   if(pendingQuote && pendingQuote.chatId === chat.id){
     userMsg.quote = {who: pendingQuote.who, text: pendingQuote.text};
   }
@@ -1660,7 +1740,7 @@ function readImg(file, cb, max){
 $("pic").onclick = function(){$("file").click();};
 $("file").onchange = function(){
   var f = this.files[0];
-  if(f) readImg(f, function(d){add({who: "me", img: d});}, 900);
+  if(f) readImg(f, function(d){add({who: "me", img: d, time: Date.now()});}, 900);
   this.value = "";
 };
 
@@ -1755,6 +1835,26 @@ $("showCotToggle").onclick = function(){
   syncShowCotUI();
   saveDB();
   redraw();
+};
+
+function syncSendTimeUI(){
+  var chk = $("sendTimeChk");
+  var row = $("sendTimeToggle");
+  if(DB.sendRealTime){
+    chk.classList.add("on");
+    chk.textContent = "✓";
+    row.setAttribute("aria-checked", "true");
+  }else{
+    chk.classList.remove("on");
+    chk.textContent = "";
+    row.setAttribute("aria-checked", "false");
+  }
+}
+
+$("sendTimeToggle").onclick = function(){
+  DB.sendRealTime = !DB.sendRealTime;
+  syncSendTimeUI();
+  saveDB();
 };
 
 function syncStreamUI(){
@@ -1963,6 +2063,7 @@ function syncPanelFromDB(){
   $("modelStatus").textContent = "";
   $("modelStatus").className = "status-tip";
   syncShowCotUI();
+  syncSendTimeUI();
   syncStreamUI();
   syncModelSelectUI();
 }
@@ -2070,6 +2171,7 @@ $("importFile").onchange = function(){
         userPersona: "",
         cotEnabled: true,
         showCot: true,
+        sendRealTime: true,
         sendDelay: 5,
         cotPrompt: DEFAULT_COT,
         chats: []
@@ -2077,6 +2179,7 @@ $("importFile").onchange = function(){
 
       DB.cotEnabled = true;
       if(typeof DB.showCot !== "boolean") DB.showCot = true;
+      if(typeof DB.sendRealTime !== "boolean") DB.sendRealTime = true;
       if(!DB.cotPrompt || !DB.cotPrompt.trim()) DB.cotPrompt = DEFAULT_COT;
       if(!Array.isArray(DB.models)) DB.models = [];
       ensureSumDefaults();
