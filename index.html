@@ -276,7 +276,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
     <label>对方名字<input type="text" id="sName"></label>
     <button type="button" class="btn sec" id="sAv">更换对方头像</button>
     <button type="button" class="btn g" id="sClear">清空当前聊天记录</button>
-    <button type="button" class="btn g" id="sHardReload">重启页面（清除缓存并刷新）</button>
+    <button type="button" class="btn sec" id="sSoftReload">重启页面（保留聊天记录并刷新）</button>
   </div>
 </div>
 
@@ -588,8 +588,7 @@ function render(m, chat, index){
     tb.onclick = function(ev){
       if(multiMode) return;
       ev.stopPropagation();
-      var opened = tb.classList.toggle("open");
-      ttitle.textContent = opened ? "💭 思维链” : "💭 思维链";
+      tb.classList.toggle("open");
     };
     col.appendChild(tb);
   }
@@ -1093,17 +1092,14 @@ $("sClear").onclick = function(){
   }
 };
 
-/* 重启页面：清除浏览器缓存、存储数据并带时间戳强制刷新拉取最新网页 */
-$("sHardReload").onclick = function(){
-  if(!confirm("确定清除所有浏览器缓存与本地数据，并重新加载最新页面吗？")) return;
+/* 重启页面：先保存当前数据，仅清理网页文件缓存（Cache Storage / SW）并带时间戳刷新，保留聊天记录 */
+$("sSoftReload").onclick = function(){
+  saveDB();
 
-  function forceReload(){
+  function reloadKeepData(){
     var cleanUrl = window.location.href.split("?")[0].split("#")[0];
-    window.location.replace(cleanUrl + "?_t=" + Date.now());
+    window.location.replace(cleanUrl + "?_v=" + Date.now());
   }
-
-  try{ localStorage.clear(); }catch(e){}
-  try{ sessionStorage.clear(); }catch(e){}
 
   var tasks = [];
   if(window.caches && caches.keys){
@@ -1121,7 +1117,7 @@ $("sHardReload").onclick = function(){
     );
   }
 
-  Promise.all(tasks).finally(forceReload);
+  Promise.all(tasks).finally(reloadKeepData);
 };
 
 loadDB();
