@@ -3,7 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>小手机</title>
+<title>短信发送</title>
+<meta name="theme-color" content="#1c1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="短信发送">
+<script>
+(function(){
+  try{
+    var c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    var ctx = c.getContext("2d");
+    ctx.fillStyle = "#1c1c1e";
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = "#3478f6";
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(76, 96, 360, 270, 56);
+    else ctx.rect(76, 96, 360, 270);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(156, 366);
+    ctx.lineTo(124, 424);
+    ctx.lineTo(212, 366);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(176, 230, 22, 0, Math.PI * 2);
+    ctx.arc(256, 230, 22, 0, Math.PI * 2);
+    ctx.arc(336, 230, 22, 0, Math.PI * 2);
+    ctx.fill();
+    var iconUrl = c.toDataURL("image/png");
+
+    var appleLink = document.createElement("link");
+    appleLink.rel = "apple-touch-icon";
+    appleLink.href = iconUrl;
+    document.head.appendChild(appleLink);
+
+    var manifest = {
+      name: "短信发送",
+      short_name: "短信发送",
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      display_override: ["standalone", "fullscreen"],
+      background_color: "#000000",
+      theme_color: "#1c1c1e",
+      orientation: "portrait",
+      icons: [
+        {src: iconUrl, sizes: "192x192", type: "image/png", purpose: "any"},
+        {src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any"}
+      ]
+    };
+    var blob = new Blob([JSON.stringify(manifest)], {type: "application/manifest+json"});
+    var mUrl = URL.createObjectURL(blob);
+    var mLink = document.createElement("link");
+    mLink.rel = "manifest";
+    mLink.href = mUrl;
+    document.head.appendChild(mLink);
+
+    if("serviceWorker" in navigator){
+      var swCode = "self.addEventListener('install', function(){ self.skipWaiting(); }); self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); }); self.addEventListener('fetch', function(){});";
+      var swBlob = new Blob([swCode], {type: "application/javascript"});
+      var swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl, {scope: "./"}).catch(function(){});
+    }
+  }catch(e){}
+})();
+</script>
 <style>
 :root{
   --bg:#000;--bar:#1c1c1e;--line:#2c2c2e;--blue:#3478f6;--bot:#2c2c2e;
@@ -1261,4 +1329,3 @@ redraw();
 </script>
 </body>
 </html>
-
