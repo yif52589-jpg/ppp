@@ -17,82 +17,79 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 header h1{font-size:18px;font-weight:600;margin:0;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{background:none;border:0;padding:4px;color:var(--blue);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .ib svg{width:26px;height:26px;fill:currentColor}
-#msgs{flex:1;overflow-y:auto;padding:18px 14px 40px;display:flex;flex-direction:column;gap:10px;position:relative}
-.msg-item{display:flex;flex-direction:column;width:100%;position:relative}
-.row{display:flex;align-items:flex-end;gap:8px;max-width:100%;position:relative}
+#msgs{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:flex-end;gap:8px;max-width:100%;position:relative;transition:opacity .15s}
 .row.me{justify-content:flex-end}
+.row.selecting{cursor:pointer}
 .av{width:38px;height:38px;border-radius:50%;background:#444 center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;color:#ddd}
-.b{
-  max-width:76%;padding:9px 15px;border-radius:19px;font-size:17px;line-height:1.4;
-  white-space:pre-wrap;word-break:break-word;position:relative;
-  user-select:none;-webkit-user-select:none;transition:transform .12s ease,opacity .12s ease
-}
-.b.pressing{transform:scale(0.97);opacity:.85}
+.msg-col{display:flex;flex-direction:column;max-width:76%;gap:6px}
+.row.me .msg-col{align-items:flex-end}
+.row.bot .msg-col{align-items:flex-start}
+.b{max-width:100%;padding:9px 15px;border-radius:19px;font-size:17px;line-height:1.4;white-space:pre-wrap;word-break:break-word;position:relative;user-select:none;-webkit-user-select:none}
 .me .b{background:var(--blue);border-bottom-right-radius:5px}
 .bot .b{background:var(--bot);border-bottom-left-radius:5px}
 .b img{display:block;max-width:100%;border-radius:12px;pointer-events:none}
 .b.pic{padding:4px}
 
-/* 撤回提示条 */
-.recall-tip{
+/* 思维链气泡框（默认折叠，点击展开） */
+.think-bubble{
+  max-width:100%;background:rgba(44,44,46,.65);border:1px solid #3a3a3c;
+  border-radius:16px;border-bottom-left-radius:5px;padding:7px 12px;
+  cursor:pointer;transition:background .15s
+}
+.think-bubble:active{background:rgba(58,58,60,.85)}
+.think-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12.5px;color:var(--sub);font-weight:500
+}
+.think-arrow{font-size:11px;transition:transform .18s ease}
+.think-bubble.open .think-arrow{transform:rotate(90deg)}
+.think-body{
+  display:none;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08);
+  font-size:12.5px;line-height:1.48;color:#b0b0b6;white-space:pre-wrap;word-break:break-word
+}
+.think-bubble.open .think-body{display:block}
+
+/* 撤回提示气泡 */
+.recalled-tip{
   align-self:center;font-size:12px;color:var(--sub);
-  background:rgba(255,255,255,.06);padding:4px 12px;border-radius:12px;margin:2px 0
+  background:rgba(255,255,255,.05);padding:4px 12px;border-radius:12px
 }
 
-/* 长按消息正下方操作栏 */
-.msg-actions{
-  display:flex;align-items:center;gap:2px;
-  background:#262629;border:1px solid #3a3a3e;border-radius:12px;
-  padding:4px;margin-top:6px;width:fit-content;
-  box-shadow:0 6px 20px rgba(0,0,0,.55);z-index:20;
-  animation:popIn .14s ease
+/* 多选模式复选框与底部栏 */
+.sel-chk{
+  width:22px;height:22px;border-radius:50%;border:1.5px solid var(--sub);
+  flex:none;align-self:center;display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:#fff;margin-right:2px
 }
-.msg-item.me .msg-actions{align-self:flex-end}
-.msg-item.bot .msg-actions{align-self:flex-start;margin-left:46px}
-@keyframes popIn{from{opacity:0;transform:translateY(-4px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-.act-btn{
-  background:none;border:0;color:var(--text);font-size:13px;
-  padding:6px 11px;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap
-}
-.act-btn:active{background:rgba(255,255,255,.12)}
-.act-btn.danger{color:var(--danger)}
-
-/* 原地编辑框 */
-.inline-edit-box{
-  display:flex;flex-direction:column;gap:8px;width:min(84%,360px);
-  background:#232326;border:1px solid var(--blue);border-radius:14px;
-  padding:10px;margin-top:6px;z-index:21
-}
-.msg-item.me .inline-edit-box{align-self:flex-end}
-.msg-item.bot .inline-edit-box{align-self:flex-start;margin-left:46px}
-.inline-edit-box textarea{
-  width:100%;min-height:68px;background:var(--bg);color:var(--text);
-  border:1px solid var(--line);border-radius:10px;padding:8px 10px;
-  font-size:15px;font-family:inherit;resize:vertical;outline:none;line-height:1.4
-}
-.inline-edit-btns{display:flex;justify-content:flex-end;gap:8px}
-
-/* 多选模式 */
-.sel-check{
-  width:22px;height:22px;border-radius:50%;border:2px solid var(--sub);
-  flex:none;display:flex;align-items:center;justify-content:center;
-  margin-bottom:8px;cursor:pointer;font-size:13px;color:#fff
-}
-.msg-item.selected .sel-check{background:var(--blue);border-color:var(--blue)}
-.msg-item.selected .sel-check::after{content:"✓"}
+.row.checked .sel-chk{background:var(--blue);border-color:var(--blue)}
 #multiBar{
   display:none;align-items:center;justify-content:space-between;gap:10px;
   padding:10px 16px;background:var(--bar);border-top:1px solid var(--line)
 }
 #multiBar.on{display:flex}
-#multiCount{font-size:14px;color:var(--sub)}
+#multiBar span{font-size:14px;color:var(--sub)}
+
+/* 长按操作菜单：紧贴消息正下方 */
+#msgMenuMask{position:fixed;inset:0;z-index:50;display:none}
+#msgMenuMask.on{display:block}
+#msgMenu{
+  position:fixed;z-index:51;background:#2c2c2e;border:1px solid #3a3a3c;
+  border-radius:12px;padding:4px;display:flex;align-items:center;gap:2px;
+  box-shadow:0 8px 24px rgba(0,0,0,.65)
+}
+#msgMenu button{
+  background:none;border:0;color:var(--text);font-size:13px;
+  padding:7px 11px;border-radius:8px;cursor:pointer;white-space:nowrap;font-family:inherit
+}
+#msgMenu button:active{background:rgba(255,255,255,.12)}
+#msgMenu button.danger{color:var(--danger)}
 
 footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-top:1px solid var(--line)}
-footer.hidden{display:none}
 #in{flex:1;background:var(--bar);border:1px solid var(--line);border-radius:22px;color:var(--text);font-size:17px;padding:10px 16px;outline:none;font-family:inherit}
 #in:focus-visible{border-color:var(--blue)}
 
-/* 左上角抽屉：切换聊天 + 新增聊天 + 思维链设置 */
+/* 左上角抽屉：仅切换聊天 + 新增聊天 */
 #drawerMask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:40}
 #drawerMask.on{display:block}
 #drawer{
@@ -105,16 +102,7 @@ footer.hidden{display:none}
 #drawerMask.on #drawer{transform:translateX(0)}
 .drawer-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);gap:8px}
 .drawer-hd h2{margin:0;font-size:17px;font-weight:600}
-.drawer-tools{padding:12px 16px 4px;display:flex;flex-direction:column;gap:8px}
-.drawer-tool-btn{
-  display:flex;align-items:center;justify-content:space-between;
-  width:100%;padding:11px 13px;border-radius:12px;
-  background:var(--bg);border:1px solid var(--line);
-  color:var(--text);font-size:15px;cursor:pointer;font-family:inherit;text-align:left
-}
-.drawer-tool-btn span.tag{font-size:12px;color:var(--blue)}
-.drawer-sec-title{padding:10px 16px 2px;font-size:12px;color:var(--sub)}
-.drawer-body{flex:1;overflow-y:auto;padding:8px 16px 24px;display:flex;flex-direction:column;gap:10px}
+.drawer-body{flex:1;overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:10px}
 .chat-item{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:11px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);
@@ -127,44 +115,49 @@ footer.hidden{display:none}
 .del-btn{background:none;border:0;color:var(--sub);font-size:13px;padding:4px 6px;cursor:pointer;border-radius:8px;flex:none}
 .del-btn:hover{color:var(--danger);background:rgba(255,107,107,.12)}
 
-/* 底部弹窗（通用：右上角设置 / 思维链设置 / 查看思维链） */
-.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:50}
-.modal-mask.on{display:flex}
-.modal-panel{
+/* 右上角设置弹窗 & 编辑弹窗 */
+#sheet,#editModal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:30}
+#editModal{align-items:center;padding:16px;z-index:55}
+#sheet.on,#editModal.on{display:flex}
+#panel{
   width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
   background:var(--bar);border-radius:18px 18px 0 0;
   padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px));
   display:flex;flex-direction:column;gap:14px
 }
-.panel-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#editBox{
+  width:100%;max-width:460px;background:var(--bar);border:1px solid var(--line);
+  border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px
+}
+#editBox h3{margin:0;font-size:16px}
+#editInput{
+  width:100%;min-height:110px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;color:var(--text);padding:10px 12px;font-size:15px;
+  font-family:inherit;outline:none;resize:vertical;line-height:1.45
+}
+#editInput:focus{border-color:var(--blue)}
+.edit-actions{display:flex;justify-content:flex-end;gap:8px}
+.panel-hd{display:flex;align-items:center;justify-content:space-between}
 .panel-hd h2{margin:0;font-size:17px;font-weight:600}
-.sec-label{font-size:13px;color:var(--blue);font-weight:600;margin-top:4px}
-.modal-panel label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:6px}
-.modal-panel input[type=text],.modal-panel input[type=url],.modal-panel input[type=password],.modal-panel select,.modal-panel textarea{
+.sec-label{font-size:13px;color:var(--blue);font-weight:600;margin-top:4px;display:flex;align-items:center;justify-content:space-between}
+#panel label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:6px}
+#panel label.row-check{flex-direction:row;align-items:center;justify-content:space-between}
+#panel input[type=text],#panel input[type=url],#panel input[type=password],#panel select,#panel textarea{
   width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;
   color:var(--text);padding:10px 12px;font-size:15px;font-family:inherit;outline:none
 }
-.modal-panel input:focus,.modal-panel select:focus,.modal-panel textarea:focus{border-color:var(--blue)}
-.modal-panel textarea{min-height:80px;resize:vertical;line-height:1.45}
-.switch-row{
-  display:flex;align-items:center;justify-content:space-between;
-  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
-  font-size:15px;color:var(--text)
-}
-.switch-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+#panel input:focus,#panel select:focus,#panel textarea:focus{border-color:var(--blue)}
+#panel textarea{min-height:80px;resize:vertical;line-height:1.45}
+#panel textarea.cot-area{min-height:185px;font-size:13.5px}
 .inline-row{display:flex;gap:8px;align-items:stretch}
 .inline-row input,.inline-row select{flex:1;min-width:0}
-.status-tip{font-size:12px;color:var(--sub);min-height:16px;word-break:break-word;line-height:1.45}
+.status-tip{font-size:12px;color:var(--sub);min-height:16px;word-break:break-word}
 .status-tip.ok{color:#32d74b}
 .status-tip.err{color:var(--danger)}
-.think-log{
-  background:var(--bg);border:1px solid var(--line);border-radius:10px;
-  padding:12px;font-size:13px;line-height:1.55;color:#d1d1d6;
-  white-space:pre-wrap;word-break:break-word;max-height:55vh;overflow-y:auto
-}
 
 .btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:11px 14px;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn.xs{padding:4px 9px;font-size:12px;border-radius:8px}
 .btn.sec{background:var(--bg);color:var(--text);border:1px solid var(--line)}
 .btn.g{background:var(--bg);color:var(--danger);border:1px solid var(--line)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -173,22 +166,18 @@ footer.hidden{display:none}
 <body>
 <div id="app">
 <header>
-<button class="ib" id="menu" aria-label="菜单与聊天列表"><svg viewBox="0 0 24 24"><path d="M9 6h12v2H9zM9 11h12v2H9zM9 16h12v2H9z"/><path d="M3.5 5.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2zM3.5 10.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2zM3.5 15.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z"/></svg></button>
+<button class="ib" id="menu" aria-label="切换聊天"><svg viewBox="0 0 24 24"><path d="M9 6h12v2H9zM9 11h12v2H9zM9 16h12v2H9z"/><path d="M3.5 5.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2zM3.5 10.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2zM3.5 15.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z"/></svg></button>
 <h1 id="title">新的聊天</h1>
 <button class="ib" id="gear" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 000-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 00-1.7-1L15 3.3h-4l-.4 2.7a7.4 7.4 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 000 2l-2.1 1.6 2 3.4 2.5-1a7.4 7.4 0 001.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 001.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg></button>
 </header>
-
 <div id="msgs"></div>
-
-<!-- 多选操作栏 -->
 <div id="multiBar">
   <span id="multiCount">已选 0 条</span>
   <div style="display:flex;gap:8px">
     <button type="button" class="btn sm sec" id="multiCancel">取消</button>
-    <button type="button" class="btn sm g" id="multiDel">删除所选</button>
+    <button type="button" class="btn sm g" id="multiDelete">删除所选</button>
   </div>
 </div>
-
 <footer id="footerBar">
 <button class="ib" id="pic" aria-label="发送图片"><svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 011 1v14a1 1 0 01-1 1H3a1 1 0 01-1-1V5a1 1 0 011-1zm2 12l4-5 3 3.5 2-2.5 4 4.5zM8 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
 <input id="in" placeholder="Aa" autocomplete="off" enterkeyhint="send">
@@ -199,67 +188,42 @@ footer.hidden{display:none}
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="avfile" accept="image/*" hidden>
 
-<!-- 左上角抽屉：思维链设置 + 切换聊天 + 新增聊天 -->
+<!-- 长按操作菜单（定位在消息正下方） -->
+<div id="msgMenuMask">
+  <div id="msgMenu">
+    <button type="button" id="actEdit">编辑</button>
+    <button type="button" id="actRecall">撤回</button>
+    <button type="button" id="actDelete" class="danger">删除</button>
+    <button type="button" id="actMulti">多选</button>
+  </div>
+</div>
+
+<!-- 编辑消息弹窗 -->
+<div id="editModal">
+  <div id="editBox">
+    <h3>编辑消息</h3>
+    <textarea id="editInput" placeholder="修改消息内容..."></textarea>
+    <div class="edit-actions">
+      <button type="button" class="btn sm sec" id="editCancel">取消</button>
+      <button type="button" class="btn sm" id="editSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 左上角抽屉：仅切换聊天 + 新增聊天 -->
 <div id="drawerMask">
-  <aside id="drawer" aria-label="菜单">
+  <aside id="drawer" aria-label="切换聊天">
     <div class="drawer-hd">
-      <h2>菜单</h2>
+      <h2>切换聊天</h2>
       <button class="btn sm" id="newChatBtn">+ 新增聊天</button>
     </div>
-    <div class="drawer-tools">
-      <button type="button" class="drawer-tool-btn" id="openCotBtn">
-        <span>思维链设置</span>
-        <span class="tag" id="cotBadge">已开启</span>
-      </button>
-    </div>
-    <div class="drawer-sec-title">切换聊天</div>
     <div class="drawer-body" id="chatList"></div>
   </aside>
 </div>
 
-<!-- 思维链设置弹窗 -->
-<div id="cotSheet" class="modal-mask">
-  <div class="modal-panel">
-    <div class="panel-hd">
-      <h2>思维链设置</h2>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="btn sm sec" id="cotResetBtn">恢复默认</button>
-        <button type="button" class="btn sm" id="cotCloseBtn">保存</button>
-      </div>
-    </div>
-
-    <div class="switch-row">
-      <span>启用思维链（隐藏 &lt;think&gt; 并分条发送）</span>
-      <input type="checkbox" id="cEnable">
-    </div>
-
-    <label>
-      <span>思维链提示词模板（每次发送自动要求模型按此格式在 &lt;think&gt;&lt;/think&gt; 中分析）</span>
-      <textarea id="cTemplate" style="min-height:240px"></textarea>
-    </label>
-
-    <div class="status-tip">
-      说明：模型会先输出 &lt;think&gt;...&lt;/think&gt;（界面自动隐藏不显示），随后在 &lt;/think&gt; 之后按换行逐条发送消息。
-    </div>
-
-    <button type="button" class="btn sec" id="viewLastThinkBtn">查看本会话最近一次思维链内容</button>
-  </div>
-</div>
-
-<!-- 查看最近思维链弹窗 -->
-<div id="thinkViewSheet" class="modal-mask">
-  <div class="modal-panel">
-    <div class="panel-hd">
-      <h2>最近一次思维链（已隐藏）</h2>
-      <button type="button" class="btn sm" id="thinkViewClose">关闭</button>
-    </div>
-    <div class="think-log" id="thinkLogBox">暂无思维链记录</div>
-  </div>
-</div>
-
-<!-- 右上角设置弹窗：API + 拉取模型 + 对方人设 + 我的人设 -->
-<div id="sheet" class="modal-mask">
-  <div class="modal-panel">
+<!-- 右上角设置弹窗：API + 拉取模型 + 对方人设 + 我的人设 + 思维链编辑 + 重启页面 -->
+<div id="sheet">
+  <div id="panel">
     <div class="panel-hd">
       <h2>聊天与 API 设置</h2>
       <button class="btn sm" id="sClose">完成</button>
@@ -294,18 +258,32 @@ footer.hidden{display:none}
       <textarea id="sUserPersona" placeholder="填写你的名字、身份与背景..."></textarea>
     </label>
 
-    <div class="sec-label">当前会话外观</div>
+    <div class="sec-label">
+      <span>思维链编辑</span>
+      <button type="button" class="btn xs sec" id="resetCotBtn">恢复默认</button>
+    </div>
+    <label class="row-check">
+      <span>发送思维链并隐藏 &lt;think&gt;</span>
+      <input type="checkbox" id="sCotEnable" checked>
+    </label>
+    <label>
+      <span>思维链模板（可自由编辑）</span>
+      <textarea class="cot-area" id="sCotPrompt" placeholder="填写思维链模板..."></textarea>
+    </label>
+
+    <div class="sec-label">当前会话外观与系统</div>
     <label>聊天标题<input type="text" id="sTitle"></label>
     <label>对方名字<input type="text" id="sName"></label>
     <button type="button" class="btn sec" id="sAv">更换对方头像</button>
     <button type="button" class="btn g" id="sClear">清空当前聊天记录</button>
+    <button type="button" class="btn g" id="sHardReload">重启页面（清除缓存并刷新）</button>
   </div>
 </div>
 
 <script>
-var STORAGE_KEY = "phone-chat-v7";
+var STORAGE_KEY = "phone-chat-v8";
 
-var DEFAULT_COT_TEMPLATE = [
+var DEFAULT_COT = [
   "分析当前char和user的关系：",
   "-",
   "分析当前人设：",
@@ -320,18 +298,13 @@ var DEFAULT_COT_TEMPLATE = [
   "-"
 ].join("\n");
 
-function genId(prefix){
-  return (prefix || "m") + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-}
-
 function makeChat(title, name){
   return {
-    id: genId("c"),
+    id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     title: title || "新的聊天",
     name: name || "对方",
     avatar: "",
     charPersona: "",
-    lastThink: "",
     msgs: []
   };
 }
@@ -344,33 +317,26 @@ var DB = {
   models: [],
   userPersona: "",
   cotEnabled: true,
-  cotTemplate: DEFAULT_COT_TEMPLATE,
+  cotPrompt: DEFAULT_COT,
   chats: []
 };
 
 function loadDB(){
   try{
-    var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("phone-chat-v6") || localStorage.getItem("phone-chat-v5");
+    var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("phone-chat-v7") || localStorage.getItem("phone-chat-v6") || localStorage.getItem("phone-chat-v5");
     if(raw){
-      var parsed = JSON.parse(raw);
-      DB = Object.assign(DB, parsed);
+      DB = Object.assign(DB, JSON.parse(raw));
     }
   }catch(e){}
 
   if(typeof DB.cotEnabled !== "boolean") DB.cotEnabled = true;
-  if(!DB.cotTemplate || !DB.cotTemplate.trim()) DB.cotTemplate = DEFAULT_COT_TEMPLATE;
+  if(!DB.cotPrompt || !DB.cotPrompt.trim()) DB.cotPrompt = DEFAULT_COT;
 
   if(!Array.isArray(DB.chats) || !DB.chats.length){
     var first = makeChat("新的聊天", "对方");
     DB.chats = [first];
     DB.activeId = first.id;
   }
-  DB.chats.forEach(function(c){
-    if(!Array.isArray(c.msgs)) c.msgs = [];
-    c.msgs.forEach(function(m){
-      if(!m.id) m.id = genId("m");
-    });
-  });
   if(!DB.chats.some(function(c){return c.id === DB.activeId;})){
     DB.activeId = DB.chats[0].id;
   }
@@ -389,31 +355,11 @@ var $ = function(i){return document.getElementById(i);};
 var box = $("msgs");
 var sending = false;
 
-/* 消息操作状态（长按菜单、原地编辑、多选） */
-var activeMenuMsgId = null;
-var editingMsgId = null;
-var multiSelectMode = false;
-var selectedMsgIds = {};
-
-function closeActionMenu(){
-  if(activeMenuMsgId !== null){
-    activeMenuMsgId = null;
-    redraw(true);
-  }
-}
-
-function exitMultiSelect(){
-  multiSelectMode = false;
-  selectedMsgIds = {};
-  $("multiBar").classList.remove("on");
-  $("footerBar").classList.remove("hidden");
-  redraw(true);
-}
-
-function updateMultiBar(){
-  var count = Object.keys(selectedMsgIds).length;
-  $("multiCount").textContent = "已选 " + count + " 条";
-}
+/* 长按与多选状态 */
+var activeMenuIndex = -1;
+var editingIndex = -1;
+var multiMode = false;
+var selectedIndices = [];
 
 function avatarEl(chat){
   var a = document.createElement("div");
@@ -423,95 +369,230 @@ function avatarEl(chat){
   return a;
 }
 
-function bindLongPress(el, msgId){
+function attachLongPress(targetEl, index){
   var timer = null;
   var moved = false;
 
-  function clear(){
-    if(timer){clearTimeout(timer); timer = null;}
-    el.classList.remove("pressing");
+  function clearTimer(){
+    if(timer){
+      clearTimeout(timer);
+      timer = null;
+    }
   }
 
-  el.addEventListener("pointerdown", function(e){
-    if(multiSelectMode) return;
-    if(e.button !== undefined && e.button !== 0) return;
+  function start(e){
+    if(multiMode) return;
     moved = false;
-    el.classList.add("pressing");
+    clearTimer();
     timer = setTimeout(function(){
       timer = null;
-      el.classList.remove("pressing");
-      editingMsgId = null;
-      activeMenuMsgId = msgId;
-      if(navigator.vibrate) try{navigator.vibrate(18);}catch(err){}
-      redraw(true);
+      openMsgMenu(index, targetEl);
     }, 450);
-  });
+  }
 
-  el.addEventListener("pointermove", function(){
-    moved = true;
-    clear();
+  targetEl.addEventListener("touchstart", start, {passive: true});
+  targetEl.addEventListener("touchmove", function(){moved = true; clearTimer();}, {passive: true});
+  targetEl.addEventListener("touchend", clearTimer);
+  targetEl.addEventListener("touchcancel", clearTimer);
+
+  targetEl.addEventListener("mousedown", function(e){
+    if(e.button !== 0) return;
+    start(e);
   });
-  el.addEventListener("pointerup", clear);
-  el.addEventListener("pointercancel", clear);
-  el.addEventListener("contextmenu", function(e){
+  targetEl.addEventListener("mousemove", function(){if(!moved){moved = true; clearTimer();}});
+  targetEl.addEventListener("mouseup", clearTimer);
+  targetEl.addEventListener("mouseleave", clearTimer);
+  targetEl.addEventListener("contextmenu", function(e){
     e.preventDefault();
-    if(multiSelectMode) return;
-    editingMsgId = null;
-    activeMenuMsgId = msgId;
-    redraw(true);
+    if(!multiMode) openMsgMenu(index, targetEl);
   });
 }
 
-function render(m, chat){
-  var item = document.createElement("div");
-  item.className = "msg-item " + (m.who === "me" ? "me" : "bot");
-  if(multiSelectMode && selectedMsgIds[m.id]) item.classList.add("selected");
+function openMsgMenu(index, bubbleEl){
+  var chat = curChat();
+  var m = chat.msgs[index];
+  if(!m || m.recalled) return;
+  activeMenuIndex = index;
 
+  $("actEdit").style.display = m.img ? "none" : "inline-block";
+
+  var mask = $("msgMenuMask");
+  var menu = $("msgMenu");
+  mask.classList.add("on");
+
+  var rect = bubbleEl.getBoundingClientRect();
+  var menuW = menu.offsetWidth || 210;
+  var menuH = menu.offsetHeight || 38;
+  var centerX = rect.left + rect.width / 2;
+  var left = Math.max(10, Math.min(window.innerWidth - menuW - 10, centerX - menuW / 2));
+  var top = rect.bottom + 6;
+  if(top + menuH > window.innerHeight - 12){
+    top = Math.max(10, rect.top - menuH - 6);
+  }
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
+}
+
+function closeMsgMenu(){
+  $("msgMenuMask").classList.remove("on");
+  activeMenuIndex = -1;
+}
+
+$("msgMenuMask").onclick = function(e){
+  if(e.target === $("msgMenuMask")) closeMsgMenu();
+};
+
+$("actEdit").onclick = function(){
+  var idx = activeMenuIndex;
+  closeMsgMenu();
+  if(idx < 0) return;
+  var m = curChat().msgs[idx];
+  if(!m || m.img) return;
+  editingIndex = idx;
+  $("editInput").value = m.text || "";
+  $("editModal").classList.add("on");
+  $("editInput").focus();
+};
+
+$("editCancel").onclick = function(){
+  $("editModal").classList.remove("on");
+  editingIndex = -1;
+};
+
+$("editSave").onclick = function(){
+  if(editingIndex < 0) return;
+  var val = $("editInput").value.trim();
+  if(!val) return;
+  var chat = curChat();
+  if(chat.msgs[editingIndex]){
+    chat.msgs[editingIndex].text = val;
+    saveDB();
+    redraw();
+  }
+  $("editModal").classList.remove("on");
+  editingIndex = -1;
+};
+
+$("actRecall").onclick = function(){
+  var idx = activeMenuIndex;
+  closeMsgMenu();
+  if(idx < 0) return;
+  var chat = curChat();
+  var m = chat.msgs[idx];
+  if(!m) return;
+  var whoLabel = m.who === "me" ? "你" : ("“" + (chat.name || "对方") + "”");
+  chat.msgs[idx] = {who: m.who, recalled: true, text: whoLabel + "撤回了一条消息"};
+  saveDB();
+  redraw();
+};
+
+$("actDelete").onclick = function(){
+  var idx = activeMenuIndex;
+  closeMsgMenu();
+  if(idx < 0) return;
+  var chat = curChat();
+  chat.msgs.splice(idx, 1);
+  saveDB();
+  redraw();
+};
+
+$("actMulti").onclick = function(){
+  var idx = activeMenuIndex;
+  closeMsgMenu();
+  multiMode = true;
+  selectedIndices = idx >= 0 ? [idx] : [];
+  updateMultiUI();
+  redraw();
+};
+
+function exitMultiMode(){
+  multiMode = false;
+  selectedIndices = [];
+  updateMultiUI();
+  redraw();
+}
+
+function updateMultiUI(){
+  $("multiBar").classList.toggle("on", multiMode);
+  $("footerBar").style.display = multiMode ? "none" : "flex";
+  $("multiCount").textContent = "已选 " + selectedIndices.length + " 条";
+}
+
+$("multiCancel").onclick = exitMultiMode;
+$("multiDelete").onclick = function(){
+  if(!selectedIndices.length){
+    exitMultiMode();
+    return;
+  }
+  var chat = curChat();
+  var set = {};
+  selectedIndices.forEach(function(i){set[i] = true;});
+  chat.msgs = chat.msgs.filter(function(_, idx){return !set[idx];});
+  saveDB();
+  exitMultiMode();
+};
+
+function render(m, chat, index){
   if(m.recalled){
     var tip = document.createElement("div");
-    tip.className = "recall-tip";
-    tip.textContent = m.who === "me" ? "你撤回了一条消息" : ((chat.name || "对方") + "撤回了一条消息");
-    if(multiSelectMode){
-      var wrap = document.createElement("div");
-      wrap.style.display = "flex";
-      wrap.style.alignItems = "center";
-      wrap.style.justifyContent = "center";
-      wrap.style.gap = "8px";
-      var chk0 = document.createElement("div");
-      chk0.className = "sel-check";
-      chk0.style.marginBottom = "0";
-      wrap.appendChild(chk0);
-      wrap.appendChild(tip);
-      item.appendChild(wrap);
-      item.onclick = function(){
-        if(selectedMsgIds[m.id]) delete selectedMsgIds[m.id];
-        else selectedMsgIds[m.id] = true;
-        updateMultiBar();
-        redraw(true);
-      };
-    }else{
-      item.appendChild(tip);
-    }
-    box.appendChild(item);
+    tip.className = "recalled-tip";
+    tip.textContent = m.text || "撤回了一条消息";
+    box.appendChild(tip);
     return;
   }
 
+  var isChecked = selectedIndices.indexOf(index) !== -1;
   var row = document.createElement("div");
-  row.className = "row " + (m.who === "me" ? "me" : "bot");
+  row.className = "row " + (m.who === "me" ? "me" : "bot") + (multiMode ? " selecting" : "") + (isChecked ? " checked" : "");
 
-  if(multiSelectMode){
+  if(multiMode){
     var chk = document.createElement("div");
-    chk.className = "sel-check";
+    chk.className = "sel-chk";
+    chk.textContent = isChecked ? "✓" : "";
     row.appendChild(chk);
-    item.onclick = function(){
-      if(selectedMsgIds[m.id]) delete selectedMsgIds[m.id];
-      else selectedMsgIds[m.id] = true;
-      updateMultiBar();
-      redraw(true);
+    row.onclick = function(){
+      var pos = selectedIndices.indexOf(index);
+      if(pos === -1) selectedIndices.push(index);
+      else selectedIndices.splice(pos, 1);
+      updateMultiUI();
+      redraw();
     };
   }
 
   if(m.who !== "me") row.appendChild(avatarEl(chat));
+
+  var col = document.createElement("div");
+  col.className = "msg-col";
+
+  /* 思维链独立气泡框：默认折叠，点击展开 */
+  if(m.who !== "me" && m.think && m.think.trim()){
+    var tb = document.createElement("div");
+    tb.className = "think-bubble";
+
+    var thd = document.createElement("div");
+    thd.className = "think-hd";
+    var ttitle = document.createElement("span");
+    ttitle.textContent = "💭 思维链（点击展开）";
+    var tarrow = document.createElement("span");
+    tarrow.className = "think-arrow";
+    tarrow.textContent = "▶";
+    thd.appendChild(ttitle);
+    thd.appendChild(tarrow);
+
+    var tbody = document.createElement("div");
+    tbody.className = "think-body";
+    tbody.textContent = m.think.trim();
+
+    tb.appendChild(thd);
+    tb.appendChild(tbody);
+    tb.onclick = function(ev){
+      if(multiMode) return;
+      ev.stopPropagation();
+      var opened = tb.classList.toggle("open");
+      ttitle.textContent = opened ? "💭 思维链（点击收起）" : "💭 思维链（点击展开）";
+    };
+    col.appendChild(tb);
+  }
 
   var b = document.createElement("div");
   b.className = "b";
@@ -521,196 +602,28 @@ function render(m, chat){
     im.src = m.img;
     b.appendChild(im);
   }else{
-    b.textContent = stripThinkTags(m.text || "");
+    b.textContent = m.text;
   }
-
-  if(!multiSelectMode){
-    bindLongPress(b, m.id);
-  }
-
-  row.appendChild(b);
-  item.appendChild(row);
-
-  /* 消息正下方长按操作栏：编辑、撤回、删除、多选 */
-  if(!multiSelectMode && activeMenuMsgId === m.id){
-    var bar = document.createElement("div");
-    bar.className = "msg-actions";
-    bar.onclick = function(e){e.stopPropagation();};
-
-    if(!m.img){
-      var editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "act-btn";
-      editBtn.textContent = "编辑";
-      editBtn.onclick = function(){
-        activeMenuMsgId = null;
-        editingMsgId = m.id;
-        redraw(true);
-      };
-      bar.appendChild(editBtn);
-    }
-
-    var recallBtn = document.createElement("button");
-    recallBtn.type = "button";
-    recallBtn.className = "act-btn";
-    recallBtn.textContent = "撤回";
-    recallBtn.onclick = function(){
-      m.recalled = true;
-      activeMenuMsgId = null;
-      saveDB();
-      redraw(true);
-    };
-    bar.appendChild(recallBtn);
-
-    var delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "act-btn danger";
-    delBtn.textContent = "删除";
-    delBtn.onclick = function(){
-      chat.msgs = chat.msgs.filter(function(x){return x.id !== m.id;});
-      activeMenuMsgId = null;
-      saveDB();
-      redraw(true);
-    };
-    bar.appendChild(delBtn);
-
-    var multiBtn = document.createElement("button");
-    multiBtn.type = "button";
-    multiBtn.className = "act-btn";
-    multiBtn.textContent = "多选";
-    multiBtn.onclick = function(){
-      activeMenuMsgId = null;
-      multiSelectMode = true;
-      selectedMsgIds = {};
-      selectedMsgIds[m.id] = true;
-      $("footerBar").classList.add("hidden");
-      $("multiBar").classList.add("on");
-      updateMultiBar();
-      redraw(true);
-    };
-    bar.appendChild(multiBtn);
-
-    item.appendChild(bar);
-  }
-
-  /* 原地编辑框 */
-  if(!multiSelectMode && editingMsgId === m.id && !m.img){
-    var ebox = document.createElement("div");
-    ebox.className = "inline-edit-box";
-    ebox.onclick = function(e){e.stopPropagation();};
-
-    var ta = document.createElement("textarea");
-    ta.value = m.text || "";
-    ebox.appendChild(ta);
-
-    var ebtns = document.createElement("div");
-    ebtns.className = "inline-edit-btns";
-
-    var cancelB = document.createElement("button");
-    cancelB.type = "button";
-    cancelB.className = "btn sm sec";
-    cancelB.textContent = "取消";
-    cancelB.onclick = function(){
-      editingMsgId = null;
-      redraw(true);
-    };
-
-    var saveB = document.createElement("button");
-    saveB.type = "button";
-    saveB.className = "btn sm";
-    saveB.textContent = "保存";
-    saveB.onclick = function(){
-      var nv = ta.value.trim();
-      if(nv){
-        m.text = nv;
-        saveDB();
-      }
-      editingMsgId = null;
-      redraw(true);
-    };
-
-    ebtns.appendChild(cancelB);
-    ebtns.appendChild(saveB);
-    ebox.appendChild(ebtns);
-    item.appendChild(ebox);
-
-    setTimeout(function(){
-      ta.focus();
-      ta.setSelectionRange(ta.value.length, ta.value.length);
-    }, 20);
-  }
-
-  box.appendChild(item);
+  attachLongPress(b, index);
+  col.appendChild(b);
+  row.appendChild(col);
+  box.appendChild(row);
 }
 
-function redraw(keepScroll){
-  var prevScroll = box.scrollTop;
+function redraw(){
   var chat = curChat();
   box.innerHTML = "";
-  chat.msgs.forEach(function(m){render(m, chat);});
+  chat.msgs.forEach(function(m, idx){render(m, chat, idx);});
   $("title").textContent = chat.title || "新的聊天";
-  if(keepScroll) box.scrollTop = prevScroll;
-  else box.scrollTop = box.scrollHeight;
+  box.scrollTop = box.scrollHeight;
 }
 
 function add(m){
-  if(!m.id) m.id = genId("m");
   var chat = curChat();
   chat.msgs.push(m);
-  render(m, chat);
+  render(m, chat, chat.msgs.length - 1);
   box.scrollTop = box.scrollHeight;
   saveDB();
-}
-
-box.addEventListener("click", function(){
-  if(activeMenuMsgId !== null){
-    closeActionMenu();
-  }
-});
-
-$("multiCancel").onclick = exitMultiSelect;
-$("multiDel").onclick = function(){
-  var ids = Object.keys(selectedMsgIds);
-  if(!ids.length) return;
-  var chat = curChat();
-  chat.msgs = chat.msgs.filter(function(m){return !selectedMsgIds[m.id];});
-  saveDB();
-  exitMultiSelect();
-};
-
-/* 提取并隐藏 <think>...</think>，随后按行拆分消息 */
-function stripThinkTags(text){
-  if(!text) return "";
-  return String(text).replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-}
-
-function parseModelOutput(rawText){
-  var raw = String(rawText || "").trim();
-  var thinkParts = [];
-  var cleaned = raw.replace(/<think>([\s\S]*?)<\/think>/gi, function(_, inner){
-    if(inner && inner.trim()) thinkParts.push(inner.trim());
-    return "";
-  }).trim();
-
-  /* 兼容未闭合的 <think> 标签 */
-  if(/<think>/i.test(cleaned)){
-    var idx = cleaned.search(/<think>/i);
-    var unclosed = cleaned.slice(idx).replace(/<\/?think>/gi, "").trim();
-    if(unclosed) thinkParts.push(unclosed);
-    cleaned = cleaned.slice(0, idx).trim();
-  }
-
-  /* 过滤掉可能残留的孤立标签 */
-  cleaned = cleaned.replace(/<\/?think>/gi, "").trim();
-
-  var lines = cleaned.split(/\r?\n+/).map(function(line){
-    return line.trim();
-  }).filter(Boolean);
-
-  return {
-    think: thinkParts.join("\n\n"),
-    messages: lines
-  };
 }
 
 function normalizeBase(rawUrl){
@@ -790,57 +703,81 @@ function buildSystemPrompt(chat){
   if(DB.userPersona && DB.userPersona.trim()){
     parts.push("【我的人设】\n" + DB.userPersona.trim());
   }
-
   if(DB.cotEnabled){
-    var tpl = (DB.cotTemplate || DEFAULT_COT_TEMPLATE).trim();
+    var tpl = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
     parts.push(
-      "【输出与思维链要求（必须严格遵守）】\n" +
-      "1. 每次回复前，必须先输出完整的思考过程，并用 <think> 和 </think> 标签严格包裹。\n" +
-      "2. <think> 内部请严格按照以下项目逐条分析：\n" +
-      tpl + "\n" +
-      "3. 在 </think> 标签结束之后，直接输出要发送给用户的对话内容。\n" +
-      "4. 模仿真实手机聊天习惯：每一行就是一条独立发送的消息气泡，换行即代表发送下一条消息。不要输出序号、不要输出“第一条消息：”等前缀，也不要在 </think> 之外输出任何旁白或动作描写。\n" +
-      "示例如下：\n" +
-      "<think>\n" +
-      tpl + "\n" +
-      "</think>\n" +
-      "这是第一条消息\n" +
-      "这是第二条消息"
+      "【思维链与输出格式要求】\n" +
+      "1. 每次回复前，必须先输出完整的思维链，并用 <think> 和 </think> 标签严格包裹。\n" +
+      "2. 思维链内容按以下格式填写：\n<think>\n" + tpl + "\n</think>\n" +
+      "3. 在 </think> 标签闭合之后再输出正式聊天消息，不要把正文写进 <think> 里面。\n" +
+      "4. 发送正式消息时，每换一行代表发送下一条独立消息气泡，例如：\n这是第一条消息\n这是第二条消息"
     );
   }
   return parts.join("\n\n");
 }
 
-function extractReplyText(data){
-  if(!data || typeof data !== "object") return "";
+function extractReplyPayload(data){
+  var thoughtText = "";
+  var mainText = "";
+
+  if(!data || typeof data !== "object") return {thought: "", text: ""};
+
   var parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
   if(Array.isArray(parts)){
-    /* 兼容部分反代把推理内容放在 thought:true 的 part 中 */
-    var thoughtChunks = [];
-    var textChunks = [];
     parts.forEach(function(p){
       if(!p || typeof p.text !== "string") return;
-      if(p.thought){
-        thoughtChunks.push(p.text);
-      }else{
-        textChunks.push(p.text);
-      }
+      if(p.thought === true) thoughtText += p.text;
+      else mainText += p.text;
     });
-    var joined = textChunks.join("").trim();
-    if(thoughtChunks.length && !/<think>/i.test(joined)){
-      return "<think>\n" + thoughtChunks.join("\n").trim() + "\n</think>\n" + joined;
+    if(mainText.trim() || thoughtText.trim()){
+      return {thought: thoughtText.trim(), text: mainText.trim()};
     }
-    if(joined) return joined;
   }
-  var oai = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-  if(typeof oai === "string" && oai.trim()) return oai.trim();
-  if(Array.isArray(oai)){
-    var cText = oai.map(function(item){return (item && typeof item.text === "string") ? item.text : "";}).join("");
-    if(cText.trim()) return cText.trim();
+
+  var msgObj = data.choices && data.choices[0] && data.choices[0].message;
+  if(msgObj){
+    if(typeof msgObj.reasoning_content === "string") thoughtText = msgObj.reasoning_content;
+    var oai = msgObj.content;
+    if(typeof oai === "string" && oai.trim()){
+      return {thought: thoughtText.trim(), text: oai.trim()};
+    }
+    if(Array.isArray(oai)){
+      var cText = oai.map(function(item){return (item && typeof item.text === "string") ? item.text : "";}).join("");
+      if(cText.trim()) return {thought: thoughtText.trim(), text: cText.trim()};
+    }
   }
-  if(typeof data.text === "string" && data.text.trim()) return data.text.trim();
-  if(typeof data.reply === "string" && data.reply.trim()) return data.reply.trim();
-  return "";
+
+  if(typeof data.text === "string" && data.text.trim()) return {thought: "", text: data.text.trim()};
+  if(typeof data.reply === "string" && data.reply.trim()) return {thought: "", text: data.reply.trim()};
+  return {thought: "", text: ""};
+}
+
+function parseThinkAndLines(rawObj){
+  var extraThought = (rawObj && rawObj.thought) ? rawObj.thought : "";
+  var raw = (rawObj && rawObj.text) ? rawObj.text : "";
+  var collectedThinks = [];
+  if(extraThought) collectedThinks.push(extraThought);
+
+  var cleaned = raw.replace(/<think>([\s\S]*?)<\/think>/gi, function(_, inner){
+    if(inner && inner.trim()) collectedThinks.push(inner.trim());
+    return "";
+  });
+
+  cleaned = cleaned.replace(/<think>[\s\S]*$/i, function(unclosed){
+    var inner = unclosed.replace(/^<think>/i, "").trim();
+    if(inner) collectedThinks.push(inner);
+    return "";
+  });
+
+  var lines = cleaned
+    .split(/\r?\n+/)
+    .map(function(s){return s.trim();})
+    .filter(Boolean);
+
+  return {
+    think: collectedThinks.join("\n\n"),
+    lines: lines
+  };
 }
 
 function requestChatReply(chat, userText){
@@ -851,32 +788,19 @@ function requestChatReply(chat, userText){
   if(!model) return Promise.reject(new Error("请先拉取或填写模型名称"));
 
   var sys = buildSystemPrompt(chat);
-  var history = chat.msgs.slice(-24).filter(function(m){
-    return !!(m && !m.recalled && m.text && stripThinkTags(m.text));
-  });
+  var history = chat.msgs.slice(-24).filter(function(m){return !!(m && m.text && !m.recalled);});
   if(!history.length || history[history.length - 1].text !== userText){
     history.push({who: "me", text: userText});
   }
 
   var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
   var geminiUrl = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
-
-  /* 合并相邻同角色消息，避免多条气泡导致角色交替报错 */
-  var contents = [];
-  history.forEach(function(m){
-    var role = m.who === "me" ? "user" : "model";
-    var cleanLine = stripThinkTags(m.text);
-    if(!cleanLine) return;
-    if(contents.length && contents[contents.length - 1].role === role){
-      contents[contents.length - 1].parts[0].text += "\n" + cleanLine;
-    }else{
-      contents.push({
-        role: role,
-        parts: [{text: cleanLine}]
-      });
-    }
+  var contents = history.map(function(m){
+    return {
+      role: m.who === "me" ? "user" : "model",
+      parts: [{text: m.text}]
+    };
   });
-
   var payload = {contents: contents};
   if(sys) payload.systemInstruction = {parts: [{text: sys}]};
 
@@ -896,8 +820,8 @@ function requestChatReply(chat, userText){
       }
     });
   }).then(function(data){
-    var text = extractReplyText(data);
-    if(text) return text;
+    var extracted = extractReplyPayload(data);
+    if(extracted.text || extracted.thought) return extracted;
     throw new Error("接口返回为空，请检查模型名或反代日志");
   }).catch(function(err){
     if(err && err.name === "AbortError"){
@@ -907,27 +831,8 @@ function requestChatReply(chat, userText){
   });
 }
 
-function sendSplitMessages(chat, lines){
-  var idx = 0;
-  function next(){
-    if(idx >= lines.length){
-      sending = false;
-      return;
-    }
-    add({who: "bot", text: lines[idx]});
-    idx++;
-    if(idx < lines.length){
-      setTimeout(next, 320);
-    }else{
-      sending = false;
-    }
-  }
-  next();
-}
-
 function send(){
   if(sending) return;
-  closeActionMenu();
   var t = $("in").value.trim();
   if(!t) return;
   $("in").value = "";
@@ -935,20 +840,21 @@ function send(){
 
   var chat = curChat();
   sending = true;
-  requestChatReply(chat, t).then(function(replyText){
-    var parsed = parseModelOutput(replyText);
-    if(parsed.think){
-      chat.lastThink = parsed.think;
-      saveDB();
+  requestChatReply(chat, t).then(function(rawObj){
+    var parsed = parseThinkAndLines(rawObj);
+    if(!parsed.lines.length){
+      add({who: "bot", text: "（模型仅输出了思维链，未输出正文）", think: parsed.think});
+      return;
     }
-    var lines = parsed.messages;
-    if(!lines.length){
-      lines = ["（模型仅输出了思维链，未输出正式回复）"];
-    }
-    sendSplitMessages(chat, lines);
+    parsed.lines.forEach(function(line, idx){
+      var msgItem = {who: "bot", text: line};
+      if(idx === 0 && parsed.think) msgItem.think = parsed.think;
+      add(msgItem);
+    });
   }).catch(function(err){
-    sending = false;
     add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败")});
+  }).finally(function(){
+    sending = false;
   });
 }
 
@@ -984,13 +890,8 @@ $("file").onchange = function(){
   this.value = "";
 };
 
-/* 左上角抽屉：思维链设置 + 切换聊天 + 新增聊天 */
-function updateCotBadge(){
-  $("cotBadge").textContent = DB.cotEnabled ? "已开启" : "已关闭";
-}
-
+/* 左上角抽屉：仅切换聊天 + 新增聊天 */
 function renderChatList(){
-  updateCotBadge();
   var list = $("chatList");
   list.innerHTML = "";
   DB.chats.forEach(function(c){
@@ -1005,15 +906,13 @@ function renderChatList(){
     var sub = document.createElement("div");
     sub.className = "chat-item-sub";
     var last = c.msgs && c.msgs.length ? c.msgs[c.msgs.length - 1] : null;
-    sub.textContent = last ? (last.recalled ? "[已撤回]" : (last.img ? "[图片]" : stripThinkTags(last.text || ""))) : "空白对话";
+    sub.textContent = last ? (last.img ? "[图片]" : (last.text || "")) : "空白对话";
     main.appendChild(nm);
     main.appendChild(sub);
 
     main.onclick = function(){
+      if(multiMode) exitMultiMode();
       DB.activeId = c.id;
-      activeMenuMsgId = null;
-      editingMsgId = null;
-      if(multiSelectMode) exitMultiSelect();
       saveDB();
       redraw();
       $("drawerMask").classList.remove("on");
@@ -1042,7 +941,6 @@ function renderChatList(){
 }
 
 $("menu").onclick = function(){
-  closeActionMenu();
   renderChatList();
   $("drawerMask").classList.add("on");
 };
@@ -1050,50 +948,17 @@ $("drawerMask").onclick = function(e){
   if(e.target === $("drawerMask")) $("drawerMask").classList.remove("on");
 };
 $("newChatBtn").onclick = function(){
+  if(multiMode) exitMultiMode();
   var idx = DB.chats.length + 1;
   var created = makeChat("新的聊天 " + idx, "对方");
   DB.chats.unshift(created);
   DB.activeId = created.id;
-  activeMenuMsgId = null;
-  editingMsgId = null;
-  if(multiSelectMode) exitMultiSelect();
   saveDB();
   redraw();
   $("drawerMask").classList.remove("on");
 };
 
-/* 思维链设置弹窗 */
-$("openCotBtn").onclick = function(){
-  $("drawerMask").classList.remove("on");
-  $("cEnable").checked = !!DB.cotEnabled;
-  $("cTemplate").value = DB.cotTemplate || DEFAULT_COT_TEMPLATE;
-  $("cotSheet").classList.add("on");
-};
-
-$("cotResetBtn").onclick = function(){
-  $("cTemplate").value = DEFAULT_COT_TEMPLATE;
-};
-
-function closeCotSheet(){
-  DB.cotEnabled = $("cEnable").checked;
-  DB.cotTemplate = $("cTemplate").value.trim() || DEFAULT_COT_TEMPLATE;
-  saveDB();
-  updateCotBadge();
-  $("cotSheet").classList.remove("on");
-}
-
-$("cotCloseBtn").onclick = closeCotSheet;
-$("cotSheet").onclick = function(e){if(e.target === this) closeCotSheet();};
-
-$("viewLastThinkBtn").onclick = function(){
-  var chat = curChat();
-  $("thinkLogBox").textContent = (chat && chat.lastThink) ? chat.lastThink : "当前会话暂无思维链记录";
-  $("thinkViewSheet").classList.add("on");
-};
-$("thinkViewClose").onclick = function(){$("thinkViewSheet").classList.remove("on");};
-$("thinkViewSheet").onclick = function(e){if(e.target === this) $("thinkViewSheet").classList.remove("on");};
-
-/* 右上角设置：API + 拉取模型 + 对方人设 + 我的人设 */
+/* 右上角设置：API + 拉取模型 + 对方人设 + 我的人设 + 思维链编辑 + 重启页面 */
 function syncModelSelectUI(){
   var sel = $("sModelSelect");
   var inp = $("sApiModel");
@@ -1167,14 +1032,21 @@ $("fetchModelsBtn").onclick = function(){
   });
 };
 
+$("resetCotBtn").onclick = function(){
+  $("sCotPrompt").value = DEFAULT_COT;
+  DB.cotPrompt = DEFAULT_COT;
+  saveDB();
+};
+
 $("gear").onclick = function(){
-  closeActionMenu();
   var chat = curChat();
   $("sApiUrl").value = DB.apiUrl || "";
   $("sApiKey").value = DB.apiKey || "";
   $("sApiModel").value = DB.apiModel || "";
   $("sCharPersona").value = chat.charPersona || "";
   $("sUserPersona").value = DB.userPersona || "";
+  $("sCotEnable").checked = !!DB.cotEnabled;
+  $("sCotPrompt").value = DB.cotPrompt || DEFAULT_COT;
   $("sTitle").value = chat.title || "";
   $("sName").value = chat.name || "";
   $("modelStatus").textContent = "";
@@ -1194,6 +1066,8 @@ function closeSheet(){
   }
   chat.charPersona = $("sCharPersona").value;
   DB.userPersona = $("sUserPersona").value;
+  DB.cotEnabled = $("sCotEnable").checked;
+  DB.cotPrompt = $("sCotPrompt").value.trim() || DEFAULT_COT;
   chat.title = $("sTitle").value.trim() || "新的聊天";
   chat.name = $("sName").value.trim() || "对方";
 
@@ -1214,12 +1088,40 @@ $("avfile").onchange = function(){
 $("sClear").onclick = function(){
   if(confirm("确定清空当前聊天记录？")){
     curChat().msgs = [];
-    curChat().lastThink = "";
-    activeMenuMsgId = null;
-    editingMsgId = null;
     saveDB();
     redraw();
   }
+};
+
+/* 重启页面：清除浏览器缓存、存储数据并带时间戳强制刷新拉取最新网页 */
+$("sHardReload").onclick = function(){
+  if(!confirm("确定清除所有浏览器缓存与本地数据，并重新加载最新页面吗？")) return;
+
+  function forceReload(){
+    var cleanUrl = window.location.href.split("?")[0].split("#")[0];
+    window.location.replace(cleanUrl + "?_t=" + Date.now());
+  }
+
+  try{ localStorage.clear(); }catch(e){}
+  try{ sessionStorage.clear(); }catch(e){}
+
+  var tasks = [];
+  if(window.caches && caches.keys){
+    tasks.push(
+      caches.keys().then(function(keys){
+        return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      }).catch(function(){})
+    );
+  }
+  if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+    tasks.push(
+      navigator.serviceWorker.getRegistrations().then(function(regs){
+        return Promise.all(regs.map(function(r){ return r.unregister(); }));
+      }).catch(function(){})
+    );
+  }
+
+  Promise.all(tasks).finally(forceReload);
 };
 
 loadDB();
