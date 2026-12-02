@@ -251,6 +251,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 <div id="msgMenuMask">
   <div id="msgMenu">
     <button type="button" id="actQuote">引用</button>
+    <button type="button" id="actRegen">重生</button>
     <button type="button" id="actEdit">编辑</button>
     <button type="button" id="actRecall">撤回</button>
     <button type="button" id="actDelete" class="danger">删除</button>
@@ -605,6 +606,11 @@ function openMsgMenu(index, bubbleEl){
   activeMenuIndex = index;
 
   $("actEdit").style.display = m.img ? "none" : "inline-block";
+  var canRegen = !sending && m.who !== "me";
+  for(var k = index; canRegen && k < chat.msgs.length; k++){
+    if(chat.msgs[k].who === "me") canRegen = false;
+  }
+  $("actRegen").style.display = canRegen ? "inline-block" : "none";
 
   var mask = $("msgMenuMask");
   var menu = $("msgMenu");
@@ -630,6 +636,23 @@ function closeMsgMenu(){
 
 $("msgMenuMask").onclick = function(e){
   if(e.target === $("msgMenuMask")) closeMsgMenu();
+};
+
+$("actRegen").onclick = function(){
+  var idx = activeMenuIndex;
+  closeMsgMenu();
+  if(idx < 0 || sending) return;
+  var chat = curChat();
+  var s = idx;
+  while(s > 0 && chat.msgs[s - 1].who !== "me") s--;
+  var u = s - 1;
+  while(u >= 0 && !(chat.msgs[u].who === "me" && chat.msgs[u].text)) u--;
+  if(u < 0) return;
+  var userText = chat.msgs[u].text;
+  chat.msgs.splice(s);
+  saveDB();
+  redraw();
+  runReply(chat, userText);
 };
 
 $("actEdit").onclick = function(){
@@ -929,15 +952,27 @@ function buildSystemPrompt(chat){
     "【思维链与输出格式要求】\n" +
     "1. 每次回复前，必须先输出完整的思维链，并用 <think> 和 </think> 标签严格包裹。\n" +
     "2. 思维链内容按以下格式填写：\n<think>\n" + tpl + "\n</think>\n" +
-    "3. 在 </think> 标签闭合之后再输出正式聊天消息，不要把正文写进 <think> 里面。\n" +
+    "3. 在 </think> 标签闭合之后必须另起一行输出正式聊天消息（至少一条），不要把正文写进 <think> 里面，也绝对不能只输出思维链就结束。\n" +
     "4. 发送正式消息时，每换一行代表发送下一条独立消息气泡，例如：\n这是第一条消息\n这是第二条消息\n" +
     "5. 引用消息的格式：在回复前面用【】包住被引用消息的原文，例如：【这是对方发送的消息】这是回复的一条消息。只在确实需要指明回复哪一条时使用，【】里的内容要和原消息一致。\n" +
     "6. 撤回消息的格式：在想撤回的那条消息末尾加上【撤回】，例如：这是一条消息【撤回】。适合说错话、害羞、反悔等场景，不要滥用；被撤回的消息对方只会看到一条撤回提示。\n" +
     "7. 如果你发送的是英文句子，必须在同一行末尾用「」附上中文翻译，例如：I miss you「我想你」。中文消息不要加。\n" +
-    "8. 对方发来的消息如果带有【】前缀，表示对方在引用那条消息进行回复。以上格式都写在同一行里，不要拆成多行。"
+    "8. 对方发来的消息如果带有【】前缀，表示对方在引用那条消息进行回复。以上格式都写在同一行里，不要拆成多行。\n" +
+    "9. 再次强调：思维链之后一定要有正式消息，只有思维链没有正文属于错误输出。"
   );
+  if(retryHint) parts.push(retryHint);
   return parts.join("\n\n");
 }
+
+function getFinish(data){
+  try{
+    if(data && data.candidates && data.candidates[0] && data.candidates[0].finishReason) return String(data.candidates[0].finishReason);
+    if(data && data.choices && data.choices[0] && data.choices[0].finish_reason) return String(data.choices[0].finish_reason);
+  }catch(e){}
+  return "";
+}
+
+var retryHint = "";
 
 function extractReplyPayload(data){
   var thoughtText = "";
@@ -1045,6 +1080,7 @@ function requestChatReply(chat, userText){
     });
   }).then(function(data){
     var extracted = extractReplyPayload(data);
+    extracted.finish = getFinish(data);
     if(extracted.text || extracted.thought) return extracted;
     throw new Error("接口返回为空，请检查模型名或反代日志");
   }).catch(function(err){
@@ -1252,7 +1288,7 @@ function requestChatReplyStream(chat, userText, onLine){
   }
   bump();
 
-  var rawText = "", rawThought = "", emitted = 0, thinkSent = false, gotAny = false;
+  var rawText = "", rawThought = "", emitted = 0, thinkSent = false, gotAny = false, lastFinish = "";
   var finalThink = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
 
   function flush(isEnd){
@@ -1275,6 +1311,8 @@ function requestChatReplyStream(chat, userText, onLine){
     if(!data || data === "[DONE]") return;
     var json;
     try{ json = JSON.parse(data); }catch(e){ return; }
+    var fin = getFinish(json);
+    if(fin) lastFinish = fin;
     var parts = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
     if(Array.isArray(parts)){
       parts.forEach(function(p){
@@ -1329,12 +1367,73 @@ function requestChatReplyStream(chat, userText, onLine){
     if(!gotAny) throw new Error("接口返回为空，请检查模型名或反代日志");
     var parsed = flush(true);
     if(!parsed.lines.length){
-      onLine({who: "bot", text: "（模型仅输出了思维链，未输出正文）", think: parsed.think || finalThink});
+      var nb = new Error("NO_BODY");
+      nb.code = "NO_BODY";
+      nb.think = parsed.think || finalThink;
+      nb.finish = lastFinish;
+      throw nb;
     }
   }).catch(function(err){
     clearTimeout(idle);
     if(err && err.name === "AbortError") throw new Error("回复超时（60秒无数据）");
     throw err;
+  });
+}
+
+function runReply(chat, t){
+  sending = true;
+  setTyping(true);
+  var attempt = 0;
+
+  function once(){
+    var job;
+    if(DB.stream){
+      job = requestChatReplyStream(chat, t, function(item){ addBot(item); });
+    }else{
+      job = requestChatReply(chat, t).then(function(rawObj){
+        var parsed = parseThinkAndLines(rawObj);
+        var finalThink = parsed.think || (DB.cotPrompt && DB.cotPrompt.trim() ? DB.cotPrompt.trim() : DEFAULT_COT);
+        if(!parsed.lines.length){
+          var nb = new Error("NO_BODY");
+          nb.code = "NO_BODY";
+          nb.think = finalThink;
+          nb.finish = rawObj && rawObj.finish ? rawObj.finish : "";
+          throw nb;
+        }
+        parsed.lines.forEach(function(line, idx){
+          var msgItem = makeBotItem(line, chat);
+          if(idx === 0) msgItem.think = finalThink;
+          addBot(msgItem);
+        });
+      });
+    }
+    return job.catch(function(err){
+      if(err && err.code === "NO_BODY" && attempt < 2){
+        attempt++;
+        retryHint = "【注意】你上一次回复只输出了思维链，没有输出正文。这一次必须在 </think> 之后另起一行，输出至少一条正式聊天消息，不能只输出思维链。";
+        return once();
+      }
+      throw err;
+    });
+  }
+
+  return once().catch(function(err){
+    if(err && err.code === "NO_BODY"){
+      add({
+        who: "bot",
+        text: "（模型连续几次只输出了思维链，没有正文" + (err.finish ? "，结束原因：" + err.finish : "") + "。长按这条消息点“重生”可以再试一次）",
+        think: err.think
+      });
+    }else{
+      add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败")});
+    }
+  }).finally(function(){
+    retryHint = "";
+    sending = false;
+    setTyping(false);
+    if((chat.roundCount || 0) >= SUM_EVERY && !sumBusy){
+      summarizeChat(chat).catch(function(){});
+    }
   });
 }
 
@@ -1352,38 +1451,8 @@ function send(){
   add(userMsg);
 
   var chat = curChat();
-  sending = true;
   chat.roundCount = (chat.roundCount || 0) + 1;
-  setTyping(true);
-
-  var job;
-  if(DB.stream){
-    job = requestChatReplyStream(chat, t, function(item){ addBot(item); });
-  }else{
-    job = requestChatReply(chat, t).then(function(rawObj){
-      var parsed = parseThinkAndLines(rawObj);
-      var finalThink = parsed.think || (DB.cotPrompt && DB.cotPrompt.trim() ? DB.cotPrompt.trim() : DEFAULT_COT);
-      if(!parsed.lines.length){
-        add({who: "bot", text: "（模型仅输出了思维链，未输出正文）", think: finalThink});
-        return;
-      }
-      parsed.lines.forEach(function(line, idx){
-        var msgItem = makeBotItem(line, chat);
-        if(idx === 0) msgItem.think = finalThink;
-        addBot(msgItem);
-      });
-    });
-  }
-
-  job.catch(function(err){
-    add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败")});
-  }).finally(function(){
-    sending = false;
-    setTyping(false);
-    if((chat.roundCount || 0) >= SUM_EVERY && !sumBusy){
-      summarizeChat(chat).catch(function(){});
-    }
-  });
+  runReply(chat, t);
 }
 
 $("send").onclick = send;
