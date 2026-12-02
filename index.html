@@ -207,7 +207,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
   </div>
 </div>
 <footer id="footerBar">
-<button class="ib" id="pic" aria-label="发送图片"><svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 011 1v14a1 1 0 01-1 1H3a1 1 0 01-1-1V5a1 1 0 011-1zm2 12l4-5 3 3.5 2-2.5 4 4.5zM8 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></button>
+<button class="ib" id="pic" aria-label="发送图片"><svg viewBox="0 0 24 24"><defs><mask id="picMask"><rect width="24" height="24" fill="#fff"/><circle cx="8" cy="9" r="2.1" fill="#000"/><path d="M2 19.6L9 11.3l3.6 4.1 3-3.4 6.4 7.6z" fill="#000"/></mask></defs><rect x="2" y="3.5" width="20" height="17" rx="3.5" mask="url(#picMask)"/><path d="M3.8 19.6L9 13.7l3.6 4.1 3-3.3 4.6 5.1z"/></svg></button>
 <input id="in" placeholder="Aa" autocomplete="off" enterkeyhint="send">
 <button class="ib" id="send" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M2.5 11.2L21 3l-8.2 18.5-2.3-7.9z"/></svg></button>
 </footer>
@@ -276,6 +276,10 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
       </div>
       <div class="status-tip" id="modelStatus"></div>
     </label>
+    <div class="toggle-row" id="streamToggle" role="checkbox" aria-checked="true" tabindex="0">
+      <span>流式输出</span>
+      <div class="circle-chk on" id="streamChk">✓</div>
+    </div>
 
     <div class="sec-label">人设与角色信息</div>
     <label>
@@ -349,6 +353,7 @@ var DB = {
   userPersona: "",
   cotEnabled: true,
   showCot: true,
+  stream: true,
   cotPrompt: DEFAULT_COT,
   chats: []
 };
@@ -363,6 +368,7 @@ function loadDB(){
 
   DB.cotEnabled = true;
   if(typeof DB.showCot !== "boolean") DB.showCot = true;
+  if(typeof DB.stream !== "boolean") DB.stream = true;
   if(!DB.cotPrompt || !DB.cotPrompt.trim()) DB.cotPrompt = DEFAULT_COT;
 
   if(!Array.isArray(DB.chats) || !DB.chats.length){
@@ -866,6 +872,130 @@ function requestChatReply(chat, userText){
   });
 }
 
+function setTyping(on){
+  var t = $("title");
+  if(on) t.textContent = "对方正在输入中...";
+  else t.textContent = curChat().title || "新的聊天";
+}
+
+function buildGeminiBody(chat, userText){
+  var sys = buildSystemPrompt(chat);
+  var history = chat.msgs.slice(-24).filter(function(m){return !!(m && m.text && !m.recalled);});
+  if(!history.length || history[history.length - 1].text !== userText){
+    history.push({who: "me", text: userText});
+  }
+  var payload = {contents: history.map(function(m){
+    return {role: m.who === "me" ? "user" : "model", parts: [{text: m.text}]};
+  })};
+  if(sys) payload.systemInstruction = {parts: [{text: sys}]};
+  return payload;
+}
+
+/* 流式：边收边解析，每凑够一行就发一个气泡 */
+function requestChatReplyStream(chat, userText, onLine){
+  var base = normalizeBase(DB.apiUrl);
+  var apiKey = (DB.apiKey || "").trim();
+  var model = (DB.apiModel || "").trim().replace(/^models\//, "");
+  if(!base) return Promise.reject(new Error("请先点击右上角设置 API 链接"));
+  if(!model) return Promise.reject(new Error("请先拉取或填写模型名称"));
+
+  var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse" +
+            (apiKey ? "&key=" + encodeURIComponent(apiKey) : "");
+  var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var idle = null;
+  function bump(){
+    if(!controller) return;
+    clearTimeout(idle);
+    idle = setTimeout(function(){controller.abort();}, 60000);
+  }
+  bump();
+
+  var rawText = "", rawThought = "", emitted = 0, thinkSent = false, gotAny = false;
+  var finalThink = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
+
+  function flush(isEnd){
+    var parsed = parseThinkAndLines({thought: rawThought.trim(), text: rawText});
+    var lines = parsed.lines;
+    var ready = isEnd ? lines.length : Math.max(0, lines.length - 1);
+    for(; emitted < ready; emitted++){
+      var item = {who: "bot", text: lines[emitted]};
+      if(!thinkSent){
+        item.think = parsed.think || finalThink;
+        thinkSent = true;
+      }
+      onLine(item);
+    }
+    return parsed;
+  }
+
+  function handleEvent(evt){
+    var data = evt.replace(/^data:\s?/gm, "").trim();
+    if(!data || data === "[DONE]") return;
+    var json;
+    try{ json = JSON.parse(data); }catch(e){ return; }
+    var parts = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
+    if(Array.isArray(parts)){
+      parts.forEach(function(p){
+        if(!p || typeof p.text !== "string") return;
+        gotAny = true;
+        if(p.thought === true) rawThought += p.text; else rawText += p.text;
+      });
+    }else{
+      var ex = extractReplyPayload(json);
+      if(ex.text || ex.thought){ gotAny = true; rawText += ex.text; rawThought += ex.thought; }
+    }
+    flush(false);
+  }
+
+  return fetch(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(buildGeminiBody(chat, userText)),
+    signal: controller ? controller.signal : undefined
+  }).then(function(res){
+    if(!res.ok){
+      return res.text().then(function(txt){ throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120)); });
+    }
+    if(!res.body || !res.body.getReader){
+      return res.text().then(function(txt){
+        txt.split(/\n\n+/).forEach(handleEvent);
+      });
+    }
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder("utf-8");
+    var buf = "";
+    function pump(){
+      return reader.read().then(function(r){
+        bump();
+        if(r.done){
+          if(buf.trim()) handleEvent(buf);
+          return;
+        }
+        buf += decoder.decode(r.value, {stream: true});
+        var cut;
+        while((cut = buf.search(/\r?\n\r?\n/)) !== -1){
+          var evt = buf.slice(0, cut);
+          buf = buf.slice(cut).replace(/^\r?\n\r?\n/, "");
+          handleEvent(evt);
+        }
+        return pump();
+      });
+    }
+    return pump();
+  }).then(function(){
+    clearTimeout(idle);
+    if(!gotAny) throw new Error("接口返回为空，请检查模型名或反代日志");
+    var parsed = flush(true);
+    if(!parsed.lines.length){
+      onLine({who: "bot", text: "（模型仅输出了思维链，未输出正文）", think: parsed.think || finalThink});
+    }
+  }).catch(function(err){
+    clearTimeout(idle);
+    if(err && err.name === "AbortError") throw new Error("回复超时（60秒无数据）");
+    throw err;
+  });
+}
+
 function send(){
   if(sending) return;
   var t = $("in").value.trim();
@@ -875,22 +1005,32 @@ function send(){
 
   var chat = curChat();
   sending = true;
-  requestChatReply(chat, t).then(function(rawObj){
-    var parsed = parseThinkAndLines(rawObj);
-    var finalThink = parsed.think || (DB.cotPrompt && DB.cotPrompt.trim() ? DB.cotPrompt.trim() : DEFAULT_COT);
-    if(!parsed.lines.length){
-      add({who: "bot", text: "（模型仅输出了思维链，未输出正文）", think: finalThink});
-      return;
-    }
-    parsed.lines.forEach(function(line, idx){
-      var msgItem = {who: "bot", text: line};
-      if(idx === 0) msgItem.think = finalThink;
-      add(msgItem);
+  setTyping(true);
+
+  var job;
+  if(DB.stream){
+    job = requestChatReplyStream(chat, t, function(item){ add(item); });
+  }else{
+    job = requestChatReply(chat, t).then(function(rawObj){
+      var parsed = parseThinkAndLines(rawObj);
+      var finalThink = parsed.think || (DB.cotPrompt && DB.cotPrompt.trim() ? DB.cotPrompt.trim() : DEFAULT_COT);
+      if(!parsed.lines.length){
+        add({who: "bot", text: "（模型仅输出了思维链，未输出正文）", think: finalThink});
+        return;
+      }
+      parsed.lines.forEach(function(line, idx){
+        var msgItem = {who: "bot", text: line};
+        if(idx === 0) msgItem.think = finalThink;
+        add(msgItem);
+      });
     });
-  }).catch(function(err){
+  }
+
+  job.catch(function(err){
     add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败")});
   }).finally(function(){
     sending = false;
+    setTyping(false);
   });
 }
 
@@ -1016,6 +1156,26 @@ $("showCotToggle").onclick = function(){
   redraw();
 };
 
+function syncStreamUI(){
+  var chk = $("streamChk");
+  var row = $("streamToggle");
+  if(DB.stream){
+    chk.classList.add("on");
+    chk.textContent = "✓";
+    row.setAttribute("aria-checked", "true");
+  }else{
+    chk.classList.remove("on");
+    chk.textContent = "";
+    row.setAttribute("aria-checked", "false");
+  }
+}
+
+$("streamToggle").onclick = function(){
+  DB.stream = !DB.stream;
+  syncStreamUI();
+  saveDB();
+};
+
 function syncModelSelectUI(){
   var sel = $("sModelSelect");
   var inp = $("sApiModel");
@@ -1108,6 +1268,7 @@ function syncPanelFromDB(){
   $("modelStatus").textContent = "";
   $("modelStatus").className = "status-tip";
   syncShowCotUI();
+  syncStreamUI();
   syncModelSelectUI();
 }
 
