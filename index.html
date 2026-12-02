@@ -572,7 +572,7 @@ function render(m, chat, index){
     var thd = document.createElement("div");
     thd.className = "think-hd";
     var ttitle = document.createElement("span");
-    ttitle.textContent = "💭 思维链（点击展开）";
+    ttitle.textContent = "💭 思维链";
     var tarrow = document.createElement("span");
     tarrow.className = "think-arrow";
     tarrow.textContent = "▶";
@@ -589,7 +589,7 @@ function render(m, chat, index){
       if(multiMode) return;
       ev.stopPropagation();
       var opened = tb.classList.toggle("open");
-      ttitle.textContent = opened ? "💭 思维链（点击收起）" : "💭 思维链（点击展开）";
+      ttitle.textContent = opened ? "💭 思维链” : "💭 思维链";
     };
     col.appendChild(tb);
   }
