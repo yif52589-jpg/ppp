@@ -31,13 +31,17 @@ header h1{font-size:18px;font-weight:600;margin:0;flex:1;text-align:center;white
 .b img{display:block;max-width:100%;border-radius:12px;pointer-events:none}
 .b.pic{padding:4px}
 
-/* 思维链气泡框（默认折叠，点击展开） */
-.think-bubble{
-  max-width:100%;background:rgba(44,44,46,.65);border:1px solid #3a3a3c;
-  border-radius:16px;border-bottom-left-radius:5px;padding:7px 12px;
-  cursor:pointer;transition:background .15s
+/* 思维链独立行：贴最左侧，不留头像空位 */
+.think-row{
+  display:flex;align-items:center;gap:8px;width:100%;
+  justify-content:flex-start;padding-left:0;margin-left:0
 }
-.think-bubble:active{background:rgba(58,58,60,.85)}
+.think-bubble{
+  max-width:86%;background:rgba(44,44,46,.72);border:1px solid #3a3a3c;
+  border-radius:16px;border-bottom-left-radius:5px;padding:7px 12px;
+  cursor:pointer;transition:background .15s;align-self:flex-start
+}
+.think-bubble:active{background:rgba(58,58,60,.88)}
 .think-hd{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   font-size:12.5px;color:var(--sub);font-weight:500
@@ -141,7 +145,18 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 .panel-hd h2{margin:0;font-size:17px;font-weight:600}
 .sec-label{font-size:13px;color:var(--blue);font-weight:600;margin-top:4px;display:flex;align-items:center;justify-content:space-between}
 #panel label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:6px}
-#panel label.row-check{flex-direction:row;align-items:center;justify-content:space-between}
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none
+}
+.toggle-row span{font-size:14px;color:var(--text)}
+.circle-chk{
+  width:22px;height:22px;border-radius:50%;border:1.5px solid var(--sub);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  color:#fff;flex:none;transition:all .15s ease
+}
+.circle-chk.on{background:var(--blue);border-color:var(--blue)}
 #panel input[type=text],#panel input[type=url],#panel input[type=password],#panel select,#panel textarea{
   width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;
   color:var(--text);padding:10px 12px;font-size:15px;font-family:inherit;outline:none
@@ -221,7 +236,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
   </aside>
 </div>
 
-<!-- 右上角设置弹窗：API + 拉取模型 + 对方人设 + 我的人设 + 思维链编辑 + 重启页面 -->
+<!-- 右上角设置弹窗：API + 拉取模型 + 对方人设 + 我的人设 + 思维链编辑 + 显示思维链 + 重启页面 -->
 <div id="sheet">
   <div id="panel">
     <div class="panel-hd">
@@ -262,21 +277,21 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
       <span>思维链编辑</span>
       <button type="button" class="btn xs sec" id="resetCotBtn">恢复默认</button>
     </div>
-    <label class="row-check">
-      <span>发送思维链并隐藏 &lt;think&gt;</span>
-      <input type="checkbox" id="sCotEnable" checked>
-    </label>
     <label>
       <span>思维链模板（可自由编辑）</span>
       <textarea class="cot-area" id="sCotPrompt" placeholder="填写思维链模板..."></textarea>
     </label>
+    <div class="toggle-row" id="showCotToggle" role="checkbox" aria-checked="true" tabindex="0">
+      <span>显示思维链</span>
+      <div class="circle-chk on" id="showCotChk">✓</div>
+    </div>
 
     <div class="sec-label">当前会话外观与系统</div>
     <label>聊天标题<input type="text" id="sTitle"></label>
     <label>对方名字<input type="text" id="sName"></label>
     <button type="button" class="btn sec" id="sAv">更换对方头像</button>
     <button type="button" class="btn g" id="sClear">清空当前聊天记录</button>
-    <button type="button" class="btn sec" id="sSoftReload">重启页面（保留聊天记录并刷新）</button>
+    <button type="button" class="btn g" id="sSoftReload">重启页面（保留聊天记录并刷新）</button>
   </div>
 </div>
 
@@ -317,6 +332,7 @@ var DB = {
   models: [],
   userPersona: "",
   cotEnabled: true,
+  showCot: true,
   cotPrompt: DEFAULT_COT,
   chats: []
 };
@@ -329,7 +345,8 @@ function loadDB(){
     }
   }catch(e){}
 
-  if(typeof DB.cotEnabled !== "boolean") DB.cotEnabled = true;
+  DB.cotEnabled = true;
+  if(typeof DB.showCot !== "boolean") DB.showCot = true;
   if(!DB.cotPrompt || !DB.cotPrompt.trim()) DB.cotPrompt = DEFAULT_COT;
 
   if(!Array.isArray(DB.chats) || !DB.chats.length){
@@ -541,31 +558,11 @@ function render(m, chat, index){
     return;
   }
 
-  var isChecked = selectedIndices.indexOf(index) !== -1;
-  var row = document.createElement("div");
-  row.className = "row " + (m.who === "me" ? "me" : "bot") + (multiMode ? " selecting" : "") + (isChecked ? " checked" : "");
+  /* 思维链独立渲染在最左侧，不和左侧留空 */
+  if(DB.showCot && m.who !== "me" && m.think && m.think.trim()){
+    var trow = document.createElement("div");
+    trow.className = "think-row";
 
-  if(multiMode){
-    var chk = document.createElement("div");
-    chk.className = "sel-chk";
-    chk.textContent = isChecked ? "✓" : "";
-    row.appendChild(chk);
-    row.onclick = function(){
-      var pos = selectedIndices.indexOf(index);
-      if(pos === -1) selectedIndices.push(index);
-      else selectedIndices.splice(pos, 1);
-      updateMultiUI();
-      redraw();
-    };
-  }
-
-  if(m.who !== "me") row.appendChild(avatarEl(chat));
-
-  var col = document.createElement("div");
-  col.className = "msg-col";
-
-  /* 思维链独立气泡框：默认折叠，点击展开 */
-  if(m.who !== "me" && m.think && m.think.trim()){
     var tb = document.createElement("div");
     tb.className = "think-bubble";
 
@@ -590,8 +587,32 @@ function render(m, chat, index){
       ev.stopPropagation();
       tb.classList.toggle("open");
     };
-    col.appendChild(tb);
+    trow.appendChild(tb);
+    box.appendChild(trow);
   }
+
+  var isChecked = selectedIndices.indexOf(index) !== -1;
+  var row = document.createElement("div");
+  row.className = "row " + (m.who === "me" ? "me" : "bot") + (multiMode ? " selecting" : "") + (isChecked ? " checked" : "");
+
+  if(multiMode){
+    var chk = document.createElement("div");
+    chk.className = "sel-chk";
+    chk.textContent = isChecked ? "✓" : "";
+    row.appendChild(chk);
+    row.onclick = function(){
+      var pos = selectedIndices.indexOf(index);
+      if(pos === -1) selectedIndices.push(index);
+      else selectedIndices.splice(pos, 1);
+      updateMultiUI();
+      redraw();
+    };
+  }
+
+  if(m.who !== "me") row.appendChild(avatarEl(chat));
+
+  var col = document.createElement("div");
+  col.className = "msg-col";
 
   var b = document.createElement("div");
   b.className = "b";
@@ -702,16 +723,14 @@ function buildSystemPrompt(chat){
   if(DB.userPersona && DB.userPersona.trim()){
     parts.push("【我的人设】\n" + DB.userPersona.trim());
   }
-  if(DB.cotEnabled){
-    var tpl = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
-    parts.push(
-      "【思维链与输出格式要求】\n" +
-      "1. 每次回复前，必须先输出完整的思维链，并用 <think> 和 </think> 标签严格包裹。\n" +
-      "2. 思维链内容按以下格式填写：\n<think>\n" + tpl + "\n</think>\n" +
-      "3. 在 </think> 标签闭合之后再输出正式聊天消息，不要把正文写进 <think> 里面。\n" +
-      "4. 发送正式消息时，每换一行代表发送下一条独立消息气泡，例如：\n这是第一条消息\n这是第二条消息"
-    );
-  }
+  var tpl = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
+  parts.push(
+    "【思维链与输出格式要求】\n" +
+    "1. 每次回复前，必须先输出完整的思维链，并用 <think> 和 </think> 标签严格包裹。\n" +
+    "2. 思维链内容按以下格式填写：\n<think>\n" + tpl + "\n</think>\n" +
+    "3. 在 </think> 标签闭合之后再输出正式聊天消息，不要把正文写进 <think> 里面。\n" +
+    "4. 发送正式消息时，每换一行代表发送下一条独立消息气泡，例如：\n这是第一条消息\n这是第二条消息"
+  );
   return parts.join("\n\n");
 }
 
@@ -757,13 +776,14 @@ function parseThinkAndLines(rawObj){
   var collectedThinks = [];
   if(extraThought) collectedThinks.push(extraThought);
 
-  var cleaned = raw.replace(/<think>([\s\S]*?)<\/think>/gi, function(_, inner){
+  /* 兼容 <think>...</think> 以及全角 ＜think＞...＜/think＞ */
+  var cleaned = raw.replace(/[<＜]think[>＞]([\s\S]*?)[<＜]\/think[>＞]/gi, function(_, inner){
     if(inner && inner.trim()) collectedThinks.push(inner.trim());
     return "";
   });
 
-  cleaned = cleaned.replace(/<think>[\s\S]*$/i, function(unclosed){
-    var inner = unclosed.replace(/^<think>/i, "").trim();
+  cleaned = cleaned.replace(/[<＜]think[>＞][\s\S]*$/i, function(unclosed){
+    var inner = unclosed.replace(/^[<＜]think[>＞]/i, "").trim();
     if(inner) collectedThinks.push(inner);
     return "";
   });
@@ -841,13 +861,14 @@ function send(){
   sending = true;
   requestChatReply(chat, t).then(function(rawObj){
     var parsed = parseThinkAndLines(rawObj);
+    var finalThink = parsed.think || (DB.cotPrompt && DB.cotPrompt.trim() ? DB.cotPrompt.trim() : DEFAULT_COT);
     if(!parsed.lines.length){
-      add({who: "bot", text: "（模型仅输出了思维链，未输出正文）", think: parsed.think});
+      add({who: "bot", text: "（模型仅输出了思维链，未输出正文）", think: finalThink});
       return;
     }
     parsed.lines.forEach(function(line, idx){
       var msgItem = {who: "bot", text: line};
-      if(idx === 0 && parsed.think) msgItem.think = parsed.think;
+      if(idx === 0) msgItem.think = finalThink;
       add(msgItem);
     });
   }).catch(function(err){
@@ -957,7 +978,28 @@ $("newChatBtn").onclick = function(){
   $("drawerMask").classList.remove("on");
 };
 
-/* 右上角设置：API + 拉取模型 + 对方人设 + 我的人设 + 思维链编辑 + 重启页面 */
+/* 右上角设置：API + 拉取模型 + 对方人设 + 我的人设 + 思维链编辑 + 显示思维链 + 重启页面 */
+function syncShowCotUI(){
+  var chk = $("showCotChk");
+  var row = $("showCotToggle");
+  if(DB.showCot){
+    chk.classList.add("on");
+    chk.textContent = "✓";
+    row.setAttribute("aria-checked", "true");
+  }else{
+    chk.classList.remove("on");
+    chk.textContent = "";
+    row.setAttribute("aria-checked", "false");
+  }
+}
+
+$("showCotToggle").onclick = function(){
+  DB.showCot = !DB.showCot;
+  syncShowCotUI();
+  saveDB();
+  redraw();
+};
+
 function syncModelSelectUI(){
   var sel = $("sModelSelect");
   var inp = $("sApiModel");
@@ -1044,12 +1086,12 @@ $("gear").onclick = function(){
   $("sApiModel").value = DB.apiModel || "";
   $("sCharPersona").value = chat.charPersona || "";
   $("sUserPersona").value = DB.userPersona || "";
-  $("sCotEnable").checked = !!DB.cotEnabled;
   $("sCotPrompt").value = DB.cotPrompt || DEFAULT_COT;
   $("sTitle").value = chat.title || "";
   $("sName").value = chat.name || "";
   $("modelStatus").textContent = "";
   $("modelStatus").className = "status-tip";
+  syncShowCotUI();
   syncModelSelectUI();
   $("sheet").classList.add("on");
 };
@@ -1065,7 +1107,6 @@ function closeSheet(){
   }
   chat.charPersona = $("sCharPersona").value;
   DB.userPersona = $("sUserPersona").value;
-  DB.cotEnabled = $("sCotEnable").checked;
   DB.cotPrompt = $("sCotPrompt").value.trim() || DEFAULT_COT;
   chat.title = $("sTitle").value.trim() || "新的聊天";
   chat.name = $("sName").value.trim() || "对方";
@@ -1125,3 +1166,4 @@ redraw();
 </script>
 </body>
 </html>
+
