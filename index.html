@@ -653,6 +653,33 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .fav-text{font-size:14.5px;line-height:1.5;color:#f2f2f2;white-space:pre-wrap;word-break:break-word}
 .fav-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#78787c}
 .fav-del{background:#222226;border:0;border-radius:5px;color:#9da3b0;font-size:12px;padding:3px 10px;cursor:pointer;font-family:inherit}
+.sr-item{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.sr-item-hd{font-size:12px;color:var(--sub);display:flex;justify-content:space-between}
+.sr-item-tx{font-size:14px;color:#eee;line-height:1.45;word-break:break-word}
+.sr-empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 0}
+#momentsProfileView.other-mode .prof-day-row,#momentsProfileView.other-mode .cover-change-btn,#momentsProfileView.other-mode #profCustomVisHint{display:none!important}
+.mom-feed-av{cursor:pointer}
+.mom-feed-imgs.four{max-width:198px}
+.prof-hist-row{display:flex;gap:12px;padding:10px 16px;align-items:flex-start}
+.prof-hist-row.first{padding-top:22px}
+.prof-hist-date{width:58px;flex:none;color:#e4e4e8;line-height:1}
+.prof-hist-date .big{font-size:22px;font-weight:700;display:block}
+.prof-hist-date .d{font-size:30px;font-weight:700;display:block;line-height:1}
+.prof-hist-date .m{font-size:12px;display:block;margin-bottom:3px;color:#c8c8ce}
+.prof-hist-body{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start}
+.prof-hist-text{flex:1;min-width:0;font-size:15px;line-height:1.5;color:#e6e6ea;word-break:break-word;white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.prof-hist-body.has-img .prof-hist-text{font-size:14px;-webkit-line-clamp:4}
+.prof-hist-imgs{display:flex;flex-wrap:wrap;gap:3px;flex:none;position:relative}
+.prof-hist-imgs.n1{width:96px}
+.prof-hist-imgs.nm{width:96px}
+.prof-hist-img{background:#242428 center/cover;border-radius:3px;flex:none}
+.prof-hist-imgs.n1 .prof-hist-img{width:96px;height:96px}
+.prof-hist-imgs.nm .prof-hist-img{width:46px;height:46px}
+.prof-hist-cnt{font-size:11px;color:#8e8e93;margin-top:3px;width:100%}
+.prof-hist-tcard{width:96px;height:96px;flex:none;background:#2a2a2e;border-radius:3px;padding:7px;font-size:11.5px;line-height:1.4;color:#c0c0c8;overflow:hidden;word-break:break-all}
+.prof-hist-meta{font-size:11.5px;color:#7c9ac4;margin-top:4px}
+.prof-hist-priv{font-size:11px;color:#8e8e93;margin-left:6px}
+.prof-hist-row.sep{border-top:1px solid #222225;margin-top:6px}
 .mom-feed-item{
   display:flex;gap:11px;padding:14px 16px;
   border-bottom:1px solid #222225;background:#111111
@@ -2607,6 +2634,424 @@ $("favAddBtn").onclick = function(){
   if(t && t.trim()) addToFavorites(t);
 };
 
+/* ==================== 聊天信息 / 搜索记录 / 角色信息 / 美化（补回） ==================== */
+function setBgOrText(el, url, text){
+  if(!el) return;
+  if(url){ el.style.backgroundImage = "url(" + url + ")"; el.textContent = ""; }
+  else{ el.style.backgroundImage = "none"; el.textContent = text || ""; }
+}
+
+function refreshChatInfo(){
+  var chat = curChat();
+  if(!chat) return;
+  setBgOrText($("infoMemberAv"), chat.avatar, (chat.name || "对").charAt(0));
+  $("infoMemberName").textContent = chat.name || "对方";
+  $("infoMuteSwitch").classList.toggle("on", !!chat.muted);
+  $("infoPinSwitch").classList.toggle("on", !!chat.pinned);
+  $("infoBgState").textContent = chat.bgImg ? "已设置" : "";
+  $("infoThemeVal").textContent = chat.theme || "iTextStories";
+}
+
+$("openChatInfoBtn").onclick = function(){
+  if(!curChat()) return;
+  refreshChatInfo();
+  showView("chatInfoView", "enter");
+};
+$("backToChatBtn").onclick = function(){
+  showView("chatView", "exit");
+  updateTitleText();
+};
+$("infoAvatarItem").onclick = function(){
+  openCharMoments(curChat(), "chatInfoView");
+};
+$("infoStartGroupBtn").onclick = function(){
+  alert("群聊功能暂未开放");
+};
+$("infoMuteRow").onclick = function(){
+  var chat = curChat();
+  chat.muted = !chat.muted;
+  saveDB();
+  refreshChatInfo();
+  renderWxChatList();
+};
+$("infoPinRow").onclick = function(){
+  var chat = curChat();
+  chat.pinned = !chat.pinned;
+  saveDB();
+  refreshChatInfo();
+  renderWxChatList();
+};
+$("infoBgBtn").onclick = function(){
+  var chat = curChat();
+  if(chat.bgImg && confirm("要移除当前聊天背景吗？\n点“取消”可更换新背景")){
+    chat.bgImg = "";
+    saveDB();
+    applyChatBackground(chat);
+    refreshChatInfo();
+    return;
+  }
+  $("bgfile").click();
+};
+$("bgfile").onchange = function(){
+  var f = this.files[0];
+  this.value = "";
+  if(!f) return;
+  readImg(f, function(d){
+    var chat = curChat();
+    chat.bgImg = d;
+    saveDB();
+    applyChatBackground(chat);
+    refreshChatInfo();
+  }, 1280);
+};
+$("infoClearMsgBtn").onclick = function(){
+  var chat = curChat();
+  if(!confirm("确定清空与“" + (chat.name || "对方") + "”的聊天记录吗？")) return;
+  if(pendingBatchChatId === chat.id) clearSendWait();
+  chat.msgs = [];
+  saveDB();
+  redraw();
+  renderWxChatList();
+};
+$("infoDeleteContactBtn").onclick = function(){
+  var chat = curChat();
+  if(!chat) return;
+  if(DB.chats.length <= 1){ alert("至少需要保留一个联系人"); return; }
+  if(!confirm("确定删除联系人“" + (chat.name || chat.title || "对方") + "”吗？聊天记录将一并删除。")) return;
+  if(pendingBatchChatId === chat.id) clearSendWait();
+  DB.chats = DB.chats.filter(function(c){ return c.id !== chat.id; });
+  DB.activeId = DB.chats[0].id;
+  saveDB();
+  backToMainView();
+};
+
+/* 主题（美化）选择 */
+function renderThemeOptions(){
+  var list = $("themeOptionsList");
+  list.innerHTML = "";
+  var chat = curChat();
+  THEME_PRESETS.forEach(function(t){
+    var opt = document.createElement("div");
+    opt.className = "theme-opt" + (chat.theme === t.id ? " on" : "");
+    var info = document.createElement("div");
+    info.className = "theme-opt-info";
+    var n = document.createElement("div");
+    n.className = "theme-opt-name";
+    n.textContent = t.name;
+    var d = document.createElement("div");
+    d.className = "theme-opt-desc";
+    d.textContent = t.desc || "";
+    info.appendChild(n);
+    info.appendChild(d);
+    opt.appendChild(info);
+    opt.onclick = function(){
+      chat.theme = t.id;
+      saveDB();
+      refreshChatInfo();
+      renderThemeOptions();
+    };
+    list.appendChild(opt);
+  });
+}
+$("infoThemeBtn").onclick = function(){
+  renderThemeOptions();
+  $("themeModal").classList.add("on");
+};
+$("themeModalClose").onclick = function(){
+  $("themeModal").classList.remove("on");
+};
+
+/* 查找聊天记录 */
+function fmtSrTime(ts){
+  if(!ts) return "";
+  var d = new Date(ts);
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() + " " +
+    ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+}
+function renderSr(filterFn, emptyTip){
+  var out = $("srResults");
+  out.innerHTML = "";
+  var chat = curChat();
+  var res = [];
+  (chat.msgs || []).forEach(function(m){
+    if(!m || m.who === "sys") return;
+    if(m.recalled && !m.orig) return;
+    if(filterFn(m)) res.push(m);
+  });
+  if(!res.length){
+    var e = document.createElement("div");
+    e.className = "sr-empty";
+    e.textContent = emptyTip || "没有找到相关聊天记录";
+    out.appendChild(e);
+    return;
+  }
+  res.slice(-100).reverse().forEach(function(m){
+    var it = document.createElement("div");
+    it.className = "sr-item";
+    var hd = document.createElement("div");
+    hd.className = "sr-item-hd";
+    var who = document.createElement("span");
+    who.textContent = m.who === "me" ? (DB.myName || "我") : (chat.name || "对方");
+    var tm = document.createElement("span");
+    tm.textContent = fmtSrTime(m.time);
+    hd.appendChild(who);
+    hd.appendChild(tm);
+    var tx = document.createElement("div");
+    tx.className = "sr-item-tx";
+    tx.textContent = m.img ? "[图片]" : (m.recalled ? m.orig : (m.text || ""));
+    it.appendChild(hd);
+    it.appendChild(tx);
+    it.onclick = function(){
+      showView("chatView", "exit");
+      updateTitleText();
+    };
+    out.appendChild(it);
+  });
+}
+function srTextFilter(kw){
+  kw = (kw || "").trim().toLowerCase();
+  if(!kw) return function(){ return false; };
+  return function(m){
+    var t = m.recalled ? (m.orig || "") : (m.text || "");
+    return t.toLowerCase().indexOf(kw) !== -1;
+  };
+}
+$("infoSearchMsgBtn").onclick = function(){
+  $("srInput").value = "";
+  $("srResults").innerHTML = "";
+  showView("searchRecordView", "enter");
+  setTimeout(function(){ $("srInput").focus(); }, 260);
+};
+$("srCancelBtn").onclick = function(){
+  showView("chatInfoView", "exit");
+};
+$("srInput").oninput = function(){
+  if(!this.value.trim()){ $("srResults").innerHTML = ""; return; }
+  renderSr(srTextFilter(this.value), "没有找到相关聊天记录");
+};
+Array.prototype.forEach.call(document.querySelectorAll(".sr-quick-btn"), function(btn){
+  btn.onclick = function(){
+    var type = btn.getAttribute("data-sr-type");
+    if(type === "image"){
+      renderSr(function(m){ return !!m.img; }, "没有图片记录");
+    }else if(type === "date"){
+      openTextPrompt("按日期查找", "", false, "例如 2026-12-02 或 12-2", function(val){
+        var v = (val || "").trim();
+        if(!v) return;
+        renderSr(function(m){
+          if(!m.time) return false;
+          var d = new Date(m.time);
+          var full = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+          var short = (d.getMonth() + 1) + "-" + d.getDate();
+          return full === v || short === v || full.indexOf(v) === 0;
+        }, "这一天没有聊天记录");
+      });
+    }else if(type === "location"){
+      renderSr(function(m){ return (m.text || "").indexOf("位置") !== -1; }, "没有位置记录");
+    }else{
+      renderSr(function(m){ return (m.text || "").indexOf("表情") !== -1; }, "没有表情记录");
+    }
+  };
+});
+
+/* 角色信息 */
+function fillPersonaView(){
+  var chat = curChat();
+  $("pChatTitle").value = chat.title || "";
+  $("pCharName").value = chat.name || "";
+  $("pCharPersona").value = chat.charPersona || "";
+  $("pCharPatSuffix").value = chat.charPatSuffix || "";
+  $("pSummaryText").value = chat.summary || "";
+  syncSumModeUI();
+}
+function savePersonaFields(){
+  var chat = curChat();
+  var t = $("pChatTitle").value.trim();
+  var n = $("pCharName").value.trim();
+  chat.title = t || chat.title || "新的聊天";
+  chat.name = n || chat.name || "对方";
+  chat.charPersona = $("pCharPersona").value;
+  var suf = $("pCharPatSuffix").value.trim();
+  chat.charPatSuffix = suf;
+  if(suf) chat.patInitialized = true;
+  chat.summary = $("pSummaryText").value;
+  saveDB();
+  updateTitleText();
+  refreshChatInfo();
+  renderWxChatList();
+  renderWxContacts();
+}
+$("infoPersonaBtn").onclick = function(){
+  fillPersonaView();
+  showView("personaView", "enter");
+};
+$("backToChatInfoBtn").onclick = function(){
+  savePersonaFields();
+  showView("chatInfoView", "exit");
+};
+$("savePersonaBtn").onclick = function(){
+  savePersonaFields();
+  showView("chatInfoView", "exit");
+};
+$("pChangeAvBtn").onclick = function(){
+  $("avfile").click();
+};
+$("avfile").onchange = function(){
+  var f = this.files[0];
+  this.value = "";
+  if(!f) return;
+  readImg(f, function(d){
+    var chat = curChat();
+    chat.avatar = d;
+    saveDB();
+    refreshChatInfo();
+    renderWxChatList();
+    renderWxContacts();
+    redraw();
+  }, 400);
+};
+
+/* ==================== 个人资料 / 我的人设（补回） ==================== */
+function renderMyProfile(){
+  setBgOrText($("mpAvatarPreview"), DB.myAvatar, (DB.myName || "我").charAt(0));
+  $("mpNameVal").textContent = DB.myName || "";
+  $("mpGenderVal").textContent = DB.myGender || "";
+  $("mpRegionVal").textContent = DB.myRegion || "";
+  $("mpIdVal").textContent = DB.myId || "";
+  $("mpSignVal").textContent = DB.mySignature || "";
+  $("mpPatVal").textContent = DB.myPatSuffix || "";
+  var n = (DB.userPersonas || []).length;
+  $("mpMyPersonaCount").textContent = n ? (n + " 个") : "";
+}
+$("meProfileOpenBtn").onclick = function(){
+  renderMyProfile();
+  showView("myProfileView", "enter");
+};
+$("backFromMyProfileBtn").onclick = function(){
+  renderMePage();
+  showView("mainView", "exit");
+};
+$("mpAvatarRow").onclick = function(){ $("myAvFile").click(); };
+$("myAvFile").onchange = function(){
+  var f = this.files[0];
+  this.value = "";
+  if(!f) return;
+  readImg(f, function(d){
+    DB.myAvatar = d;
+    saveDB();
+    renderMyProfile();
+    renderMePage();
+  }, 400);
+};
+function bindProfileRow(rowId, title, key, isTextarea, allowEmpty){
+  $(rowId).onclick = function(){
+    openTextPrompt(title, DB[key] || "", !!isTextarea, "", function(val){
+      var v = (val || "").trim();
+      if(!v && !allowEmpty) return;
+      DB[key] = v;
+      saveDB();
+      renderMyProfile();
+      renderMePage();
+    });
+  };
+}
+bindProfileRow("mpNameRow", "名字", "myName", false, false);
+bindProfileRow("mpGenderRow", "性别", "myGender", false, true);
+bindProfileRow("mpRegionRow", "地区", "myRegion", false, true);
+bindProfileRow("mpIdRow", "ID", "myId", false, true);
+bindProfileRow("mpSignRow", "签名", "mySignature", true, true);
+bindProfileRow("mpPatRow", "拍一拍后缀", "myPatSuffix", false, true);
+
+function renderMyPersonas(){
+  var list = $("myPersonaList");
+  list.innerHTML = "";
+  if(!Array.isArray(DB.userPersonas)) DB.userPersonas = [];
+  if(!DB.userPersonas.length){
+    var e = document.createElement("div");
+    e.className = "wx-empty-tip";
+    e.textContent = "还没有人设，点右上角“+ 新增”创建";
+    list.appendChild(e);
+    return;
+  }
+  DB.userPersonas.forEach(function(p){
+    if(!Array.isArray(p.boundChatIds)) p.boundChatIds = [];
+    var card = document.createElement("div");
+    card.className = "persona-item-card";
+
+    var top = document.createElement("div");
+    top.className = "persona-item-top";
+    var title = document.createElement("input");
+    title.type = "text";
+    title.className = "my-persona-title";
+    title.placeholder = "人设名称";
+    title.value = p.name || "";
+    title.oninput = function(){ p.name = title.value; saveDB(); };
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn xs sec";
+    del.textContent = "删除";
+    del.onclick = function(){
+      if(!confirm("确定删除这个人设吗？")) return;
+      DB.userPersonas = DB.userPersonas.filter(function(x){ return x.id !== p.id; });
+      saveDB();
+      renderMyPersonas();
+    };
+    top.appendChild(title);
+    top.appendChild(del);
+
+    var body = document.createElement("textarea");
+    body.className = "my-persona-body";
+    body.placeholder = "写下你在这段关系里的人设...";
+    body.value = p.content || "";
+    body.oninput = function(){ p.content = body.value; saveDB(); };
+
+    var tip = document.createElement("div");
+    tip.className = "status-tip";
+    tip.textContent = "绑定到联系人（点击选择）：";
+
+    var chips = document.createElement("div");
+    chips.className = "bind-chip-wrap";
+    DB.chats.forEach(function(c){
+      var chip = document.createElement("div");
+      var on = p.boundChatIds.indexOf(c.id) !== -1;
+      chip.className = "bind-chip" + (on ? " on" : "");
+      chip.textContent = c.name || c.title || "对方";
+      chip.onclick = function(){
+        var i = p.boundChatIds.indexOf(c.id);
+        if(i === -1) p.boundChatIds.push(c.id); else p.boundChatIds.splice(i, 1);
+        saveDB();
+        chip.classList.toggle("on", i === -1);
+      };
+      chips.appendChild(chip);
+    });
+
+    card.appendChild(top);
+    card.appendChild(body);
+    card.appendChild(tip);
+    card.appendChild(chips);
+    list.appendChild(card);
+  });
+}
+$("mpMyPersonaRow").onclick = function(){
+  renderMyPersonas();
+  showView("myPersonasView", "enter");
+};
+$("backFromMyPersonasBtn").onclick = function(){
+  renderMyProfile();
+  showView("myProfileView", "exit");
+};
+$("addMyPersonaBtn").onclick = function(){
+  if(!Array.isArray(DB.userPersonas)) DB.userPersonas = [];
+  DB.userPersonas.unshift({
+    id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    name: "",
+    content: "",
+    boundChatIds: []
+  });
+  saveDB();
+  renderMyPersonas();
+};
+
 /* ==================== 朋友圈与可视范围设置 ==================== */
 var momentsFromView = "mainView";
 var momentsProfBackView = "momentsFeedView";
@@ -2660,7 +3105,41 @@ $("backFromMomentsFeedBtn").onclick = function(){
   showView(momentsFromView || "mainView", "exit");
 };
 
+function dedupeMomentComments(){
+  var changed = false;
+  (DB.momentsPosts || []).forEach(function(post){
+    if(!post || !Array.isArray(post.comments) || post.comments.length < 2) return;
+    var out = [];
+    post.comments.forEach(function(c){
+      if(!c) return;
+      var t = String(c.text || "");
+      var hit = -1;
+      for(var i = 0; i < out.length; i++){
+        if(out[i].who !== c.who) continue;
+        var o = String(out[i].text || "");
+        if(o === t || t.indexOf(o) === 0 || o.indexOf(t) === 0){ hit = i; break; }
+      }
+      if(hit === -1){ out.push(c); }
+      else{
+        if(t.length > String(out[hit].text || "").length) out[hit].text = t;
+        changed = true;
+      }
+    });
+    if(out.length !== post.comments.length) post.comments = out;
+  });
+  if(changed) saveDB();
+}
+
+function findChatForPost(post){
+  if(!post) return null;
+  var c = null;
+  if(post.chatId) c = DB.chats.find(function(x){return x.id === post.chatId;});
+  if(!c && post.author) c = DB.chats.find(function(x){return x.name === post.author;});
+  return c || null;
+}
+
 function renderMomentsFeed(){
+  dedupeMomentComments();
   var myName = DB.myName || "用户";
   $("momFeedUserName").textContent = myName;
   applyAvatarStyle($("momFeedUserAv"), DB.myAvatar, myName.charAt(0));
@@ -2688,6 +3167,14 @@ function renderMomentsFeed(){
     var av = document.createElement("div");
     av.className = "mom-feed-av";
     applyAvatarStyle(av, post.avatar, (post.author || "?").charAt(0));
+    av.onclick = function(){
+      if(post.isFromUser === false){
+        var pc = findChatForPost(post);
+        if(pc) openCharMoments(pc, "momentsFeedView");
+      }else{
+        openMomentsProfile("momentsFeedView", false);
+      }
+    };
 
     var main = document.createElement("div");
     main.className = "mom-feed-main";
@@ -2714,7 +3201,7 @@ function renderMomentsFeed(){
     var imgs = Array.isArray(post.imgs) ? post.imgs : (post.img ? [post.img] : []);
     if(imgs.length){
       var imgBox = document.createElement("div");
-      imgBox.className = "mom-feed-imgs" + (imgs.length > 1 ? " multi" : "");
+      imgBox.className = "mom-feed-imgs" + (imgs.length > 1 ? " multi" : "") + (imgs.length === 4 ? " four" : "");
       imgs.forEach(function(src){
         var im = document.createElement("img");
         im.className = "mom-feed-img";
@@ -2884,6 +3371,7 @@ $("momFeedUserAv").onclick = function(ev){
 };
 
 function openMomentsProfile(backViewId, scrollToCover){
+  profTarget = null;
   momentsProfBackView = backViewId || "momentsFeedView";
   profSearchKw = "";
   $("momProfSearchInput").value = "";
@@ -2923,58 +3411,172 @@ $("momProfSearchInput").oninput = function(){
   renderMomentsProfile();
 };
 
+var profTarget = null;
+var CN_MONTHS = ["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+
+function openCharMoments(chat, backViewId){
+  if(!chat) return;
+  profTarget = chat;
+  momentsProfBackView = backViewId || "chatView";
+  profSearchKw = "";
+  $("momProfSearchInput").value = "";
+  $("momProfSearchWrap").classList.remove("on");
+  renderMomentsProfile();
+  showView("momentsProfileView", "enter");
+}
+
+function sameDayDate(a, b){
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function buildHistDate(dObj){
+  var box = document.createElement("div");
+  box.className = "prof-hist-date";
+  var now = new Date();
+  var yest = new Date(now.getTime() - 86400000);
+  if(sameDayDate(dObj, now) || sameDayDate(dObj, yest)){
+    var bg = document.createElement("span");
+    bg.className = "big";
+    bg.textContent = sameDayDate(dObj, now) ? "今天" : "昨天";
+    box.appendChild(bg);
+  }else{
+    var m = document.createElement("span");
+    m.className = "m";
+    m.textContent = CN_MONTHS[dObj.getMonth()];
+    var d = document.createElement("span");
+    d.className = "d";
+    d.textContent = dObj.getDate();
+    box.appendChild(m);
+    box.appendChild(d);
+  }
+  return box;
+}
+
 function renderMomentsProfile(){
-  var myName = DB.myName || "用户";
-  $("momProfUserName").textContent = myName;
-  applyAvatarStyle($("momProfUserAv"), DB.myAvatar, myName.charAt(0));
-  applyCoverStyle($("momProfCover"), DB.momentsCover);
-  $("momProfUserSig").textContent = DB.mySignature || "";
+  dedupeMomentComments();
+  var view = $("momentsProfileView");
+  if(view) view.classList.toggle("other-mode", !!profTarget);
+  var showName, showAv;
+  if(profTarget){
+    showName = profTarget.name || "对方";
+    showAv = profTarget.avatar || "";
+    $("momProfUserName").textContent = showName;
+    applyAvatarStyle($("momProfUserAv"), showAv, showName.charAt(0));
+    applyCoverStyle($("momProfCover"), "");
+    $("momProfUserSig").textContent = "";
+  }else{
+    showName = DB.myName || "用户";
+    $("momProfUserName").textContent = showName;
+    applyAvatarStyle($("momProfUserAv"), DB.myAvatar, showName.charAt(0));
+    applyCoverStyle($("momProfCover"), DB.momentsCover);
+    $("momProfUserSig").textContent = DB.mySignature || "";
+  }
 
   var histEl = $("momProfHistoryList");
   histEl.innerHTML = "";
   var kw = profSearchKw.trim().toLowerCase();
 
   var mine = (DB.momentsPosts || []).filter(function(p){
-    if(!p || p.isFromUser === false) return false;
+    if(!p) return false;
+    if(profTarget){
+      if(p.isFromUser !== false) return false;
+      if(p.privacy === "私密") return false;
+      if(p.chatId ? p.chatId !== profTarget.id : p.author !== profTarget.name) return false;
+    }else{
+      if(p.isFromUser === false) return false;
+    }
     if(!kw) return true;
     return (p.content || "").toLowerCase().indexOf(kw) !== -1 ||
       (p.textImg || "").toLowerCase().indexOf(kw) !== -1 ||
       (p.location || "").toLowerCase().indexOf(kw) !== -1;
   });
 
+  if(!mine.length && profTarget){
+    var emp = document.createElement("div");
+    emp.className = "wx-empty-tip";
+    emp.textContent = kw ? "没有找到相关朋友圈" : "TA还没有发过朋友圈";
+    histEl.appendChild(emp);
+  }
+
+  var lastDay = null;
   mine.forEach(function(p){
-    var row = document.createElement("div");
-    row.className = "prof-hist-row";
-
     var dObj = new Date(p.time || Date.now());
-    var dt = document.createElement("div");
-    dt.className = "prof-hist-date";
-    dt.textContent = (dObj.getMonth() + 1) + "月" + dObj.getDate() + "日";
+    var isFirstOfDay = !lastDay || !sameDayDate(lastDay, dObj);
+    lastDay = dObj;
 
-    var thumb = document.createElement("div");
-    thumb.className = "prof-hist-thumb";
-    var imgs = Array.isArray(p.imgs) ? p.imgs : (p.img ? [p.img] : []);
-    if(imgs.length){
-      thumb.style.backgroundImage = "url(" + imgs[0] + ")";
-    }else if(p.textImg){
-      thumb.textContent = p.textImg;
+    var row = document.createElement("div");
+    row.className = "prof-hist-row" + (isFirstOfDay ? " first sep" : "");
+    if(isFirstOfDay){
+      row.appendChild(buildHistDate(dObj));
     }else{
-      thumb.textContent = "文字";
+      var sp = document.createElement("div");
+      sp.className = "prof-hist-date";
+      row.appendChild(sp);
     }
 
-    var snip = document.createElement("div");
-    snip.className = "prof-hist-snip";
-    snip.textContent = (p.content || p.textImg || "") + (p.privacy === "私密" ? " [私密]" : "");
+    var imgs = Array.isArray(p.imgs) ? p.imgs.filter(Boolean) : (p.img ? [p.img] : []);
+    var hasText = !!(p.content && p.content.trim());
+    var hasTextImg = !!(p.textImg && p.textImg.trim());
 
-    row.appendChild(dt);
-    row.appendChild(thumb);
-    row.appendChild(snip);
+    var body = document.createElement("div");
+    body.className = "prof-hist-body" + (imgs.length || (hasTextImg && hasText) ? " has-img" : "");
+
+    var visual = null;
+    if(imgs.length){
+      visual = document.createElement("div");
+      visual.className = "prof-hist-imgs " + (imgs.length === 1 ? "n1" : "nm");
+      imgs.slice(0, 4).forEach(function(src){
+        var im = document.createElement("div");
+        im.className = "prof-hist-img";
+        im.style.backgroundImage = "url(" + src + ")";
+        visual.appendChild(im);
+      });
+      if(imgs.length > 1){
+        var cnt = document.createElement("div");
+        cnt.className = "prof-hist-cnt";
+        cnt.textContent = "共" + imgs.length + "张";
+        visual.appendChild(cnt);
+      }
+    }else if(hasTextImg){
+      visual = document.createElement("div");
+      visual.className = "prof-hist-tcard";
+      visual.textContent = p.textImg;
+    }
+
+    var textBox = null;
+    if(hasText){
+      textBox = document.createElement("div");
+      textBox.className = "prof-hist-text";
+      textBox.textContent = p.content;
+    }
+
+    if(visual) body.appendChild(visual);
+    if(textBox){
+      var wrap = document.createElement("div");
+      wrap.style.cssText = "flex:1;min-width:0";
+      wrap.appendChild(textBox);
+      if(p.location){
+        var lc = document.createElement("div");
+        lc.className = "prof-hist-meta";
+        lc.textContent = p.location;
+        wrap.appendChild(lc);
+      }
+      body.appendChild(wrap);
+    }
+    if(p.privacy === "私密" && !profTarget){
+      var pv = document.createElement("div");
+      pv.className = "prof-hist-priv";
+      pv.textContent = "私密";
+      body.appendChild(pv);
+    }
+
+    row.appendChild(body);
     histEl.appendChild(row);
   });
 
   var hintWrap = $("profCustomVisHint");
   var hintText = $("profCustomVisText");
-  if(DB.momentsVisibilitySetByUser && DB.momentsVisibility !== "全部"){
+  if(!profTarget && DB.momentsVisibilitySetByUser && DB.momentsVisibility !== "全部"){
     var mapTip = {
       "最近三天": "—— 仅对朋友展示最近三天的内容 ——",
       "最近一个月": "—— 仅对朋友展示最近一个月的内容 ——",
@@ -3386,9 +3988,19 @@ function avatarEl(chat){
   a.className = "av";
   if(chat.avatar) a.style.backgroundImage = "url(" + chat.avatar + ")";
   else a.textContent = (chat.name || "?").charAt(0);
-  a.ondblclick = function(ev){
+  a.onclick = function(ev){
     ev.stopPropagation();
-    triggerPatOnAvatar(chat);
+    if(multiMode) return;
+    if(a._tapTimer){
+      clearTimeout(a._tapTimer);
+      a._tapTimer = null;
+      triggerPatOnAvatar(chat);
+      return;
+    }
+    a._tapTimer = setTimeout(function(){
+      a._tapTimer = null;
+      openCharMoments(chat, "chatView");
+    }, 260);
   };
   return a;
 }
@@ -4039,8 +4651,22 @@ function applyMomentInteractionFromReply(rawText, chat){
   var cmtLine = rawText.match(/给用户（[^）]*）发布评论\s*[：:]\s*([^\r\n]+)/);
   if(cmtLine && cmtLine[1].trim()){
     if(!Array.isArray(targetPost.comments)) targetPost.comments = [];
-    targetPost.comments.push({who: actor, text: cmtLine[1].trim()});
-    didChange = true;
+    var ctext = cmtLine[1].trim();
+    var dupC = false;
+    for(var ci = 0; ci < targetPost.comments.length; ci++){
+      var oc = targetPost.comments[ci];
+      if(!oc || oc.who !== actor) continue;
+      var ot = String(oc.text || "");
+      if(ot === ctext || ctext.indexOf(ot) === 0 || ot.indexOf(ctext) === 0){
+        dupC = true;
+        if(ctext.length > ot.length){ oc.text = ctext; didChange = true; }
+        break;
+      }
+    }
+    if(!dupC){
+      targetPost.comments.push({who: actor, text: ctext});
+      didChange = true;
+    }
   }
 
   if(didChange){
@@ -4113,6 +4739,7 @@ function extractAndPublishMomentFromReply(rawText, chat){
         id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         author: chat.name || "对方",
         avatar: chat.avatar || "",
+        chatId: chat.id,
         isFromUser: false,
         content: content,
         textImg: textImg,
