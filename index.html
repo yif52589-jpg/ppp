@@ -133,26 +133,27 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 .del-btn:hover{color:var(--danger);background:rgba(255,107,107,.12)}
 
 /* 右上角设置弹窗 & 编辑弹窗 */
-#sheet,#editModal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:30}
-#editModal{align-items:center;padding:16px;z-index:55}
-#sheet.on,#editModal.on{display:flex}
+#sheet,#editModal,#sumModal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:30}
+#editModal,#sumModal{align-items:center;padding:16px;z-index:55}
+#sheet.on,#editModal.on,#sumModal.on{display:flex}
 #panel{
   width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
   background:var(--bar);border-radius:18px 18px 0 0;
   padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px));
   display:flex;flex-direction:column;gap:14px
 }
-#editBox{
+#editBox,#sumEditBox{
   width:100%;max-width:460px;background:var(--bar);border:1px solid var(--line);
   border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px
 }
-#editBox h3{margin:0;font-size:16px}
-#editInput{
+#editBox h3,#sumEditBox h3{margin:0;font-size:16px}
+#editInput,#sumEditInput{
   width:100%;min-height:110px;background:var(--bg);border:1px solid var(--line);
   border-radius:10px;color:var(--text);padding:10px 12px;font-size:15px;
   font-family:inherit;outline:none;resize:vertical;line-height:1.45
 }
-#editInput:focus{border-color:var(--blue)}
+#editInput:focus,#sumEditInput:focus{border-color:var(--blue)}
+#sumEditInput{min-height:230px}
 .edit-actions{display:flex;justify-content:flex-end;gap:8px}
 .panel-hd{display:flex;align-items:center;justify-content:space-between}
 .panel-hd h2{margin:0;font-size:17px;font-weight:600}
@@ -183,6 +184,13 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 .status-tip.ok{color:#32d74b}
 .status-tip.err{color:var(--danger)}
 
+.sum-pick{display:flex;gap:10px}
+.sum-box{
+  flex:1;display:flex;align-items:center;justify-content:space-between;
+  padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;font-size:14px
+}
+.sum-box.on{border-color:var(--blue)}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:11px 14px;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
 .btn.xs{padding:4px 9px;font-size:12px;border-radius:8px}
@@ -207,7 +215,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
   </div>
 </div>
 <footer id="footerBar">
-<button class="ib" id="pic" aria-label="发送图片"><svg viewBox="0 0 24 24"><defs><mask id="picMask"><rect width="24" height="24" fill="#fff"/><circle cx="8" cy="9" r="2.1" fill="#000"/><path d="M2 19.6L9 11.3l3.6 4.1 3-3.4 6.4 7.6z" fill="#000"/></mask></defs><rect x="2" y="3.5" width="20" height="17" rx="3.5" mask="url(#picMask)"/><path d="M3.8 19.6L9 13.7l3.6 4.1 3-3.3 4.6 5.1z"/></svg></button>
+<button class="ib" id="pic" aria-label="发送图片"><svg viewBox="0 0 24 24"><defs><mask id="picMask"><rect width="24" height="24" fill="#fff"/><path d="M0 22L8.6 13.6l3.6 3.8 3.2-3.2L24 22.4" fill="none" stroke="#000" stroke-width=".9"/><circle cx="7.8" cy="9" r="2.7" fill="#000"/><circle cx="7.8" cy="9" r="1.85" fill="#fff"/></mask></defs><rect x="2" y="3.5" width="20" height="17" rx="3.5" mask="url(#picMask)"/></svg></button>
 <input id="in" placeholder="Aa" autocomplete="off" enterkeyhint="send">
 <button class="ib" id="send" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M2.5 11.2L21 3l-8.2 18.5-2.3-7.9z"/></svg></button>
 </footer>
@@ -251,6 +259,18 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
 </div>
 
 <!-- 右上角设置弹窗 -->
+<div id="sumModal">
+  <div id="sumEditBox">
+    <h3 id="sumEditTitle">编辑总结提示词</h3>
+    <textarea id="sumEditInput"></textarea>
+    <div class="edit-actions">
+      <button type="button" class="btn sm sec" id="sumEditReset">恢复默认</button>
+      <button type="button" class="btn sm sec" id="sumEditCancel">取消</button>
+      <button type="button" class="btn sm" id="sumEditSave">保存</button>
+    </div>
+  </div>
+</div>
+
 <div id="sheet">
   <div id="panel">
     <div class="panel-hd">
@@ -258,7 +278,7 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
       <button class="btn sm" id="sClose">完成</button>
     </div>
 
-    <div class="sec-label">API 链接</div>
+    <div class="sec-label">主 API</div>
     <label>
       <span>API 链接</span>
       <input type="url" id="sApiUrl" placeholder="例如 http://127.0.0.1:8080">
@@ -280,6 +300,38 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var
       <span>流式输出</span>
       <div class="circle-chk on" id="streamChk">✓</div>
     </div>
+
+    <div class="sec-label">副 API（用于总结，不填则用主 API）</div>
+    <label>
+      <span>副 API 链接</span>
+      <input type="url" id="sApi2Url" placeholder="例如 http://127.0.0.1:8080">
+    </label>
+    <label>
+      <span>副 API Key / 访问密钥</span>
+      <input type="password" id="sApi2Key" placeholder="没设就留空">
+    </label>
+    <label>
+      <span>副 API 模型</span>
+      <div class="inline-row">
+        <input type="text" id="sApi2Model" list="api2ModelList" placeholder="拉取后点输入框选择，或手动填写">
+        <datalist id="api2ModelList"></datalist>
+        <button type="button" class="btn sm" id="fetchModels2Btn">拉取模型</button>
+      </div>
+      <div class="status-tip" id="model2Status"></div>
+    </label>
+
+    <div class="sec-label">总结（每 30 轮自动总结一次）</div>
+    <div class="sum-pick">
+      <div class="sum-box on" id="sumBox3"><span>第三人称</span><div class="circle-chk on" id="sumChk3">✓</div></div>
+      <div class="sum-box" id="sumBox1"><span>第一人称</span><div class="circle-chk" id="sumChk1"></div></div>
+    </div>
+    <div class="status-tip">单击选择，快速连点两下编辑提示词</div>
+    <label>
+      <span>当前会话的总结（可手动修改，会作为前情发给模型）</span>
+      <textarea id="sSummaryText" placeholder="还没有总结"></textarea>
+    </label>
+    <button type="button" class="btn sec" id="sumNowBtn">立即总结一次</button>
+    <div class="status-tip" id="sumStatus"></div>
 
     <div class="sec-label">人设与角色信息</div>
     <label>
@@ -344,6 +396,23 @@ function makeChat(title, name){
   };
 }
 
+var DEFAULT_SUM3 = [
+  "以第三视角，上帝视角，总结上文",
+  "上文事件大概总结：",
+  "时间：{{时间}}",
+  "聊天内容：{{聊天内容大致总结}}",
+  "重要消息内容：{{重要消息}}",
+  "具体事：{{聊了什么事}}",
+  "字数在200字以内"
+].join("\n");
+var DEFAULT_SUM1 = [
+  "以第一视角，上char视角，以写日记的方式，总结上文",
+  "上文事件大概总结：",
+  "-",
+  "字数在200字以内"
+].join("\n");
+var SUM_EVERY = 30;
+
 var DB = {
   activeId: "",
   apiUrl: "",
@@ -354,9 +423,32 @@ var DB = {
   cotEnabled: true,
   showCot: true,
   stream: true,
+  api2Url: "",
+  api2Key: "",
+  api2Model: "",
+  api2Models: [],
+  sumMode: "third",
+  sumPrompt3: DEFAULT_SUM3,
+  sumPrompt1: DEFAULT_SUM1,
   cotPrompt: DEFAULT_COT,
   chats: []
 };
+
+function ensureSumDefaults(){
+  if(typeof DB.api2Url !== "string") DB.api2Url = "";
+  if(typeof DB.api2Key !== "string") DB.api2Key = "";
+  if(typeof DB.api2Model !== "string") DB.api2Model = "";
+  if(!Array.isArray(DB.api2Models)) DB.api2Models = [];
+  if(DB.sumMode !== "first") DB.sumMode = "third";
+  if(!DB.sumPrompt3 || !DB.sumPrompt3.trim()) DB.sumPrompt3 = DEFAULT_SUM3;
+  if(!DB.sumPrompt1 || !DB.sumPrompt1.trim()) DB.sumPrompt1 = DEFAULT_SUM1;
+  if(Array.isArray(DB.chats)){
+    DB.chats.forEach(function(c){
+      if(typeof c.summary !== "string") c.summary = "";
+      if(typeof c.roundCount !== "number") c.roundCount = 0;
+    });
+  }
+}
 
 function loadDB(){
   try{
@@ -380,6 +472,7 @@ function loadDB(){
     DB.activeId = DB.chats[0].id;
   }
   if(!Array.isArray(DB.models)) DB.models = [];
+  ensureSumDefaults();
 }
 
 function saveDB(){
@@ -745,6 +838,9 @@ function buildSystemPrompt(chat){
   if(DB.userPersona && DB.userPersona.trim()){
     parts.push("【我的人设】\n" + DB.userPersona.trim());
   }
+  if(chat.summary && chat.summary.trim()){
+    parts.push("【之前聊天的总结（供你回忆前情）】\n" + chat.summary.trim().slice(-6000));
+  }
   var tpl = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
   parts.push(
     "【思维链与输出格式要求】\n" +
@@ -869,6 +965,95 @@ function requestChatReply(chat, userText){
       throw new Error("回复超时（45秒无响应）");
     }
     throw err;
+  });
+}
+
+var sumBusy = false;
+
+function setSumStatus(text, cls){
+  var el = $("sumStatus");
+  if(!el) return;
+  el.textContent = text || "";
+  el.className = "status-tip" + (cls ? " " + cls : "");
+}
+
+function summarizeChat(chat){
+  if(sumBusy) return Promise.reject(new Error("正在总结中"));
+
+  var useSub = !!(normalizeBase(DB.api2Url) && (DB.api2Model || "").trim());
+  var base = normalizeBase(useSub ? DB.api2Url : DB.apiUrl);
+  var apiKey = ((useSub ? DB.api2Key : DB.apiKey) || "").trim();
+  var model = ((useSub ? DB.api2Model : DB.apiModel) || "").trim().replace(/^models\//, "");
+  if(!base || !model) return Promise.reject(new Error("请先设置 API 链接和模型"));
+
+  var msgs = chat.msgs, start = 0, meCount = 0, i;
+  for(i = msgs.length - 1; i >= 0; i--){
+    if(msgs[i].who === "me" && !msgs[i].recalled){
+      meCount++;
+      if(meCount >= SUM_EVERY){ start = i; break; }
+    }
+  }
+  var botName = chat.name || "对方";
+  var lines = [];
+  msgs.slice(start).forEach(function(m){
+    if(!m || m.recalled) return;
+    var body = m.img ? "[图片]" : (m.text || "");
+    if(!body) return;
+    lines.push((m.who === "me" ? "我" : botName) + "：" + body);
+  });
+  if(!lines.length) return Promise.reject(new Error("没有可总结的聊天内容"));
+
+  var first = DB.sumMode === "first";
+  var prompt = first ? DB.sumPrompt1 : DB.sumPrompt3;
+  var sys = "你是一个只负责总结聊天记录的助手。只输出总结正文，不要输出思维链、<think> 标签或多余解释。";
+  if(first){
+    sys += "\n你现在扮演聊天里的“" + botName + "”。";
+    if(chat.charPersona && chat.charPersona.trim()) sys += "\n【" + botName + "的人设】\n" + chat.charPersona.trim();
+  }
+  var content = "当前真实时间：" + new Date().toLocaleString("zh-CN") +
+    "\n\n【以下是聊天记录】\n" + lines.join("\n") +
+    "\n\n【总结要求】\n" + prompt;
+
+  var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
+  var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
+  var payload = {
+    contents: [{role: "user", parts: [{text: content}]}],
+    systemInstruction: {parts: [{text: sys}]}
+  };
+
+  sumBusy = true;
+  var btn = $("sumNowBtn");
+  if(btn) btn.disabled = true;
+  setSumStatus("正在总结…");
+
+  return fetchWithTimeout(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  }, 90000).then(function(res){
+    return res.text().then(function(txt){
+      if(!res.ok) throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
+      try{ return JSON.parse(txt); }catch(e){ throw new Error("响应解析失败：" + txt.slice(0, 100)); }
+    });
+  }).then(function(data){
+    var ex = extractReplyPayload(data);
+    var text = parseThinkAndLines({thought: "", text: ex.text}).lines.join("\n").trim();
+    if(!text) throw new Error("接口返回为空");
+    var d = new Date();
+    var stamp = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    var entry = "【" + (first ? "第一人称" : "第三人称") + " " + stamp + "】\n" + text;
+    chat.summary = (chat.summary && chat.summary.trim() ? chat.summary.trim() + "\n\n" : "") + entry;
+    chat.roundCount = 0;
+    saveDB();
+    if(curChat() === chat && $("sSummaryText")) $("sSummaryText").value = chat.summary;
+    setSumStatus("总结完成", "ok");
+  }).catch(function(err){
+    var msg = (err && err.name === "AbortError") ? "总结超时" : (err && err.message ? err.message : "总结失败");
+    setSumStatus("总结失败：" + msg, "err");
+    throw err;
+  }).finally(function(){
+    sumBusy = false;
+    if(btn) btn.disabled = false;
   });
 }
 
@@ -1005,6 +1190,7 @@ function send(){
 
   var chat = curChat();
   sending = true;
+  chat.roundCount = (chat.roundCount || 0) + 1;
   setTyping(true);
 
   var job;
@@ -1031,6 +1217,9 @@ function send(){
   }).finally(function(){
     sending = false;
     setTyping(false);
+    if((chat.roundCount || 0) >= SUM_EVERY && !sumBusy){
+      summarizeChat(chat).catch(function(){});
+    }
   });
 }
 
@@ -1176,6 +1365,91 @@ $("streamToggle").onclick = function(){
   saveDB();
 };
 
+function fillApi2List(){
+  var dl = $("api2ModelList");
+  dl.innerHTML = "";
+  (DB.api2Models || []).forEach(function(id){
+    var o = document.createElement("option");
+    o.value = id;
+    dl.appendChild(o);
+  });
+}
+
+$("fetchModels2Btn").onclick = function(){
+  var url = $("sApi2Url").value.trim();
+  var key = $("sApi2Key").value.trim();
+  var tip = $("model2Status");
+  var btn = $("fetchModels2Btn");
+  tip.className = "status-tip";
+  tip.textContent = "拉取中…";
+  btn.disabled = true;
+  fetchModelsFromServer(url, key).then(function(ids){
+    DB.api2Models = ids;
+    saveDB();
+    fillApi2List();
+    tip.className = "status-tip ok";
+    tip.textContent = "拉取成功，共 " + ids.length + " 个模型，点上方输入框可选择";
+  }).catch(function(err){
+    tip.className = "status-tip err";
+    tip.textContent = "拉取失败：" + (err && err.message ? err.message : "请检查链接或端口");
+  }).finally(function(){
+    btn.disabled = false;
+  });
+};
+
+function syncSumModeUI(){
+  [["third", "sumBox3", "sumChk3"], ["first", "sumBox1", "sumChk1"]].forEach(function(a){
+    var on = DB.sumMode === a[0];
+    $(a[1]).classList.toggle("on", on);
+    $(a[2]).classList.toggle("on", on);
+    $(a[2]).textContent = on ? "✓" : "";
+  });
+}
+
+var sumEditMode = "third";
+var sumLastTap = {third: 0, first: 0};
+
+function openSumEditor(mode){
+  sumEditMode = mode;
+  $("sumEditTitle").textContent = mode === "first" ? "编辑第一人称总结提示词" : "编辑第三人称总结提示词";
+  $("sumEditInput").value = mode === "first" ? DB.sumPrompt1 : DB.sumPrompt3;
+  $("sumModal").classList.add("on");
+}
+
+function bindSumBox(id, mode){
+  $(id).onclick = function(){
+    DB.sumMode = mode;
+    syncSumModeUI();
+    saveDB();
+    var now = Date.now();
+    if(now - sumLastTap[mode] < 450){
+      sumLastTap[mode] = 0;
+      openSumEditor(mode);
+    }else{
+      sumLastTap[mode] = now;
+    }
+  };
+}
+bindSumBox("sumBox3", "third");
+bindSumBox("sumBox1", "first");
+
+$("sumEditCancel").onclick = function(){ $("sumModal").classList.remove("on"); };
+$("sumEditReset").onclick = function(){
+  $("sumEditInput").value = sumEditMode === "first" ? DEFAULT_SUM1 : DEFAULT_SUM3;
+};
+$("sumEditSave").onclick = function(){
+  var v = $("sumEditInput").value.trim();
+  if(sumEditMode === "first") DB.sumPrompt1 = v || DEFAULT_SUM1;
+  else DB.sumPrompt3 = v || DEFAULT_SUM3;
+  saveDB();
+  $("sumModal").classList.remove("on");
+};
+
+$("sumNowBtn").onclick = function(){
+  collectPanelToDB();
+  summarizeChat(curChat()).catch(function(){});
+};
+
 function syncModelSelectUI(){
   var sel = $("sModelSelect");
   var inp = $("sApiModel");
@@ -1260,6 +1534,14 @@ function syncPanelFromDB(){
   $("sApiUrl").value = DB.apiUrl || "";
   $("sApiKey").value = DB.apiKey || "";
   $("sApiModel").value = DB.apiModel || "";
+  $("sApi2Url").value = DB.api2Url || "";
+  $("sApi2Key").value = DB.api2Key || "";
+  $("sApi2Model").value = DB.api2Model || "";
+  fillApi2List();
+  $("model2Status").textContent = "";
+  $("model2Status").className = "status-tip";
+  $("sSummaryText").value = chat.summary || "";
+  syncSumModeUI();
   $("sCharPersona").value = chat.charPersona || "";
   $("sUserPersona").value = DB.userPersona || "";
   $("sCotPrompt").value = DB.cotPrompt || DEFAULT_COT;
@@ -1283,6 +1565,10 @@ function collectPanelToDB(){
   }
   chat.charPersona = $("sCharPersona").value;
   DB.userPersona = $("sUserPersona").value;
+  DB.api2Url = $("sApi2Url").value.trim();
+  DB.api2Key = $("sApi2Key").value.trim();
+  DB.api2Model = $("sApi2Model").value.trim();
+  chat.summary = $("sSummaryText").value;
   DB.cotPrompt = $("sCotPrompt").value.trim() || DEFAULT_COT;
   chat.title = $("sTitle").value.trim() || "新的聊天";
   chat.name = $("sName").value.trim() || "对方";
@@ -1376,6 +1662,7 @@ $("importFile").onchange = function(){
       if(typeof DB.showCot !== "boolean") DB.showCot = true;
       if(!DB.cotPrompt || !DB.cotPrompt.trim()) DB.cotPrompt = DEFAULT_COT;
       if(!Array.isArray(DB.models)) DB.models = [];
+      ensureSumDefaults();
       if(!DB.chats.some(function(c){return c.id === DB.activeId;})){
         DB.activeId = DB.chats[0].id;
       }
@@ -1394,6 +1681,7 @@ $("importFile").onchange = function(){
 $("sClear").onclick = function(){
   if(confirm("确定清空当前聊天记录？")){
     curChat().msgs = [];
+    curChat().roundCount = 0;
     saveDB();
     redraw();
   }
