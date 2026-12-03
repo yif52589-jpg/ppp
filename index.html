@@ -314,6 +314,13 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 .b img{display:block;max-width:100%;border-radius:14px;pointer-events:none}
 .b.pic{padding:3px}
 .b.pic.tail::before,.b.pic.tail::after{display:none}
+#chatView:not(.theme-wechat) .b.pic.sticker{
+  padding:2px;background:transparent!important
+}
+#chatView:not(.theme-wechat) .b.pic.sticker img{
+  width:126px;height:126px;max-width:126px;max-height:126px;
+  object-fit:contain;border-radius:10px
+}
 
 /* ==================== WeChat 美化主题专属样式（含清晰气泡侧边小尾巴） ==================== */
 #chatView.theme-wechat{background:#111111}
@@ -561,7 +568,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
   width:46px;height:46px;border-radius:6px;object-fit:cover;flex:none;background:#222
 }
 .st-batch-row input{
-  flex:1;min-width:0;background:#000;border:1px solid #2c2c2e;border-radius:8px;
+  flex:1;min-width:0;background:#000;border:1px solid #2c2c3e;border-radius:8px;
   color:#fff;padding:8px 10px;font-size:14px;outline:none;font-family:inherit
 }
 .st-batch-row input:focus{border-color:var(--blue)}
@@ -791,6 +798,17 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 .p-card input:focus,.p-card select:focus,.p-card textarea:focus{border-color:var(--blue)}
 .p-card textarea{min-height:88px;resize:vertical;line-height:1.48}
 .p-card textarea.cot-area{min-height:210px;font-size:13px}
+
+.fold-entry-card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 15px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;user-select:none
+}
+.fold-entry-card:active{background:#262629}
+.fold-entry-title{font-size:15px;font-weight:500;color:var(--text)}
+.fold-entry-right{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.fold-section-body{display:none;flex-direction:column;gap:12px}
+.fold-section-body.open{display:flex}
 
 .persona-item-card{
   background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -1658,48 +1676,60 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
     <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column">
       <div class="wx-pull-bg">继续下拉</div>
       <div class="wx-scroll-inner page-scroll-body">
-        <div class="p-card">
-          <div class="p-card-hd">
-            <span>对方的人设与资料</span>
-            <button type="button" class="btn xs sec" id="pChangeAvBtn">更换对方头像</button>
+        <div class="fold-entry-card" id="foldPersonaToggle">
+          <span class="fold-entry-title">对方人设与资料</span>
+          <span class="fold-entry-right"><span id="foldPersonaArrow">›</span></span>
+        </div>
+        <div class="fold-section-body" id="foldPersonaBody">
+          <div class="p-card">
+            <div class="p-card-hd">
+              <span>对方的人设与资料</span>
+              <button type="button" class="btn xs sec" id="pChangeAvBtn">更换对方头像</button>
+            </div>
+            <label>
+              <span>聊天备注 / 标题</span>
+              <input type="text" id="pChatTitle" placeholder="">
+            </label>
+            <label>
+              <span>对方名字</span>
+              <input type="text" id="pCharName" placeholder="">
+            </label>
+            <label>
+              <span>对方微信号 / ID（选填）</span>
+              <input type="text" id="pCharId" placeholder="">
+            </label>
+            <label>
+              <span>对方的人设</span>
+              <textarea id="pCharPersona" placeholder=""></textarea>
+            </label>
+            <label>
+              <span>对方拍一拍后缀</span>
+              <input type="text" id="pCharPatSuffix" placeholder="">
+            </label>
           </div>
-          <label>
-            <span>聊天备注 / 标题</span>
-            <input type="text" id="pChatTitle" placeholder="">
-          </label>
-          <label>
-            <span>对方名字</span>
-            <input type="text" id="pCharName" placeholder="">
-          </label>
-          <label>
-            <span>对方微信号 / ID（选填）</span>
-            <input type="text" id="pCharId" placeholder="">
-          </label>
-          <label>
-            <span>对方的人设</span>
-            <textarea id="pCharPersona" placeholder=""></textarea>
-          </label>
-          <label>
-            <span>对方拍一拍后缀</span>
-            <input type="text" id="pCharPatSuffix" placeholder="">
-          </label>
         </div>
 
-        <div class="p-card">
-          <div class="p-card-hd">
-            <span>前情总结（每 30 轮自动总结）</span>
+        <div class="fold-entry-card" id="foldSummaryToggle">
+          <span class="fold-entry-title">前情总结</span>
+          <span class="fold-entry-right"><span id="foldSummaryArrow">›</span></span>
+        </div>
+        <div class="fold-section-body" id="foldSummaryBody">
+          <div class="p-card">
+            <div class="p-card-hd">
+              <span>前情总结（每 30 轮自动总结）</span>
+            </div>
+            <div class="sum-pick">
+              <div class="sum-box on" id="sumBox3"><span>第三人称</span><div class="circle-chk on" id="sumChk3">✓</div></div>
+              <div class="sum-box" id="sumBox1"><span>第一人称</span><div class="circle-chk" id="sumChk1"></div></div>
+            </div>
+            <div class="status-tip">单击选择，快速连点两下编辑总结提示词</div>
+            <label>
+              <span>当前会话总结内容</span>
+              <textarea id="pSummaryText" placeholder=""></textarea>
+            </label>
+            <button type="button" class="btn sec" id="sumNowBtn">立即总结一次</button>
+            <div class="status-tip" id="sumStatus"></div>
           </div>
-          <div class="sum-pick">
-            <div class="sum-box on" id="sumBox3"><span>第三人称</span><div class="circle-chk on" id="sumChk3">✓</div></div>
-            <div class="sum-box" id="sumBox1"><span>第一人称</span><div class="circle-chk" id="sumChk1"></div></div>
-          </div>
-          <div class="status-tip">单击选择，快速连点两下编辑总结提示词</div>
-          <label>
-            <span>当前会话总结内容</span>
-            <textarea id="pSummaryText" placeholder=""></textarea>
-          </label>
-          <button type="button" class="btn sec" id="sumNowBtn">立即总结一次</button>
-          <div class="status-tip" id="sumStatus"></div>
         </div>
       </div>
     </div>
@@ -1816,88 +1846,100 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
       <button type="button" class="btn sm" id="gsSaveBtn" style="margin-left:auto">保存</button>
     </header>
 
-    <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column">
+    <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column" id="globalSettingsScroll">
       <div class="wx-pull-bg">继续下拉</div>
       <div class="wx-scroll-inner page-scroll-body">
-        <div class="p-card">
-          <div class="p-card-hd"><span>主 API</span></div>
-          <label>
-            <span>API 链接</span>
-            <input type="url" id="sApiUrl" placeholder="例如 http://127.0.0.1:8080">
-          </label>
-          <label>
-            <span>API Key / 访问密钥</span>
-            <input type="password" id="sApiKey" placeholder="填服务端设置的密钥，没设就留空">
-          </label>
-          <label>
-            <span>选择 / 填写模型</span>
-            <div class="inline-row">
-              <select id="sModelSelect" style="display:none"></select>
-              <input type="text" id="sApiModel" placeholder="点击右侧拉取或手动填写模型名">
-              <button type="button" class="btn sm" id="fetchModelsBtn">拉取模型</button>
+        <div class="fold-entry-card" id="foldApiCotToggle">
+          <span class="fold-entry-title">API 和思维链</span>
+          <span class="fold-entry-right"><span id="foldApiCotArrow">›</span></span>
+        </div>
+        <div class="fold-section-body" id="foldApiCotBody">
+          <div class="p-card">
+            <div class="p-card-hd"><span>主 API</span></div>
+            <label>
+              <span>API 链接</span>
+              <input type="url" id="sApiUrl" placeholder="例如 http://127.0.0.1:8080">
+            </label>
+            <label>
+              <span>API Key / 访问密钥</span>
+              <input type="password" id="sApiKey" placeholder="填服务端设置的密钥，没设就留空">
+            </label>
+            <label>
+              <span>选择 / 填写模型</span>
+              <div class="inline-row">
+                <select id="sModelSelect" style="display:none"></select>
+                <input type="text" id="sApiModel" placeholder="点击右侧拉取或手动填写模型名">
+                <button type="button" class="btn sm" id="fetchModelsBtn">拉取模型</button>
+              </div>
+              <div class="status-tip" id="modelStatus"></div>
+            </label>
+            <div class="toggle-row" id="streamToggle" role="checkbox" aria-checked="true" tabindex="0">
+              <span>流式输出</span>
+              <div class="circle-chk on" id="streamChk">✓</div>
             </div>
-            <div class="status-tip" id="modelStatus"></div>
-          </label>
-          <div class="toggle-row" id="streamToggle" role="checkbox" aria-checked="true" tabindex="0">
-            <span>流式输出</span>
-            <div class="circle-chk on" id="streamChk">✓</div>
+          </div>
+
+          <div class="p-card">
+            <div class="p-card-hd"><span>副 API（用于总结，不填则用主 API）</span></div>
+            <label>
+              <span>副 API 链接</span>
+              <input type="url" id="sApi2Url" placeholder="例如 http://127.0.0.1:8080">
+            </label>
+            <label>
+              <span>副 API Key / 访问密钥</span>
+              <input type="password" id="sApi2Key" placeholder="没设就留空">
+            </label>
+            <label>
+              <span>选择 / 填写副 API 模型</span>
+              <div class="inline-row">
+                <select id="sModel2Select" style="display:none"></select>
+                <input type="text" id="sApi2Model" placeholder="点击右侧拉取或手动填写模型名">
+                <button type="button" class="btn sm" id="fetchModels2Btn">拉取模型</button>
+              </div>
+              <div class="status-tip" id="model2Status"></div>
+            </label>
+          </div>
+
+          <div class="p-card">
+            <div class="p-card-hd">
+              <span>思维链编辑</span>
+              <button type="button" class="btn xs sec" id="resetCotBtn">恢复默认</button>
+            </div>
+            <label>
+              <span>思维链模板（可自由编辑）</span>
+              <textarea class="cot-area" id="sCotPrompt" placeholder="填写思维链模板..."></textarea>
+            </label>
+            <div class="toggle-row" id="showCotToggle" role="checkbox" aria-checked="true" tabindex="0">
+              <span>显示思维链</span>
+              <div class="circle-chk on" id="showCotChk">✓</div>
+            </div>
+            <div class="toggle-row" id="sendTimeToggle" role="checkbox" aria-checked="true" tabindex="0">
+              <span>发送当前时间</span>
+              <div class="circle-chk on" id="sendTimeChk">✓</div>
+            </div>
+            <div class="setting-inline-row">
+              <span>发送之后等待时间</span>
+              <div class="sec-edit-wrap">
+                <input type="number" class="sec-num-input" id="sSendDelay" min="0" max="120" step="1" value="5">
+                <span>秒</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="p-card">
-          <div class="p-card-hd"><span>副 API（用于总结，不填则用主 API）</span></div>
-          <label>
-            <span>副 API 链接</span>
-            <input type="url" id="sApi2Url" placeholder="例如 http://127.0.0.1:8080">
-          </label>
-          <label>
-            <span>副 API Key / 访问密钥</span>
-            <input type="password" id="sApi2Key" placeholder="没设就留空">
-          </label>
-          <label>
-            <span>选择 / 填写副 API 模型</span>
-            <div class="inline-row">
-              <select id="sModel2Select" style="display:none"></select>
-              <input type="text" id="sApi2Model" placeholder="点击右侧拉取或手动填写模型名">
-              <button type="button" class="btn sm" id="fetchModels2Btn">拉取模型</button>
-            </div>
-            <div class="status-tip" id="model2Status"></div>
-          </label>
+        <div class="fold-entry-card" id="foldMomentsToggle">
+          <span class="fold-entry-title">朋友圈</span>
+          <span class="fold-entry-right"><span id="foldMomentsArrow">›</span></span>
         </div>
-
-        <div class="p-card">
-          <div class="p-card-hd">
-            <span>思维链编辑</span>
-            <button type="button" class="btn xs sec" id="resetCotBtn">恢复默认</button>
-          </div>
-          <label>
-            <span>思维链模板（可自由编辑）</span>
-            <textarea class="cot-area" id="sCotPrompt" placeholder="填写思维链模板..."></textarea>
-          </label>
-          <div class="toggle-row" id="showCotToggle" role="checkbox" aria-checked="true" tabindex="0">
-            <span>显示思维链</span>
-            <div class="circle-chk on" id="showCotChk">✓</div>
-          </div>
-          <div class="toggle-row" id="sendTimeToggle" role="checkbox" aria-checked="true" tabindex="0">
-            <span>发送当前时间</span>
-            <div class="circle-chk on" id="sendTimeChk">✓</div>
-          </div>
-          <div class="setting-inline-row">
-            <span>发送之后等待时间</span>
-            <div class="sec-edit-wrap">
-              <input type="number" class="sec-num-input" id="sSendDelay" min="0" max="120" step="1" value="5">
-              <span>秒</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-card">
-          <div class="p-card-hd"><span>朋友圈</span></div>
-          <div class="setting-inline-row" id="openMomentsPrivacyBtn" style="cursor:pointer">
-            <span>朋友圈可视设置</span>
-            <div class="sec-edit-wrap">
-              <span id="momentsVisVal">全部</span>
-              <span class="wx-arrow">›</span>
+        <div class="fold-section-body" id="foldMomentsBody">
+          <div class="p-card">
+            <div class="p-card-hd"><span>朋友圈</span></div>
+            <div class="setting-inline-row" id="openMomentsPrivacyBtn" style="cursor:pointer">
+              <span>朋友圈可视设置</span>
+              <div class="sec-edit-wrap">
+                <span id="momentsVisVal">全部</span>
+                <span class="wx-arrow">›</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1906,7 +1948,8 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
           <div class="p-card-hd"><span>数据备份与系统</span></div>
           <button type="button" class="btn sec" id="sExport">导出资料</button>
           <button type="button" class="btn sec" id="sImport">导入资料</button>
-          <button type="button" class="btn g" id="sHardReload">重启页面（清楚缓存）</button>
+          <button type="button" class="btn sec" id="sSoftReload">重启页面（不清除缓存）</button>
+          <button type="button" class="btn g" id="sHardReload">重启页面（清除缓存）</button>
         </div>
       </div>
     </div>
@@ -2804,33 +2847,30 @@ function attachUniversalPullBounce(scrollEl, opts){
   var pulling = false;
 
   scrollEl.addEventListener("touchstart", function(e){
-    if(e.touches && e.touches.length === 1){
+    if(e.touches && e.touches.length === 1 && scrollEl.scrollTop <= 0){
       touchStartY = e.touches[0].clientY;
-      pulling = (scrollEl.scrollTop <= 0);
-      if(pulling){
-        if(pullBg) pullBg.style.transition = "none";
-        if(inner) inner.style.transition = "none";
-        else scrollEl.style.transition = "none";
-      }
+      pulling = true;
+      if(pullBg) pullBg.style.transition = "none";
+      if(inner) inner.style.transition = "none";
+      else scrollEl.style.transition = "none";
     }else{
       pulling = false;
     }
   }, {passive: true});
 
   scrollEl.addEventListener("touchmove", function(e){
-    if(!e.touches || e.touches.length !== 1) return;
+    if(!pulling || !e.touches || e.touches.length !== 1) return;
+    if(scrollEl.scrollTop > 0){
+      pulling = false;
+      if(pullBg){
+        pullBg.style.height = "0px";
+        pullBg.style.opacity = "0";
+      }
+      return;
+    }
     var dy = e.touches[0].clientY - touchStartY;
 
-    if(!pulling && scrollEl.scrollTop <= 0 && dy > 0){
-      pulling = true;
-      touchStartY = e.touches[0].clientY;
-      dy = 0;
-      if(pullBg) pullBg.style.transition = "none";
-      if(inner) inner.style.transition = "none";
-      else scrollEl.style.transition = "none";
-    }
-
-    if(pulling && dy > 0 && scrollEl.scrollTop <= 0){
+    if(dy > 0){
       var pullH = Math.min(72, Math.pow(dy, 0.78));
       if(pullBg){
         pullBg.style.height = pullH + "px";
@@ -2863,6 +2903,42 @@ function attachUniversalPullBounce(scrollEl, opts){
 
   scrollEl.addEventListener("touchend", resetPull);
   scrollEl.addEventListener("touchcancel", resetPull);
+}
+
+function bindFoldCards(){
+  var foldMap = [
+    ["foldApiCotToggle", "foldApiCotBody", "foldApiCotArrow"],
+    ["foldMomentsToggle", "foldMomentsBody", "foldMomentsArrow"],
+    ["foldPersonaToggle", "foldPersonaBody", "foldPersonaArrow"],
+    ["foldSummaryToggle", "foldSummaryBody", "foldSummaryArrow"]
+  ];
+  foldMap.forEach(function(item){
+    var btn = $(item[0]);
+    var body = $(item[1]);
+    var arrow = $(item[2]);
+    if(!btn || !body) return;
+    btn.onclick = function(){
+      var willOpen = !body.classList.contains("open");
+      body.classList.toggle("open", willOpen);
+      if(arrow) arrow.textContent = willOpen ? "⌄" : "›";
+    };
+  });
+}
+
+function resetFoldCards(defaultOpen){
+  var foldMap = [
+    ["foldApiCotBody", "foldApiCotArrow"],
+    ["foldMomentsBody", "foldMomentsArrow"],
+    ["foldPersonaBody", "foldPersonaArrow"],
+    ["foldSummaryBody", "foldSummaryArrow"]
+  ];
+  foldMap.forEach(function(item){
+    var body = $(item[0]);
+    var arrow = $(item[1]);
+    var open = !!defaultOpen;
+    if(body) body.classList.toggle("open", open);
+    if(arrow) arrow.textContent = open ? "⌄" : "›";
+  });
 }
 
 function bindScrollMotion(){
@@ -3854,6 +3930,7 @@ function savePersonaFields(){
   renderWxContacts();
 }
 $("infoPersonaBtn").onclick = function(){
+  resetFoldCards(false);
   fillPersonaView();
   showView("personaView", "enter");
 };
@@ -6713,7 +6790,12 @@ function render(m, chat, index){
 
   var handledSpecial = isWx ? buildWeChatSpecialBubble(b, m, chat) : false;
   if(!handledSpecial){
-    if(m.img){
+    if(m.wxType === "sticker" && m.img){
+      b.classList.add("pic", "sticker");
+      var sim = document.createElement("img");
+      sim.src = m.img;
+      b.appendChild(sim);
+    }else if(m.img){
       b.classList.add("pic");
       var im = document.createElement("img");
       im.src = m.img;
@@ -7347,25 +7429,26 @@ function makeBotItem(line, chat){
   var mQ = s.match(/^【([^】]+)】\s*([\s\S]+)$/);
   if(mQ && mQ[2].trim()){ quote = findQuote(chat, mQ[1].trim()); s = mQ[2].trim(); }
 
+  /* 表情包备注匹配（当前聊天或全局表情包库均支持） */
+  var mSt = s.match(/^「([^」]+)」$/);
+  if(mSt && mSt[1].trim()){
+    var stObj = findStickerByRemark(mSt[1].trim());
+    if(stObj){
+      return {
+        who: "bot",
+        wxType: "sticker",
+        img: stObj.url,
+        stickerRemark: stObj.remark,
+        text: "「" + stObj.remark + "」",
+        time: Date.now(),
+        _recall: recall,
+        _botPat: botPatTriggered
+      };
+    }
+  }
+
   /* WeChat 美化专属富媒体解析 */
   if(isWeChatTheme(chat)){
-    var mSt = s.match(/^「([^」]+)」$/);
-    if(mSt && mSt[1].trim()){
-      var stObj = findStickerByRemark(mSt[1].trim());
-      if(stObj){
-        return {
-          who: "bot",
-          wxType: "sticker",
-          img: stObj.url,
-          stickerRemark: stObj.remark,
-          text: "「" + stObj.remark + "」",
-          time: Date.now(),
-          _recall: recall,
-          _botPat: botPatTriggered
-        };
-      }
-    }
-
     var mVoice = s.match(/^(\d+)\s*秒\s*语音消息\s*[：:]\s*([\s\S]+)$/);
     if(mVoice && mVoice[2].trim()){
       var secNum = Math.max(1, Math.min(60, parseInt(mVoice[1], 10) || 3));
@@ -8159,6 +8242,7 @@ function collectGlobalPanelToDB(){
 }
 
 $("meSettingsOpenBtn").onclick = function(){
+  resetFoldCards(false);
   syncGlobalPanelFromDB();
   showView("globalSettingsView", "enter");
 };
@@ -8277,6 +8361,11 @@ $("importFile").onchange = function(){
     }catch(err){}
   };
   reader.readAsText(f, "utf-8");
+};
+
+$("sSoftReload").onclick = function(){
+  collectGlobalPanelToDB();
+  window.location.reload();
 };
 
 $("sHardReload").onclick = function(){
@@ -8661,11 +8750,12 @@ function applyAppTheme(){
 }
 applyAppTheme();
 
+bindFoldCards();
+resetFoldCards(false);
 bindScrollMotion();
 bindKeyboardScrollBehavior();
 switchMainTab("chats");
 </script>
 </body>
 </html>
-
 
