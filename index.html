@@ -130,6 +130,11 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 }
 .wx-chat-row.pinned .wx-unread-dot{border-color:var(--pinned)}
 .wx-chat-row.unread .wx-unread-dot{display:block}
+.wx-chat-row.unread .wx-unread-dot.num{
+  display:flex;align-items:center;justify-content:center;
+  top:-7px;right:-7px;width:auto;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;
+  border-radius:10px;font-size:12px;line-height:1;font-weight:500;color:#fff;letter-spacing:0
+}
 
 .wx-chat-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .wx-chat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -798,6 +803,11 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 .p-card input:focus,.p-card select:focus,.p-card textarea:focus{border-color:var(--blue)}
 .p-card textarea{min-height:88px;resize:vertical;line-height:1.48}
 .p-card textarea.cot-area{min-height:210px;font-size:13px}
+.extra-wrap{display:flex;flex-direction:column;gap:8px}
+.extra-item{background:#121212;border:1px solid #2c2c2e;border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
+.extra-item-top{display:flex;align-items:center;gap:8px}
+.extra-item-top input{flex:1;min-width:0}
+.extra-item textarea{min-height:76px !important;background:#0b0b0b !important}
 
 .fold-entry-card{
   background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -1702,6 +1712,14 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
               <span>对方的人设</span>
               <textarea id="pCharPersona" placeholder=""></textarea>
             </label>
+            <div class="extra-wrap">
+              <div class="p-card-hd">
+                <span>其他要求</span>
+                <button type="button" class="btn xs sec" id="pAddExtraBtn">＋ 添加</button>
+              </div>
+              <div id="pExtraList"></div>
+              <div class="status-tip">每一条都会单独写进提示词，标题可留空；点右上角「保存」生效</div>
+            </div>
             <label>
               <span>对方拍一拍后缀</span>
               <input type="text" id="pCharPatSuffix" placeholder="">
@@ -1850,7 +1868,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
       <div class="wx-pull-bg">继续下拉</div>
       <div class="wx-scroll-inner page-scroll-body">
         <div class="fold-entry-card" id="foldApiCotToggle">
-          <span class="fold-entry-title">API 和思维链</span>
+          <span class="fold-entry-title">API</span>
           <span class="fold-entry-right"><span id="foldApiCotArrow">›</span></span>
         </div>
         <div class="fold-section-body" id="foldApiCotBody">
@@ -1899,7 +1917,13 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
               <div class="status-tip" id="model2Status"></div>
             </label>
           </div>
+        </div>
 
+        <div class="fold-entry-card" id="foldCotToggle">
+          <span class="fold-entry-title">思维链</span>
+          <span class="fold-entry-right"><span id="foldCotArrow">›</span></span>
+        </div>
+        <div class="fold-section-body" id="foldCotBody">
           <div class="p-card">
             <div class="p-card-hd">
               <span>思维链编辑</span>
@@ -1913,6 +1937,10 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
               <span>显示思维链</span>
               <div class="circle-chk on" id="showCotChk">✓</div>
             </div>
+          </div>
+
+          <div class="p-card">
+            <div class="p-card-hd"><span>发送设置</span></div>
             <div class="toggle-row" id="sendTimeToggle" role="checkbox" aria-checked="true" tabindex="0">
               <span>发送当前时间</span>
               <div class="circle-chk on" id="sendTimeChk">✓</div>
@@ -1941,6 +1969,11 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
                 <span class="wx-arrow">›</span>
               </div>
             </div>
+            <div class="toggle-row" id="momLikeViewToggle" role="checkbox" aria-checked="false" tabindex="0">
+              <span>允许他人查看你朋友圈的点赞和评论</span>
+              <div class="circle-chk" id="momLikeViewChk"></div>
+            </div>
+            <div class="status-tip">默认关闭：角色看不到你朋友圈下的点赞和评论</div>
           </div>
         </div>
 
@@ -2334,6 +2367,18 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
   </div>
 </div>
 
+<!-- 总结错误弹窗 -->
+<div id="sumErrModal" class="modal-mask center">
+  <div class="center-box">
+    <h3>总结错误</h3>
+    <div class="status-tip" id="sumErrWho"></div>
+    <textarea id="sumErrDetail" readonly style="min-height:130px"></textarea>
+    <div class="edit-actions">
+      <button type="button" class="btn sm" id="sumErrOk">知道了</button>
+    </div>
+  </div>
+</div>
+
 <!-- 相册多选表情包批量备注弹窗 -->
 <div id="wxStickerBatchModal" class="modal-mask center">
   <div class="center-box">
@@ -2541,9 +2586,11 @@ function makeChat(title, name){
     theme: (typeof DB !== "undefined" && DB.appTheme === "iTextStories") ? "iTextStories" : "WeChat",
     pinned: false,
     unread: false,
+    unreadCount: 0,
     muted: false,
     hiddenInList: false,
     charPersona: "",
+    extraReqs: [],
     charPatSuffix: "",
     patInitialized: false,
     addedAt: Date.now(),
@@ -2597,6 +2644,7 @@ var DB = {
   momentsCover: "",
   momentsVisibility: "全部",
   momentsVisibilitySetByUser: false,
+  momentsAllowLikeView: false,
   momentsPosts: [],
   tags: [],
   appTheme: "WeChat",
@@ -2651,6 +2699,7 @@ function ensureSumDefaults(){
   if(["全部", "最近半年", "最近一个月", "最近三天"].indexOf(DB.momentsVisibility) === -1){
     DB.momentsVisibility = "全部";
   }
+  if(typeof DB.momentsAllowLikeView !== "boolean") DB.momentsAllowLikeView = false;
   if(typeof DB.momentsVisibilitySetByUser !== "boolean"){
     DB.momentsVisibilitySetByUser = false;
   }
@@ -2689,6 +2738,8 @@ function ensureSumDefaults(){
       if(typeof c.patInitialized !== "boolean") c.patInitialized = false;
       if(typeof c.pinned !== "boolean") c.pinned = false;
       if(typeof c.unread !== "boolean") c.unread = false;
+      if(typeof c.unreadCount !== "number" || c.unreadCount < 0) c.unreadCount = 0;
+      if(!Array.isArray(c.extraReqs)) c.extraReqs = [];
       if(typeof c.muted !== "boolean") c.muted = false;
       if(typeof c.hiddenInList !== "boolean") c.hiddenInList = false;
       if(!Array.isArray(c.tagIds)) c.tagIds = [];
@@ -2750,7 +2801,26 @@ function curChat(){
 
 var $ = function(i){return document.getElementById(i);};
 var box = $("msgs");
-var sending = false;
+/* 每个聊天各自的请求状态：{abort, stopped, retryHint}，A 在输入时切到 B，互不干扰 */
+var inflight = {};
+/* sending = 「当前打开的这个聊天」是否正在等模型回复 */
+Object.defineProperty(window, "sending", {
+  get: function(){ return !!(DB && inflight[DB.activeId]); },
+  set: function(){},
+  configurable: true
+});
+/* 是否正停留在聊天室里（包含聊天室的二级页面）；回到主界面就算「不在这个聊天」 */
+var chatRoomOpen = false;
+function isViewingChat(chat){
+  return !!(chat && chatRoomOpen && DB.activeId === chat.id);
+}
+function chatStopped(chat){
+  var st = chat && inflight[chat.id];
+  return !!(st && st.stopped);
+}
+function refreshChatListIfVisible(){
+  if(activeViewId === "mainView" && typeof renderWxChatList === "function") renderWxChatList();
+}
 
 var activeViewId = "mainView";
 
@@ -2760,6 +2830,8 @@ function showView(targetId, direction){
   var prevEl = $(activeViewId);
   var nextEl = $(targetId);
   if(!nextEl) return;
+  if(targetId === "mainView") chatRoomOpen = false;
+  else if(targetId === "chatView") chatRoomOpen = true;
 
   document.querySelectorAll(".view").forEach(function(v){
     v.classList.remove("active", "enter-rtl", "exit-ltr");
@@ -2908,6 +2980,7 @@ function attachUniversalPullBounce(scrollEl, opts){
 function bindFoldCards(){
   var foldMap = [
     ["foldApiCotToggle", "foldApiCotBody", "foldApiCotArrow"],
+    ["foldCotToggle", "foldCotBody", "foldCotArrow"],
     ["foldMomentsToggle", "foldMomentsBody", "foldMomentsArrow"],
     ["foldPersonaToggle", "foldPersonaBody", "foldPersonaArrow"],
     ["foldSummaryToggle", "foldSummaryBody", "foldSummaryArrow"]
@@ -2928,6 +3001,7 @@ function bindFoldCards(){
 function resetFoldCards(defaultOpen){
   var foldMap = [
     ["foldApiCotBody", "foldApiCotArrow"],
+    ["foldCotBody", "foldCotArrow"],
     ["foldMomentsBody", "foldMomentsArrow"],
     ["foldPersonaBody", "foldPersonaArrow"],
     ["foldSummaryBody", "foldSummaryArrow"]
@@ -3103,15 +3177,18 @@ function applyChatThemeUI(chat){
 function openChatRoom(chatId){
   if(multiMode) exitMultiMode();
   if(pendingBatchChatId && pendingBatchChatId !== chatId){
-    clearSendWait();
+    flushPendingBatch();   // 上一个聊天还在等待发送的消息，直接发出去，不要丢
   }
   DB.activeId = chatId;
   var chat = curChat();
   chat.unread = false;
+  chat.unreadCount = 0;
   chat.hiddenInList = false;
   saveDB();
   applyChatBackground(chat);
   applyChatThemeUI(chat);
+  updateTitleText();
+  refreshStopButtons();
   showView("chatView", "enter");
   redraw();
   scrollToBottom();
@@ -3221,6 +3298,7 @@ $("clActRead").onclick = function(){
   var c = DB.chats.find(function(x){return x.id === cid;});
   if(!c) return;
   c.unread = !c.unread;
+  if(!c.unread) c.unreadCount = 0;
   saveDB();
   renderWxChatList();
 };
@@ -3243,6 +3321,7 @@ $("clActDelChat").onclick = function(){
   if(pendingBatchChatId === c.id) clearSendWait();
   c.msgs = [];
   c.unread = false;
+  c.unreadCount = 0;
   c.hiddenInList = true;
   saveDB();
   renderWxChatList();
@@ -3259,6 +3338,7 @@ $("clActDelMemory").onclick = function(){
   c.summary = "";
   c.roundCount = 0;
   c.unread = false;
+  c.unreadCount = 0;
   c.hiddenInList = true;
   saveDB();
   renderWxChatList();
@@ -3372,6 +3452,11 @@ function renderWxChatList(){
 
     var dot = document.createElement("div");
     dot.className = "wx-unread-dot";
+    var ucnt = c.unreadCount || 0;
+    if(c.unread && ucnt > 0 && !c.muted){
+      dot.className = "wx-unread-dot num";
+      dot.textContent = ucnt > 30 ? "..." : String(ucnt);   // 超过 30 条用 ... 代替
+    }
 
     avWrap.appendChild(av);
     avWrap.appendChild(dot);
@@ -3399,7 +3484,7 @@ function renderWxChatList(){
 
     var sub = document.createElement("div");
     sub.className = "wx-chat-sub";
-    sub.textContent = getMsgPreviewText(last);
+    sub.textContent = (last && !last.recalled && last.wxType === "sticker") ? "[动画表情]" : getMsgPreviewText(last);
 
     var muteSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     muteSvg.setAttribute("viewBox", "0 0 24 24");
@@ -3901,8 +3986,56 @@ Array.prototype.forEach.call(document.querySelectorAll(".sr-quick-btn"), functio
   };
 });
 
+function buildExtraRow(it){
+  it = it || {};
+  var row = document.createElement("div");
+  row.className = "extra-item";
+  var top = document.createElement("div");
+  top.className = "extra-item-top";
+  var ti = document.createElement("input");
+  ti.type = "text";
+  ti.className = "extra-title";
+  ti.placeholder = "标题（选填，如：说话习惯）";
+  ti.value = it.title || "";
+  var del = document.createElement("button");
+  del.type = "button";
+  del.className = "btn xs sec";
+  del.textContent = "删除";
+  del.onclick = function(){ row.remove(); };
+  top.appendChild(ti);
+  top.appendChild(del);
+  var ta = document.createElement("textarea");
+  ta.className = "extra-content";
+  ta.placeholder = "填写要求内容…";
+  ta.value = it.content || "";
+  row.appendChild(top);
+  row.appendChild(ta);
+  return row;
+}
+function renderExtraReqs(list){
+  var wrap = $("pExtraList");
+  if(!wrap) return;
+  wrap.innerHTML = "";
+  (list || []).forEach(function(it){ wrap.appendChild(buildExtraRow(it)); });
+}
+function collectExtraReqs(){
+  var out = [];
+  document.querySelectorAll("#pExtraList .extra-item").forEach(function(r){
+    var t = r.querySelector(".extra-title").value.trim();
+    var c = r.querySelector(".extra-content").value.trim();
+    if(t || c) out.push({id: "x_" + Date.now() + "_" + out.length, title: t, content: c});
+  });
+  return out;
+}
+$("pAddExtraBtn").onclick = function(){
+  var row = buildExtraRow({});
+  $("pExtraList").appendChild(row);
+  row.querySelector(".extra-content").focus();
+};
+
 function fillPersonaView(){
   var chat = curChat();
+  renderExtraReqs(chat.extraReqs);
   $("pChatTitle").value = chat.title || "";
   $("pCharName").value = chat.name || "";
   $("pCharId").value = chat.charId || "";
@@ -3919,6 +4052,7 @@ function savePersonaFields(){
   chat.name = n || chat.name || "对方";
   chat.charId = $("pCharId").value.trim();
   chat.charPersona = $("pCharPersona").value;
+  chat.extraReqs = collectExtraReqs();
   var suf = $("pCharPatSuffix").value.trim();
   chat.charPatSuffix = suf;
   if(suf) chat.patInitialized = true;
@@ -5233,8 +5367,10 @@ function notifyAiAboutUserMoment(post){
     "用户发布朋友圈是否查看:\n" +
     "  朋友圈内容: " + (post.content || post.textImg || "（无文字）") + "\n" +
     "   朋友圈图片: " + (hasImg ? ("有（共" + post.imgs.length + "张）") : (post.textImg ? ("文字图：" + post.textImg) : "无")) + "\n" +
-    "    点赞量: " + (post.likeCount || likesArr.length || 0) + "\n" +
-    "       评论: " + (cmtsArr.length ? cmtsArr.map(function(c){return c.who + "：" + c.text;}).join("；") : "暂无") + "\n" +
+    (DB.momentsAllowLikeView
+      ? ("    点赞量: " + (post.likeCount || likesArr.length || 0) + "\n" +
+         "       评论: " + (cmtsArr.length ? cmtsArr.map(function(c){return c.who + "：" + c.text;}).join("；") : "暂无") + "\n")
+      : "（你看不到这条朋友圈下的点赞和评论）\n") +
     "是否点赞？是/否\n" +
     "是否评论？是/否\n" +
     "是则按照以下格式发布评论，否则回复否\n" +
@@ -5387,7 +5523,7 @@ function scheduleNoTypingGraceTimer(){
   if(!pendingBatch.length) return;
   noTypingGraceTimer = setTimeout(function(){
     noTypingGraceTimer = null;
-    if(!pendingBatch.length || sending) return;
+    if(!pendingBatch.length || inflight[pendingBatchChatId]) return;
     var activeInput = (document.activeElement === $("wxIn") || document.activeElement === $("in"))
       ? document.activeElement
       : null;
@@ -5467,7 +5603,7 @@ function startOrRestartSendWait(chat, delaySec){
 function updateTitleText(){
   var t = $("title");
   if(!t) return;
-  if(typingOn){
+  if(inflight[DB.activeId]){
     t.textContent = "对方正在输入中...";
   }else if(sendWaitPaused && pendingBatch.length > 0){
     t.textContent = "已暂停发送（点击此处发送）";
@@ -5482,7 +5618,7 @@ $("title").style.pointerEvents = "auto";
 $("title").style.cursor = "pointer";
 $("title").onclick = function(e){
   e.stopPropagation();
-  if(sending && typingOn){
+  if(sending){
     stopGeneration();
     return;
   }
@@ -5890,7 +6026,7 @@ $("wxSendBtn").onclick = function(){
 function queueUserMessageForAI(displayMsgObj, aiPayloadText){
   var chat = curChat();
   if(pendingBatchChatId && pendingBatchChatId !== chat.id){
-    clearSendWait();
+    flushPendingBatch();
   }
   displayMsgObj.aiText = aiPayloadText;
   if(pendingQuote && pendingQuote.chatId === chat.id){
@@ -6885,13 +7021,19 @@ function redrawKeepScroll(){
   if(!nearBottom) box.scrollTop = top;
 }
 
-function add(m){
+function add(m, chatArg){
   if(typeof m.time !== "number") m.time = Date.now();
-  var chat = curChat();
+  var chat = chatArg || curChat();
   chat.hiddenInList = false;
   chat.msgs.push(m);
+  var viewing = isViewingChat(chat);
+  if(!viewing && m.who === "bot"){
+    chat.unread = true;
+    chat.unreadCount = (chat.unreadCount || 0) + 1;
+  }
   saveDB();
-  redraw();
+  if(viewing) redraw();
+  else refreshChatListIfVisible();
 }
 
 function normalizeBase(rawUrl){
@@ -6972,6 +7114,11 @@ function buildSystemPrompt(chat){
   if(chat.charPersona && chat.charPersona.trim()){
     parts.push("【对方人设】\n" + chat.charPersona.trim());
   }
+  (chat.extraReqs || []).forEach(function(it){
+    if(!it || !(it.content || "").trim()) return;
+    var tt = (it.title || "").trim();
+    parts.push("【其他要求" + (tt ? "：" + tt : "") + "】\n" + it.content.trim());
+  });
 
   var userNetName = (DB.myName || "用户").trim();
   var userGender = (DB.myGender || "").trim();
@@ -7026,6 +7173,9 @@ function buildSystemPrompt(chat){
   }else if(!needId && !needSign){
     chat.idDone = true;
   }
+  special.push(DB.momentsAllowLikeView
+    ? "【朋友圈互动可见性】用户允许你查看ta朋友圈下的点赞和评论。"
+    : "【朋友圈互动可见性】你看不到用户朋友圈下的点赞和评论（用户未开放），不要提及、猜测或评价别人给用户朋友圈的点赞和评论。");
   if(hideMine(chat)){
     special.push("【朋友权限】用户设置了不让你查看ta的朋友圈，你看不到用户的朋友圈，不要对用户的朋友圈点赞或评论。");
   }
@@ -7111,7 +7261,8 @@ function buildSystemPrompt(chat){
       ? "\n10. 想发表情包时，单独一行只写「备注」（备注必须来自【表情包】列表，例如「" + (function(){ var f = (DB.stickers || []).find(function(x){ return x && x.url && (x.remark || "").trim(); }); return f ? f.remark.trim() : ""; })() + "」），不要写“表情包：”“[表情包]”之类的前缀，也不要在同一行附加其他文字。"
       : "")
   );
-  if(retryHint) parts.push(retryHint);
+  var rh = inflight[chat.id] && inflight[chat.id].retryHint;
+  if(rh) parts.push(rh);
   return parts.join("\n\n");
 }
 
@@ -7122,8 +7273,6 @@ function getFinish(data){
   }catch(e){}
   return "";
 }
-
-var retryHint = "";
 
 function extractReplyPayload(data){
   var thoughtText = "";
@@ -7373,7 +7522,7 @@ function requestChatReply(chat, userText, opts){
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify(payload)
-  }, 45000, function(c){ activeAbort = c; }).then(function(res){
+  }, 45000, function(c){ if(inflight[chat.id]) inflight[chat.id].abort = c; }).then(function(res){
     return res.text().then(function(txt){
       if(!res.ok){
         throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
@@ -7390,7 +7539,7 @@ function requestChatReply(chat, userText, opts){
     if(extracted.text || extracted.thought) return extracted;
     throw new Error("接口返回为空，请检查模型名或反代日志");
   }).catch(function(err){
-    if(userStopped){
+    if(chatStopped(chat)){
       var se = new Error("已停止生成");
       se.code = "STOPPED";
       throw se;
@@ -7631,21 +7780,21 @@ function makeBotItem(line, chat){
   return item;
 }
 
-function addBot(item){
+function addBot(item, chatArg){
   if(!item) return;
   var willRecall = !!item._recall;
   var alsoBotPat = !!item._botPat;
   delete item._recall;
   delete item._botPat;
-  var chat = curChat();
-  add(item);
+  var chat = chatArg || curChat();
+  add(item, chat);
   if(alsoBotPat && item.who === "bot"){
     add({
       who: "sys",
       recalled: true,
       text: buildBotPatUserText(chat.name || "对方"),
       time: Date.now()
-    });
+    }, chat);
   }
   if(willRecall){
     var name = chat.name || "对方";
@@ -7654,7 +7803,8 @@ function addBot(item){
       item.text = "“" + name + "”撤回了一条消息";
       item.recalled = true;
       saveDB();
-      redrawKeepScroll();
+      if(isViewingChat(chat)) redrawKeepScroll();
+      else refreshChatListIfVisible();
     }, 1500 + Math.floor(Math.random() * 1000));
   }
 }
@@ -7679,6 +7829,15 @@ function setSumStatus(text, cls){
   el.className = "status-tip" + (cls ? " " + cls : "");
 }
 
+function showSummaryError(chat, detail){
+  var who = $("sumErrWho"), box = $("sumErrDetail");
+  if(!who || !box) return;
+  who.textContent = "与「" + ((chat && (chat.name || chat.title)) || "对方") + "」的前情总结失败了，API 返回的错误如下：";
+  box.value = detail || "未知错误";
+  $("sumErrModal").classList.add("on");
+}
+$("sumErrOk").onclick = function(){ $("sumErrModal").classList.remove("on"); };
+
 function summarizeChat(chat){
   if(sumBusy) return Promise.reject(new Error("正在总结中"));
 
@@ -7686,7 +7845,12 @@ function summarizeChat(chat){
   var base = normalizeBase(useSub ? DB.api2Url : DB.apiUrl);
   var apiKey = ((useSub ? DB.api2Key : DB.apiKey) || "").trim();
   var model = ((useSub ? DB.api2Model : DB.apiModel) || "").trim().replace(/^models\//, "");
-  if(!base || !model) return Promise.reject(new Error("请先在「我 -> 设置」中设置 API 链接和模型"));
+  if(!base || !model){
+    var e0 = new Error("请先在「我 -> 设置」中设置 API 链接和模型");
+    showSummaryError(chat, e0.message);
+    return Promise.reject(e0);
+  }
+  var apiLabel = useSub ? "副 API" : "主 API";
 
   var msgs = chat.msgs, start = 0, meCount = 0, i;
   for(i = msgs.length - 1; i >= 0; i--){
@@ -7734,13 +7898,25 @@ function summarizeChat(chat){
     body: JSON.stringify(payload)
   }, 90000).then(function(res){
     return res.text().then(function(txt){
-      if(!res.ok) throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
-      try{ return JSON.parse(txt); }catch(e){ throw new Error("响应解析失败：" + txt.slice(0, 100)); }
+      if(!res.ok){
+        var he = new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
+        he.detail = "HTTP " + res.status + "\n" + txt.slice(0, 1500);
+        throw he;
+      }
+      try{ return JSON.parse(txt); }catch(e){
+        var pe = new Error("响应解析失败：" + txt.slice(0, 100));
+        pe.detail = "响应不是有效 JSON：\n" + txt.slice(0, 1500);
+        throw pe;
+      }
     });
   }).then(function(data){
     var ex = extractReplyPayload(data);
     var text = parseThinkAndLines({thought: "", text: ex.text}, chat).lines.join("\n").trim();
-    if(!text) throw new Error("接口返回为空");
+    if(!text){
+      var ee = new Error("接口返回为空");
+      ee.detail = "接口返回为空（没有可用的总结正文）。结束原因：" + (getFinish(data) || "无") + "\n" + JSON.stringify(data).slice(0, 800);
+      throw ee;
+    }
     var d = new Date();
     var stamp = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
     var entry = "【" + (first ? "第一人称" : "第三人称") + " " + stamp + "】\n" + text;
@@ -7752,6 +7928,8 @@ function summarizeChat(chat){
   }).catch(function(err){
     var msg = (err && err.name === "AbortError") ? "总结超时" : (err && err.message ? err.message : "总结失败");
     setSumStatus("总结失败：" + msg, "err");
+    var detail = (err && err.detail) ? err.detail : ((err && err.name === "AbortError") ? "总结超时（90秒无响应）" : msg);
+    showSummaryError(chat, "[" + apiLabel + " · " + model + "]\n" + detail);
     throw err;
   }).finally(function(){
     sumBusy = false;
@@ -7816,8 +7994,6 @@ $("sumNowBtn").onclick = function(){
 };
 
 var typingOn = false;
-var activeAbort = null;   // 当前这次请求的 AbortController
-var userStopped = false;  // 用户是否手动点了停止
 
 function showMiniToast(text){
   var old = document.getElementById("miniToast");
@@ -7832,10 +8008,11 @@ function showMiniToast(text){
 
 /* 强制停止：和酒馆一样，生成中点发送键 / 点顶部「对方正在输入中...」即可中断 */
 function stopGeneration(){
-  if(!sending) return false;
-  userStopped = true;
-  if(activeAbort){
-    try{ activeAbort.abort(); }catch(e){}
+  var st = inflight[DB.activeId];
+  if(!st) return false;
+  st.stopped = true;
+  if(st.abort){
+    try{ st.abort.abort(); }catch(e){}
   }
   return true;
 }
@@ -7889,7 +8066,7 @@ function requestChatReplyStream(chat, userText, onLine){
   var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse" +
             (apiKey ? "&key=" + encodeURIComponent(apiKey) : "");
   var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  activeAbort = controller;
+  if(inflight[chat.id]) inflight[chat.id].abort = controller;
   var idle = null;
   function bump(){
     if(!controller) return;
@@ -7987,7 +8164,7 @@ function requestChatReplyStream(chat, userText, onLine){
     }
   }).catch(function(err){
     clearTimeout(idle);
-    if(userStopped){
+    if(chatStopped(chat)){
       var se = new Error("已停止生成");
       se.code = "STOPPED";
       throw se;
@@ -8001,9 +8178,9 @@ function runReply(chat, t, opts){
   if(chat && chat.isSelf) return;
   opts = opts || {};
   var silent = !!opts.silentUserMsg;
-  sending = true;
-  userStopped = false;
-  activeAbort = null;
+  if(inflight[chat.id]) return Promise.resolve();
+  var st = {abort: null, stopped: false, retryHint: ""};
+  inflight[chat.id] = st;
   setTyping(true);
   var attempt = 0;
 
@@ -8011,10 +8188,15 @@ function runReply(chat, t, opts){
     var job;
     if(DB.stream){
       job = requestChatReplyStream(chat, t, function(item){
-        if(!silent) addBot(item);
+        if(!silent && !st.stopped) addBot(item, chat);
       });
     }else{
       job = requestChatReply(chat, t, opts).then(function(rawObj){
+        if(st.stopped){
+          var se = new Error("已停止生成");
+          se.code = "STOPPED";
+          throw se;
+        }
         var parsed = parseThinkAndLines(rawObj, chat);
         var finalThink = parsed.think || (DB.cotPrompt && DB.cotPrompt.trim() ? DB.cotPrompt.trim() : DEFAULT_COT);
         if(!parsed.lines.length){
@@ -8030,16 +8212,16 @@ function runReply(chat, t, opts){
           var msgItem = makeBotItem(line, chat);
           if(msgItem && !silent){
             if(sentCount === 0) msgItem.think = finalThink;
-            addBot(msgItem);
+            addBot(msgItem, chat);
             sentCount++;
           }
         });
       });
     }
     return job.catch(function(err){
-      if(!silent && !userStopped && err && err.code === "NO_BODY" && attempt < 2){
+      if(!silent && !st.stopped && err && err.code === "NO_BODY" && attempt < 2){
         attempt++;
-        retryHint = "【注意】你上一次回复只输出了思维链，没有输出正文。这一次必须在 </think> 之后另起一行，输出至少一条正式聊天消息，不能只输出思维链。";
+        st.retryHint = "【注意】你上一次回复只输出了思维链，没有输出正文。这一次必须在 </think> 之后另起一行，输出至少一条正式聊天消息，不能只输出思维链。";
         return once();
       }
       throw err;
@@ -8058,15 +8240,12 @@ function runReply(chat, t, opts){
         text: "（模型连续几次只输出了思维链，没有正文" + (err.finish ? "，结束原因：" + err.finish : "") + "。长按这条消息点“重生”可以再试一次）",
         think: err.think,
         time: Date.now()
-      });
+      }, chat);
     }else{
-      add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败"), time: Date.now()});
+      add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败"), time: Date.now()}, chat);
     }
   }).finally(function(){
-    retryHint = "";
-    sending = false;
-    activeAbort = null;
-    userStopped = false;
+    if(inflight[chat.id] === st) delete inflight[chat.id];
     setTyping(false);
     if((chat.roundCount || 0) >= SUM_EVERY && !sumBusy){
       summarizeChat(chat).catch(function(){});
@@ -8180,6 +8359,21 @@ function syncSendTimeUI(){
 $("sendTimeToggle").onclick = function(){
   DB.sendRealTime = !DB.sendRealTime;
   syncSendTimeUI();
+  saveDB();
+};
+
+function syncMomLikeViewUI(){
+  var chk = $("momLikeViewChk");
+  var row = $("momLikeViewToggle");
+  if(!chk || !row) return;
+  var on = !!DB.momentsAllowLikeView;
+  chk.classList.toggle("on", on);
+  chk.textContent = on ? "✓" : "";
+  row.setAttribute("aria-checked", on ? "true" : "false");
+}
+$("momLikeViewToggle").onclick = function(){
+  DB.momentsAllowLikeView = !DB.momentsAllowLikeView;
+  syncMomLikeViewUI();
   saveDB();
 };
 
@@ -8369,6 +8563,7 @@ function syncGlobalPanelFromDB(){
   syncShowCotUI();
   syncSendTimeUI();
   syncStreamUI();
+  syncMomLikeViewUI();
   syncModelSelectUI();
   syncModel2SelectUI();
   syncMomentsVisibilityUI();
@@ -8440,7 +8635,7 @@ $("sExport").onclick = function(){
 function applyPartialImport(payload){
   var updatedSections = [];
   var globalKeys = [
-    "myName", "myId", "myGender", "myRegion", "mySignature", "myPatSuffix", "myAvatar", "momentsCover", "momentsVisibility", "momentsVisibilitySetByUser", "momentsPosts", "userPersonas", "favorites", "stickers", "stickerCategories",
+    "myName", "myId", "myGender", "myRegion", "mySignature", "myPatSuffix", "myAvatar", "momentsCover", "momentsVisibility", "momentsVisibilitySetByUser", "momentsAllowLikeView", "momentsPosts", "userPersonas", "favorites", "stickers", "stickerCategories",
     "apiUrl", "apiKey", "apiModel", "models",
     "api2Url", "api2Key", "api2Model", "api2Models",
     "userPersona", "showCot", "sendRealTime", "stream",
