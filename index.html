@@ -5482,6 +5482,10 @@ $("title").style.pointerEvents = "auto";
 $("title").style.cursor = "pointer";
 $("title").onclick = function(e){
   e.stopPropagation();
+  if(sending && typingOn){
+    stopGeneration();
+    return;
+  }
   if(sendWaitPaused && pendingBatch.length > 0 && !sending){
     flushPendingBatch();
   }
@@ -5617,10 +5621,7 @@ function openMsgMenu(index, bubbleEl){
   activeMenuIndex = index;
 
   $("actEdit").style.display = (m.img || m.wxType) ? "none" : "inline-block";
-  var canRegen = !sending && sendWaitLeft <= 0 && !sendWaitPaused && m.who !== "me";
-  for(var k = index; canRegen && k < chat.msgs.length; k++){
-    if(chat.msgs[k].who === "me") canRegen = false;
-  }
+  var canRegen = !sending && sendWaitLeft <= 0 && !sendWaitPaused && !!getRegenPlan(chat, index);
   $("actRegen").style.display = canRegen ? "inline-block" : "none";
 
   var mask = $("msgMenuMask");
@@ -5649,21 +5650,42 @@ $("msgMenuMask").onclick = function(e){
   if(e.target === $("msgMenuMask")) closeMsgMenu();
 };
 
+/* 重生方案：
+   - 长按对方消息：删掉这一轮对方的回复，重新生成
+   - 长按用户自己的消息：保留用户消息，删掉它后面（空回/报错/旧回复），直接让模型重新回，不用再发一次 */
+function getRegenPlan(chat, idx){
+  var msgs = chat.msgs;
+  var m = msgs[idx];
+  if(!m) return null;
+  var s, u;
+  if(m.who === "me"){
+    u = idx;
+    while(u + 1 < msgs.length && msgs[u + 1].who === "me") u++;
+    s = u + 1;
+  }else{
+    s = idx;
+    while(s > 0 && msgs[s - 1].who !== "me") s--;
+    u = s - 1;
+  }
+  for(var k = s; k < msgs.length; k++){
+    if(msgs[k].who === "me") return null;
+  }
+  while(u >= 0 && !(msgs[u].who === "me" && (msgs[u].aiText || msgs[u].text))) u--;
+  if(u < 0) return null;
+  return {cut: s, userText: msgs[u].aiText || msgs[u].text};
+}
+
 $("actRegen").onclick = function(){
   var idx = activeMenuIndex;
   closeMsgMenu();
   if(idx < 0 || sending) return;
   var chat = curChat();
-  var s = idx;
-  while(s > 0 && chat.msgs[s - 1].who !== "me") s--;
-  var u = s - 1;
-  while(u >= 0 && !(chat.msgs[u].who === "me" && (chat.msgs[u].aiText || chat.msgs[u].text))) u--;
-  if(u < 0) return;
-  var userText = chat.msgs[u].aiText || chat.msgs[u].text;
-  chat.msgs.splice(s);
+  var plan = getRegenPlan(chat, idx);
+  if(!plan) return;
+  chat.msgs.splice(plan.cut);
   saveDB();
   redraw();
-  runReply(chat, userText);
+  runReply(chat, plan.userText);
 };
 
 $("actEdit").onclick = function(){
@@ -5845,7 +5867,7 @@ $("wxPlusPanelBtn").onclick = function(){
 
 function updateWxSendBtnState(){
   if(wxVoiceMode) return;
-  var hasVal = !!($("wxIn").value || "").trim();
+  var hasVal = !!($("wxIn").value || "").trim() || !!sending;
   $("wxSendBtn").style.display = hasVal ? "inline-block" : "none";
   $("wxPlusPanelBtn").style.display = hasVal ? "none" : "flex";
 }
@@ -5860,7 +5882,10 @@ $("wxIn").addEventListener("keydown", function(e){
     sendWxText();
   }
 });
-$("wxSendBtn").onclick = sendWxText;
+$("wxSendBtn").onclick = function(){
+  if(sending){ stopGeneration(); return; }
+  sendWxText();
+};
 
 function queueUserMessageForAI(displayMsgObj, aiPayloadText){
   var chat = curChat();
@@ -6878,12 +6903,13 @@ function normalizeBase(rawUrl){
   return u.replace(/\/+$/, "");
 }
 
-function fetchWithTimeout(url, options, timeoutMs){
+function fetchWithTimeout(url, options, timeoutMs, onController){
   var ms = timeoutMs || 25000;
   if(typeof AbortController === "undefined"){
     return fetch(url, options);
   }
   var controller = new AbortController();
+  if(typeof onController === "function") onController(controller);
   var timer = setTimeout(function(){controller.abort();}, ms);
   var opts = Object.assign({}, options || {}, {signal: controller.signal});
   return fetch(url, opts).finally(function(){clearTimeout(timer);});
@@ -7034,20 +7060,33 @@ function buildSystemPrompt(chat){
   }
 
   if(isWeChatTheme(chat)){
-    var stickerRemarks = (DB.stickers || []).map(function(s){ return s && s.remark; }).filter(Boolean);
-    var stickerPrompt = stickerRemarks.length
-      ? ("可用表情包备注列表：" + stickerRemarks.join("、") + "。若你想发送表情包，请单独一行严格输出「表情包备注」，例如：「" + stickerRemarks[0] + "」。")
-      : "若你想发送表情包，可用「表情备注」格式输出。";
+    /* 表情包：独立成段，不再放进「特殊格式」里（避免被当成"可选/可跳过"的内容） */
+    var stickerRemarks = [];
+    (DB.stickers || []).forEach(function(s0){
+      var r0 = s0 && s0.url && (s0.remark || "").trim();
+      if(r0 && stickerRemarks.indexOf(r0) === -1) stickerRemarks.push(r0);
+    });
+    if(stickerRemarks.length){
+      parts.push(
+        "【表情包】\n" +
+        "你可以像微信聊天一样发表情包。可用表情包备注列表（只能从这里选，逐字一致）：\n" +
+        stickerRemarks.join("、") + "\n" +
+        "发送格式（严格）：单独占一行，整行只写「备注」——用中文直角引号「」包住列表里的一个备注，除此之外不要有任何其他字符。\n" +
+        "✅ 正确：\n「" + stickerRemarks[0] + "」\n" +
+        "❌ 错误（都不要这样写）：表情包：" + stickerRemarks[0] + "／[表情包:" + stickerRemarks[0] + "]／【" + stickerRemarks[0] + "】／(" + stickerRemarks[0] + ")／「表情包」／「" + stickerRemarks[0] + "」哈哈（同一行不能再带别的文字）\n" +
+        "注意：「」里放的是备注本身，不是“表情包”这三个字；不要编造列表以外的备注，没有合适的就不发表情包；想配文字就另起一行单独发。\n" +
+        "（英文句子末尾附中文翻译用的「」不是表情包，两者不要混淆。）"
+      );
+    }
 
     special.push(
       "【WeChat 聊天框特殊消息规则】\n" +
       "当前用户正在使用 WeChat 聊天美化。你除了普通文字消息外，还支持以下微信特殊消息格式（每条单独占一行）：\n" +
-      "1. 表情包：" + stickerPrompt + "\n" +
-      "2. 语音格式（如需发语音）：\n xx秒 语音消息：这是一条语音消息\n" +
-      "3. 文字图（黑色正方形图片内带文字）：\n是否发送文字图？\n 是则发送以下格式，否则回否\n 文字图：文字内容\n" +
-      "4. 位置：\n是否发送位置？\n 是则根据以下规则发送，否则回否\n 位置：我所在的位置\n" +
-      "5. 红包：\n是否转红包？\n是则根据以下规则回复，否则回否\n  红包：xx元\n" +
-      "6. 转账：\n是否转账？\n是则根据以下规则回复，否则回否\n 转账：xxx元\n" +
+      "1. 语音格式（如需发语音）：\n xx秒 语音消息：这是一条语音消息\n" +
+      "2. 文字图（黑色正方形图片内带文字）：\n是否发送文字图？\n 是则发送以下格式，否则回否\n 文字图：文字内容\n" +
+      "3. 位置：\n是否发送位置？\n 是则根据以下规则发送，否则回否\n 位置：我所在的位置\n" +
+      "4. 红包：\n是否转红包？\n是则根据以下规则回复，否则回否\n  红包：xx元\n" +
+      "5. 转账：\n是否转账？\n是则根据以下规则回复，否则回否\n 转账：xxx元\n" +
       "注意：如果不需要发送文字图/位置/红包/转账，直接正常聊天即可，不需要每次都把上述判断问题抄一遍；只有当你想发送对应特殊消息时，单独一行严格写出 `xx秒 语音消息：内容`、`文字图：内容`、`位置：具体地点`、`红包：xx元` 或 `转账：xxx元`。"
     );
   }
@@ -7067,7 +7106,10 @@ function buildSystemPrompt(chat){
     "6. 撤回消息的格式：在想撤回的那条消息末尾加上【撤回】，例如：这是一条消息【撤回】。适合说错话、害羞、反悔等场景，不要滥用；被撤回的消息对方只会看到一条撤回提示。\n" +
     "7. 如果你发送的是英文句子，必须在同一行末尾用「」附上中文翻译，例如：I miss you「我想你」。中文消息不要加。\n" +
     "8. 对方发来的消息如果带有【】前缀，表示对方在引用那条消息进行回复。以上格式都写在同一行里，不要拆成多行。\n" +
-    "9. 再次强调：思维链之后一定要有正式消息，只有思维链没有正文属于错误输出。"
+    "9. 再次强调：思维链之后一定要有正式消息，只有思维链没有正文属于错误输出。" +
+    ((isWeChatTheme(chat) && (DB.stickers || []).some(function(x){ return x && x.url && (x.remark || "").trim(); }))
+      ? "\n10. 想发表情包时，单独一行只写「备注」（备注必须来自【表情包】列表，例如「" + (function(){ var f = (DB.stickers || []).find(function(x){ return x && x.url && (x.remark || "").trim(); }); return f ? f.remark.trim() : ""; })() + "」），不要写“表情包：”“[表情包]”之类的前缀，也不要在同一行附加其他文字。"
+      : "")
   );
   if(retryHint) parts.push(retryHint);
   return parts.join("\n\n");
@@ -7331,7 +7373,7 @@ function requestChatReply(chat, userText, opts){
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify(payload)
-  }, 45000).then(function(res){
+  }, 45000, function(c){ activeAbort = c; }).then(function(res){
     return res.text().then(function(txt){
       if(!res.ok){
         throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
@@ -7348,6 +7390,11 @@ function requestChatReply(chat, userText, opts){
     if(extracted.text || extracted.thought) return extracted;
     throw new Error("接口返回为空，请检查模型名或反代日志");
   }).catch(function(err){
+    if(userStopped){
+      var se = new Error("已停止生成");
+      se.code = "STOPPED";
+      throw se;
+    }
     if(err && err.name === "AbortError"){
       throw new Error("回复超时（45秒无响应）");
     }
@@ -7381,6 +7428,48 @@ function findStickerByRemark(remark){
   }) || null;
 }
 
+/* 表情包备注宽松匹配：兼容 表情包：xx / [表情包:xx] / 大小写 / 末尾标点 / 唯一的包含关系 */
+function findStickerLoose(raw){
+  if(!Array.isArray(DB.stickers)) return null;
+  var q = (raw || "").trim()
+    .replace(/^表情(?:包)?\s*[:：]\s*/, "")
+    .replace(/^[\[【（(「『"“]+/, "")
+    .replace(/[\]】）)」』"”。.!！~～\s]+$/, "")
+    .trim();
+  if(!q) return null;
+  var exact = findStickerByRemark(q);
+  if(exact) return exact;
+  var ql = q.toLowerCase();
+  var list = DB.stickers.filter(function(x){ return x && x.url && (x.remark || "").trim(); });
+  var ci = list.filter(function(x){ return x.remark.trim().toLowerCase() === ql; });
+  if(ci.length) return ci[0];
+  if(q.length >= 2){
+    var part = list.filter(function(x){
+      var r = x.remark.trim().toLowerCase();
+      return r.indexOf(ql) !== -1 || (r.length >= 2 && ql.indexOf(r) !== -1);
+    });
+    if(part.length === 1) return part[0];
+  }
+  return null;
+}
+
+/* 模型没按「备注」输出时的纠正：[表情包:xx] / 表情包：xx / 【xx】/ (xx) → 「xx」 */
+function normalizeStickerVariant(s){
+  if(!Array.isArray(DB.stickers) || !DB.stickers.length) return null;
+  var t = (s || "").trim();
+  var m = t.match(/^[\[【（(「『]?\s*表情(?:包)?\s*[:：]\s*([^\]】）)」』]+?)\s*[\]】）)」』]?\s*$/);
+  if(m){
+    var st = findStickerLoose(m[1]);
+    if(st) return "「" + st.remark + "」";
+  }
+  m = t.match(/^[\[【（(]\s*([^\]】）)]+?)\s*[\]】）)]\s*$/);
+  if(m){
+    var st2 = findStickerByRemark(m[1].trim());
+    if(st2) return "「" + st2.remark + "」";
+  }
+  return null;
+}
+
 function makeBotItem(line, chat){
   var s = (line || "").trim();
   var mIdL = s.match(/^[\s*>\-·]*ID\s*[：:]\s*(.+)$/i);
@@ -7410,6 +7499,9 @@ function makeBotItem(line, chat){
     botPatTriggered = true;
   }
 
+  var stVariant = normalizeStickerVariant(s);
+  if(stVariant) s = stVariant;
+
   s = s.replace(/\[\s*留空\s*\]/g, "").replace(/\[\s*[^\[\]]+?\s*\]/g, "").trim();
 
   if(botPatTriggered && !s){
@@ -7432,7 +7524,7 @@ function makeBotItem(line, chat){
   /* 表情包备注匹配（当前聊天或全局表情包库均支持） */
   var mSt = s.match(/^「([^」]+)」$/);
   if(mSt && mSt[1].trim()){
-    var stObj = findStickerByRemark(mSt[1].trim());
+    var stObj = findStickerLoose(mSt[1].trim());
     if(stObj){
       return {
         who: "bot",
@@ -7724,9 +7816,54 @@ $("sumNowBtn").onclick = function(){
 };
 
 var typingOn = false;
+var activeAbort = null;   // 当前这次请求的 AbortController
+var userStopped = false;  // 用户是否手动点了停止
+
+function showMiniToast(text){
+  var old = document.getElementById("miniToast");
+  if(old) old.remove();
+  var d = document.createElement("div");
+  d.id = "miniToast";
+  d.textContent = text;
+  d.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(40,40,44,.92);color:#f2f2f2;padding:8px 16px;border-radius:18px;font-size:13px;z-index:99999;pointer-events:none;";
+  document.body.appendChild(d);
+  setTimeout(function(){ if(d.parentNode) d.remove(); }, 1600);
+}
+
+/* 强制停止：和酒馆一样，生成中点发送键 / 点顶部「对方正在输入中...」即可中断 */
+function stopGeneration(){
+  if(!sending) return false;
+  userStopped = true;
+  if(activeAbort){
+    try{ activeAbort.abort(); }catch(e){}
+  }
+  return true;
+}
+
+var SEND_ICON_HTML = null;
+function refreshStopButtons(){
+  var sb = $("send");
+  if(sb){
+    if(SEND_ICON_HTML === null) SEND_ICON_HTML = sb.innerHTML;
+    if(sending){
+      sb.innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></svg>';
+      sb.setAttribute("aria-label", "停止");
+    }else{
+      sb.innerHTML = SEND_ICON_HTML;
+      sb.setAttribute("aria-label", "发送");
+    }
+  }
+  var wb = $("wxSendBtn");
+  if(wb){
+    wb.textContent = sending ? "停止" : "发送";
+    if(typeof updateWxSendBtnState === "function") updateWxSendBtnState();
+  }
+}
+
 function setTyping(on){
   typingOn = !!on;
   updateTitleText();
+  refreshStopButtons();
 }
 
 function buildGeminiBody(chat, userText){
@@ -7752,6 +7889,7 @@ function requestChatReplyStream(chat, userText, onLine){
   var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse" +
             (apiKey ? "&key=" + encodeURIComponent(apiKey) : "");
   var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  activeAbort = controller;
   var idle = null;
   function bump(){
     if(!controller) return;
@@ -7849,6 +7987,11 @@ function requestChatReplyStream(chat, userText, onLine){
     }
   }).catch(function(err){
     clearTimeout(idle);
+    if(userStopped){
+      var se = new Error("已停止生成");
+      se.code = "STOPPED";
+      throw se;
+    }
     if(err && err.name === "AbortError") throw new Error("回复超时（60秒无数据）");
     throw err;
   });
@@ -7859,6 +8002,8 @@ function runReply(chat, t, opts){
   opts = opts || {};
   var silent = !!opts.silentUserMsg;
   sending = true;
+  userStopped = false;
+  activeAbort = null;
   setTyping(true);
   var attempt = 0;
 
@@ -7892,7 +8037,7 @@ function runReply(chat, t, opts){
       });
     }
     return job.catch(function(err){
-      if(!silent && err && err.code === "NO_BODY" && attempt < 2){
+      if(!silent && !userStopped && err && err.code === "NO_BODY" && attempt < 2){
         attempt++;
         retryHint = "【注意】你上一次回复只输出了思维链，没有输出正文。这一次必须在 </think> 之后另起一行，输出至少一条正式聊天消息，不能只输出思维链。";
         return once();
@@ -7902,6 +8047,10 @@ function runReply(chat, t, opts){
   }
 
   return once().catch(function(err){
+    if(err && err.code === "STOPPED"){
+      showMiniToast("已停止生成");
+      return;
+    }
     if(silent) return;
     if(err && err.code === "NO_BODY"){
       add({
@@ -7916,6 +8065,8 @@ function runReply(chat, t, opts){
   }).finally(function(){
     retryHint = "";
     sending = false;
+    activeAbort = null;
+    userStopped = false;
     setTyping(false);
     if((chat.roundCount || 0) >= SUM_EVERY && !sumBusy){
       summarizeChat(chat).catch(function(){});
@@ -7957,7 +8108,10 @@ function send(){
   queueUserMessageForAI({who: "me", text: t, time: Date.now()}, t);
 }
 
-$("send").onclick = send;
+$("send").onclick = function(){
+  if(sending){ stopGeneration(); return; }
+  send();
+};
 $("in").addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.isComposing){
     e.preventDefault();
