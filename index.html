@@ -813,7 +813,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
   padding:16px 14px 28px;display:flex;flex-direction:column;gap:8px
 }
 
-#myProfileView,#myPersonasView,#favView,#globalSettingsView,#personaView,#momentsPrivacyView,#hisAppSelectView,#hisAppMainView,#hisSettingsView,#hisChatDetailView,#hisChatInfoView,#hisContactProfileView,#hisFriendInfoView,#hisRemarkView,#hisFriendPermView{background:var(--bg)}
+#myProfileView,#myPersonasView,#favView,#globalSettingsView,#personaView,#momentsPrivacyView,#hisAppSelectView,#hisAppMainView,#hisSettingsView,#hisChatDetailView,#hisChatInfoView,#hisContactProfileView,#hisFriendInfoView,#hisRemarkView,#hisFriendPermView,#hisFriendSettingsView,#hisTagListView{background:var(--bg)}
 
 .page-scroll-body{
   flex:1;overflow-y:auto;padding:12px 14px 28px;
@@ -1068,11 +1068,11 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 }
 .wx-fav-pin-bar:active{background:#2c2c30}
 .wx-fav-pin-ico{
-  width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;color:#9a9aa2
+  width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;color:#929292
 }
 .wx-fav-pin-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
 .wx-fav-pin-text{
-  flex:1;min-width:0;font-size:14.5px;color:#d8d8de;
+  flex:1;min-width:0;font-size:14.5px;color:#929292;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
 .fav2-card:active{background:#232327}
@@ -1287,10 +1287,11 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 }
 .mom-dots-btn{background:#262628;border:0;border-radius:6px;width:40px;height:28px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0}
 .mom-dots-btn i{display:block;width:5px;height:5px;border-radius:50%;background:#7C90A9}
-.mom-pop{position:absolute;right:46px;top:50%;transform:translateY(-50%);background:#434345;border-radius:8px;display:flex;align-items:center;z-index:20;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-.mom-pop button{background:none;border:0;color:#fff;font-size:15px;font-family:inherit;padding:9px 20px;display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
-.mom-pop button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
-.mom-pop-sep{width:1px;height:22px;background:#6a6a6e;flex:none}
+.mom-pop{position:absolute;right:40px;top:50%;transform:translateY(-50%);background:#434345;border-radius:6px;display:flex;align-items:center;z-index:20;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.mom-pop button{background:none;border:0;color:#fff;font-size:12.5px;font-family:inherit;padding:6px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.mom-pop button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+@keyframes hisSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.mom-pop-sep{width:1px;height:16px;background:#6a6a6e;flex:none}
 .mom-feed-acts{display:flex;align-items:center;gap:10px}
 .mom-act-btn{
   background:#222226;border:0;border-radius:5px;color:#9da3b0;
@@ -2674,6 +2675,9 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <h1>个人资料</h1>
+      <button type="button" class="ib" id="hisMpRefreshBtn" aria-label="刷新主页" style="color:#8a8a8f">
+        <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      </button>
     </header>
     <div class="pull-scroll" style="flex:1;display:flex;flex-direction:column">
       <div class="wx-pull-bg">继续下拉</div>
@@ -2917,6 +2921,25 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
       </div>
     </div>
   </div>
+
+  <!-- ==================== 他的朋友设置（照用户视角朋友设置，另加更换对方头像） ==================== -->
+  <div id="hisFriendSettingsView" class="view">
+    <header class="wx-header"><button type="button" class="ib back-btn" id="backFromHisFsBtn" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h1>朋友设置</h1></header>
+    <div style="flex:1;overflow-y:auto">
+      <div class="wx-group"><div class="wx-cell" id="hisFsInfoRow"><div class="wx-cell-title">设置朋友资料</div><span class="wx-arrow">›</span></div><div class="wx-cell" id="hisFsPermRow"><div class="wx-cell-title">朋友权限</div><span class="wx-arrow">›</span></div></div>
+      <div class="wx-group"><div class="wx-cell" id="hisFsBlockRow"><div class="wx-cell-title">加入黑名单</div><div class="wx-switch" id="hisFsBlockSwitch"></div></div></div>
+      <div class="wx-group"><div class="wx-cell" id="hisFsDelRow"><div class="wx-cell-title danger">删除联系人</div></div></div>
+      <div class="wx-group"><div class="wx-cell" id="hisFsAvatarRow"><div class="wx-cell-title">更换对方头像</div><div class="wx-cell-av-sm" id="hisFsAvPreview">对</div><span class="wx-arrow">›</span></div></div>
+    </div>
+  </div>
+
+  <!-- ==================== 他的通讯录标签（只读） ==================== -->
+  <div id="hisTagListView" class="view">
+    <header class="wx-header"><button type="button" class="ib back-btn" id="backFromHisTgBtn" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h1>通讯录标签</h1></header>
+    <div id="hisTgBody" style="flex:1;overflow-y:auto"></div>
+  </div>
+
+  <input type="file" id="hisPeerAvFile" accept="image/*" hidden>
 
   <!-- ==================== 16.9 「他的朋友资料」只读页（照图1） ==================== -->
   <div id="hisFriendInfoView" class="view">
@@ -3559,10 +3582,37 @@ function normalizeLoadedDB(){
   }
   if(!Array.isArray(DB.models)) DB.models = [];
   ensureSumDefaults();
+  healStickerImgs();
 }
 
+/* 表情包消息的图片在 localStorage 超容精简保存时会被清空，导致只显示「备注」文字。
+   这里按备注从表情包库里把图片找回来 */
+function healStickerImgs(){
+  try{
+    if(!Array.isArray(DB.chats) || !Array.isArray(DB.stickers)) return;
+    var map = {};
+    DB.stickers.forEach(function(st){
+      var r = st && st.url && (st.remark || "").trim();
+      if(r && !map[r]) map[r] = st.url;
+    });
+    DB.chats.forEach(function(c){
+      if(!c || !Array.isArray(c.msgs)) return;
+      c.msgs.forEach(function(m){
+        if(!m || m.wxType !== "sticker" || m.img) return;
+        var r = (m.stickerRemark || "").trim();
+        if(!r){
+          var mm = (m.text || "").match(/^[「『]([^」』]+)[」』]$/);
+          if(mm) r = mm[1].trim();
+        }
+        if(r && map[r]) m.img = map[r];
+      });
+    });
+  }catch(e){}
+}
+
+var _saveWanted = false;
 function saveDB(){
-  if(!_dbReady) return;
+  if(!_dbReady){ _saveWanted = true; return; }
   DB._savedAt = Date.now();
   var str = "";
   try{ str = JSON.stringify(DB); }catch(e){ return; }
@@ -3610,27 +3660,41 @@ function loadDB(){
     }
   }catch(e){}
   normalizeLoadedDB();
+  /* 注意：此处不再立刻写回。必须等 IndexedDB 读取比对完成(hydrateFromIdb)后才允许保存，
+     否则被清空/被精简的 localStorage 会反过来覆盖 IndexedDB 里完整的聊天记录 */
+}
+
+function finishHydrate(){
+  if(_dbReady) return;
   _dbReady = true;
-  if(lsRaw) saveDB();
+  if(_saveWanted){ _saveWanted = false; saveDB(); } else { saveDB(); }
+  try{
+    if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  }catch(e){}
 }
 
 function hydrateFromIdb(){
+  /* 兜底：IndexedDB 迟迟无响应时也要放行保存 */
+  setTimeout(function(){ finishHydrate(); }, 4000);
   idbGet(STORAGE_KEY).then(function(idbRaw){
-    if(!idbRaw || typeof idbRaw !== "string") return;
     var parsed = null;
-    try{ parsed = JSON.parse(idbRaw); }catch(e){ return; }
-    if(!parsed || typeof parsed !== "object" || !Array.isArray(parsed.chats) || !parsed.chats.length) return;
+    if(idbRaw && typeof idbRaw === "string"){
+      try{ parsed = JSON.parse(idbRaw); }catch(e){ parsed = null; }
+    }
+    if(!parsed || typeof parsed !== "object" || !Array.isArray(parsed.chats) || !parsed.chats.length){
+      finishHydrate();
+      return;
+    }
 
     var curCount = calcTotalMsgs(DB);
     var idbCount = calcTotalMsgs(parsed);
     var curSavedAt = DB._savedAt || 0;
     var idbSavedAt = parsed._savedAt || 0;
 
-    /* 若 IndexedDB 中包含更完整或更新的聊天记录（例如 localStorage 曾被清理或满额截断），自动无缝恢复 */
-    if(idbCount > curCount || (idbCount === curCount && idbSavedAt > curSavedAt + 500)){
+    /* IndexedDB 是完整主存储：只要它不比 localStorage 旧、或消息更多，就以它为准（localStorage 可能被系统清理/精简过） */
+    if(idbCount > curCount || idbSavedAt >= curSavedAt){
       DB = Object.assign(DB, parsed);
       normalizeLoadedDB();
-      saveDB();
       if(typeof applyAppTheme === "function") applyAppTheme();
       if(typeof renderWxChatList === "function") renderWxChatList();
       if(typeof renderWxContacts === "function") renderWxContacts();
@@ -3642,7 +3706,8 @@ function hydrateFromIdb(){
         redraw();
       }
     }
-  });
+    finishHydrate();
+  }).catch(function(){ finishHydrate(); });
 }
 
 function curChat(){
@@ -8256,6 +8321,10 @@ function buildWeChatSpecialBubble(b, m, chat){
 }
 
 function render(m, chat, index){
+  if(m && m.wxType === "sticker" && !m.img){
+    var _stFix = findStickerByRemark(m.stickerRemark || ((m.text || "").replace(/^[「『]|[」』]$/g, "")));
+    if(_stFix) m.img = _stFix.url;
+  }
   var showTime = shouldShowTimeDivider(chat, index);
   if(showTime){
     var timeText = formatWeChatTime(m.time);
@@ -10181,6 +10250,10 @@ function parseGeneratedHisAppText(rawText, charChat, options){
   var userName = (DB.myName || "用户").trim() || "用户";
   var data = ensureHisAppBaseData(charChat);
 
+  var keepAvs = {};
+  Object.keys(data.contactProfiles || {}).forEach(function(k){
+    if(data.contactProfiles[k] && data.contactProfiles[k].avatar) keepAvs[k] = data.contactProfiles[k].avatar;
+  });
   if(!isAppend){
     var keepUserMsgs = data.conversations[userName] || [];
     var keepUserProf = data.contactProfiles[userName] || {name: userName, id: DB.myId || "", region: DB.myRegion || "", sign: DB.mySignature || "", relation: "好友"};
@@ -10264,6 +10337,7 @@ function parseGeneratedHisAppText(rawText, charChat, options){
       var cname = segs[0];
       if(!cname) return;
       if(data.contacts.indexOf(cname) === -1) data.contacts.push(cname);
+      var oldPf = data.contactProfiles[cname] || {};
       if(cname !== userName){
         data.contactProfiles[cname] = {
           name: cname,
@@ -10272,6 +10346,19 @@ function parseGeneratedHisAppText(rawText, charChat, options){
           sign: segs[3] || "",
           relation: segs[4] || "好友"
         };
+        if(oldPf.remark) data.contactProfiles[cname].remark = oldPf.remark;
+        if(oldPf.memo) data.contactProfiles[cname].memo = oldPf.memo;
+      }
+      var pfNow = data.contactProfiles[cname] = data.contactProfiles[cname] || {name: cname};
+      if(keepAvs[cname]) pfNow.avatar = keepAvs[cname];
+      if(segs.length >= 6){
+        pfNow.tag = (segs[5] || "").split(/[、,，;；\s]+/).filter(Boolean).join("、");
+      }else if(oldPf.tag && !pfNow.tag){
+        pfNow.tag = oldPf.tag;
+      }
+      if(segs.length >= 7){
+        data.threadMeta[cname] = data.threadMeta[cname] || {};
+        data.threadMeta[cname].chatOnly = /^(是|true|yes|y|1|仅聊天)/i.test(segs[6] || "");
       }
     });
   }
@@ -10433,10 +10520,11 @@ function generateHisAppContent(charChat, extraHint, onStatus, genOpts){
     stickerRule ? ("4. " + stickerRule) : "",
     "",
     "<通讯录>",
-    userName + "|" + (DB.myId || "") + "|" + (DB.myRegion || "") + "|" + (DB.mySignature || "") + "|好友",
-    "联系人1|微信号ID|城市地区|个性签名|关系备注",
-    "联系人2|微信号ID|城市地区|个性签名|关系备注",
+    userName + "|" + (DB.myId || "") + "|" + (DB.myRegion || "") + "|" + (DB.mySignature || "") + "|好友|标签|是否仅聊天",
+    "联系人1|微信号ID|城市地区|个性签名|关系备注|标签1 标签2|否",
+    "联系人2|微信号ID|城市地区|个性签名|关系备注||是",
     "</通讯录>",
+    "通讯录规则：每行共7段，用 | 隔开，段数不能少。第6段【标签】是「" + charName + "」给这个联系人打的分类标签（如 家人、同事、同学、客户、球友 等），可以打多个，多个标签之间用空格隔开，没有就留空（保留 | 符号）。第7段【是否仅聊天】只能写 是 或 否：写「是」表示「" + charName + "」把对方设成了“仅聊天”的朋友（不看对方朋友圈、也不让对方看自己的朋友圈，只保留聊天），仅限关系疏远、不熟、纯工作客套、刻意保持距离的人；亲近的人写「否」。标签和是否仅聊天都由「" + charName + "」按人设和与对方的真实关系自行决定，" + userName + "这一行同样可以填（通常为否），不要为了凑格式硬设置，也不要所有人都一个样。",
     "",
     "<朋友圈>",
     "发布人：朋友圈内容|点赞人 点赞人 点赞人|评论人1：评论内容|评论人2：评论内容",
@@ -10658,11 +10746,21 @@ $("hisSearchInput").oninput = function(){
   if(chat) renderHisAppMainContent(chat);
 };
 
+/* char 视角里「对方」的头像：优先用在朋友设置里单独更换的，其次用户头像 */
+function hisPeerAvatar(chat, name){
+  var userName = (DB.myName || "用户").trim() || "用户";
+  try{
+    var d = ensureHisAppBaseData(chat);
+    var pf = d.contactProfiles && d.contactProfiles[name];
+    if(pf && pf.avatar) return pf.avatar;
+  }catch(e){}
+  if(name === userName) return DB.myAvatar || "";
+  return "";
+}
 function hisMomAvatarFor(name, chat){
   var userName = (DB.myName || "用户").trim() || "用户";
   if(name === (chat.name || "对方")) return chat.avatar || "";
-  if(name === userName) return DB.myAvatar || "";
-  return "";
+  return hisPeerAvatar(chat, name);
 }
 
 /* 汇总 char 视角能看到的朋友圈：用户真实发布的 + char 自己的 + 软件里生成的其他人的 */
@@ -10842,6 +10940,107 @@ $("backFromHisMyProfileBtn").onclick = function(){
 document.querySelectorAll(".his-ro-row").forEach(function(r){
   r.onclick = function(){ showMiniToast("对方视角为只读，不能修改"); };
 });
+/* 个人资料右上角的刷新：只负责让 char 设置自己的「主页资料」(性别/地区/ID/签名/拍一拍)，和设置里生成软件内容完全分开 */
+var hisProfRefreshing = false;
+function generateHisProfile(chat){
+  var base = normalizeBase(DB.apiUrl);
+  var apiKey = (DB.apiKey || "").trim();
+  var model = (DB.apiModel || "").trim().replace(/^models\//, "");
+  if(!base || !model){
+    return Promise.reject(new Error("请先在「我 -> 设置」配置主 API 链接和模型"));
+  }
+  var charName = chat.name || "对方";
+  var userName = (DB.myName || "用户").trim() || "用户";
+  var cur = [
+    "性别：" + (chat.charGender || "未设置"),
+    "地区：" + (chat.charRegion || "未设置"),
+    "ID：" + (chat.charId || "未设置"),
+    "签名：" + (chat.charSign || "未设置"),
+    "拍一拍后缀：" + (chat.charPatSuffix || "留空")
+  ].join("\n");
+  var sys = [
+    "你现在要设置角色「" + charName + "」自己的微信个人主页资料，完全站在「" + charName + "」的第一视角，按他/她的人设、世界观、性格和当下处境来决定。",
+    "【" + charName + "的人设】\n" + (chat.charPersona || "普通人"),
+    chat.worldView ? ("【世界观设定】\n" + chat.worldView) : "",
+    "【他认识的用户】" + userName + (getBoundUserPersonaText(chat) ? ("（" + getBoundUserPersonaText(chat) + "）") : ""),
+    "【目前的资料】\n" + cur,
+    [
+      "【严格输出格式（只输出下面这个标签块，不要任何解释、不要 <think>）】",
+      "<个人资料>",
+      "性别：男/女/其他（按人设）",
+      "地区：省 市（或 国家 城市，按人设与世界观，不要写“未知”）",
+      "ID：英文字母/数字/下划线组成，不超过20个字符，符合人设气质，不要用真实手机号",
+      "签名：一句话个性签名，不超过30个字，符合人设此刻的心境，不要加引号",
+      "拍一拍后缀：被拍时显示的后缀，例如「的肩膀」「的脑袋」，不想设置就写 留空",
+      "</个人资料>"
+    ].join("\n")
+  ].filter(Boolean).join("\n\n");
+  var userPrompt = "请重新设置「" + charName + "」的主页资料。可以保留合适的旧内容，也可以按此刻心境更换，签名尽量与之前不同。";
+
+  var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
+  var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
+  return fetchWithTimeout(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      contents: [{role: "user", parts: [{text: userPrompt}]}],
+      systemInstruction: {parts: [{text: sys}]}
+    })
+  }, 60000).then(function(res){
+    return res.text().then(function(txt){
+      if(!res.ok) throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
+      return JSON.parse(txt);
+    });
+  }).then(function(json){
+    var ex = extractReplyPayload(json);
+    var t = (ex.text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    var m = t.match(/<个人资料>([\s\S]*?)<\/个人资料>/);
+    var body = m ? m[1] : t;
+    if(!body.trim()) throw new Error("模型返回为空");
+    function pick(key){
+      var re = new RegExp("^[\\s*>\\-·]*" + key + "\\s*[：:]\\s*(.*)$", "m");
+      var mm = body.match(re);
+      if(!mm) return null;
+      return mm[1].replace(/^[\[「【“"]+|[\]」】”"]+$/g, "").replace(/^\{\{\s*|\s*\}\}$/g, "").trim();
+    }
+    var g = pick("性别"), r = pick("地区"), id = pick("ID"), sg = pick("签名"), pt = pick("拍一拍后缀");
+    var got = 0;
+    if(g){ chat.charGender = g.slice(0, 6); got++; }
+    if(r){ chat.charRegion = r.slice(0, 30); got++; }
+    if(id){ chat.charId = id.replace(/[^A-Za-z0-9_\-.]/g, "").slice(0, 20) || chat.charId; got++; }
+    if(sg){ chat.charSign = sg.slice(0, 60); got++; }
+    if(pt !== null){
+      chat.charPatSuffix = /^(留空|无|空|否)$/.test(pt) ? "" : pt.slice(0, 12);
+      chat.patInitialized = true;
+      got++;
+    }
+    if(!got) throw new Error("没有解析到任何资料，请重试");
+    if((chat.charId || "").trim() && (chat.charSign || "").trim()) chat.idDone = true;
+    saveDB();
+    return chat;
+  });
+}
+$("hisMpRefreshBtn").onclick = function(){
+  var chat = curHisChat();
+  if(!chat || hisProfRefreshing) return;
+  hisProfRefreshing = true;
+  var btn = this;
+  btn.style.opacity = ".45";
+  btn.firstElementChild.style.animation = "hisSpin 1s linear infinite";
+  showMiniToast("正在刷新主页资料…");
+  generateHisProfile(chat).then(function(){
+    openHisMyProfile(chat, hisMyProfileBack);
+    renderHisAppMainContent(chat);
+    renderWxChatList();
+    showMiniToast("主页资料已更新");
+  }).catch(function(err){
+    showAlertModal("刷新失败", String((err && err.message) || err || "未知错误"));
+  }).finally(function(){
+    hisProfRefreshing = false;
+    btn.style.opacity = "";
+    btn.firstElementChild.style.animation = "";
+  });
+};
 $("hisMeAvatarBox").onclick = function(){ openHisMyProfile(null, "hisAppMainView"); };
 $("hisMeProfileBtn").onclick = function(){ openHisMyProfile(null, "hisAppMainView"); };
 
@@ -10905,8 +11104,9 @@ function renderHisAppMainContent(chat){
       avWrap.className = "wx-av-wrap";
       var av = document.createElement("div");
       av.className = "wx-av";
-      if(isUserPeer && DB.myAvatar){
-        av.style.backgroundImage = "url(" + DB.myAvatar + ")";
+      var peerAv0 = hisPeerAvatar(chat, peer);
+      if(peerAv0){
+        av.style.backgroundImage = "url(" + peerAv0 + ")";
       }else{
         av.textContent = peer.charAt(0);
       }
@@ -10949,14 +11149,23 @@ function renderHisAppMainContent(chat){
     return cname.toLowerCase().indexOf(kw) !== -1;
   });
 
+  if(!kw){
+    contactsEl.appendChild(contactEntryRow("#f59a3c",
+      '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12 3C7 3 3 6.4 3 10.6c0 2.3 1.2 4.3 3.1 5.7L5.4 20l3.6-1.8c1 .3 2 .4 3 .4 5 0 9-3.4 9-7.6S17 3 12 3z"/></svg>',
+      "仅聊天的朋友", function(){ openHisChatOnlyList(chat); }));
+    contactsEl.appendChild(contactEntryRow("#2f6fdb",
+      '<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M3 12.6V5a2 2 0 0 1 2-2h7.6a2 2 0 0 1 1.4.6l7 7a2 2 0 0 1 0 2.8l-7.6 7.6a2 2 0 0 1-2.8 0l-7-7A2 2 0 0 1 3 12.6zM7.5 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',
+      "标签", function(){ openHisTagList(chat); }));
+  }
   contacts.forEach(function(cname){
     var isUserPeer = (cname === userName);
     var crow = document.createElement("div");
     crow.className = "wx-contact-row";
     var cav = document.createElement("div");
     cav.className = "wx-contact-av";
-    if(isUserPeer && DB.myAvatar){
-      cav.style.backgroundImage = "url(" + DB.myAvatar + ")";
+    var cAv0 = hisPeerAvatar(chat, cname);
+    if(cAv0){
+      cav.style.backgroundImage = "url(" + cAv0 + ")";
     }else{
       cav.textContent = cname.charAt(0);
     }
@@ -10971,6 +11180,68 @@ function renderHisAppMainContent(chat){
     contactsEl.appendChild(crow);
   });
 }
+
+/* ---- 他的通讯录：标签 / 仅聊天的朋友（由模型在生成通讯录时自行设置，这里只读展示） ---- */
+function hisTagsOfProfile(pf){
+  if(!pf) return [];
+  var raw = Array.isArray(pf.tags) ? pf.tags.join(" ") : (pf.tag || "");
+  var out = [];
+  String(raw).split(/[、,，;；\s]+/).forEach(function(t){
+    t = t.trim();
+    if(t && out.indexOf(t) === -1) out.push(t);
+  });
+  return out;
+}
+function openHisChatOnlyList(chat){
+  var data = ensureHisAppBaseData(chat);
+  $("recTitle").textContent = "仅聊天的朋友";
+  var body = $("recBody"); body.innerHTML = "";
+  var arr = (data.contacts || []).filter(function(n){
+    return data.threadMeta[n] && data.threadMeta[n].chatOnly;
+  });
+  if(!arr.length){
+    var e = document.createElement("div"); e.className = "rec-line"; e.textContent = "暂无仅聊天的朋友"; body.appendChild(e);
+  }
+  arr.forEach(function(n){
+    var pf = data.contactProfiles[n] || {};
+    var d = document.createElement("div"); d.className = "rec-line";
+    var sp = document.createElement("span"); sp.textContent = pf.remark || n;
+    d.appendChild(sp); body.appendChild(d);
+  });
+  $("recModal").classList.add("on");
+}
+function openHisTagList(chat){
+  var data = ensureHisAppBaseData(chat);
+  var body = $("hisTgBody"); body.innerHTML = "";
+  var names = (data.contacts || []).slice();
+  function nm(n){ var pf = data.contactProfiles[n] || {}; return pf.remark || n; }
+  function item(title, members){
+    var row = document.createElement("div"); row.className = "tg-item";
+    var main = document.createElement("div"); main.className = "tg-main";
+    var n = document.createElement("div"); n.className = "tg-name"; n.textContent = title;
+    var cnt = document.createElement("span"); cnt.className = "tg-cnt"; cnt.textContent = "(" + members.length + ")";
+    n.appendChild(cnt); main.appendChild(n);
+    if(members.length){
+      var mem = document.createElement("div"); mem.className = "tg-mem";
+      mem.textContent = members.map(nm).join(", ");
+      main.appendChild(mem);
+    }
+    row.appendChild(main);
+    return row;
+  }
+  var tagMap = {}, tagOrder = [];
+  names.forEach(function(n){
+    hisTagsOfProfile(data.contactProfiles[n]).forEach(function(t){
+      if(!tagMap[t]){ tagMap[t] = []; tagOrder.push(t); }
+      tagMap[t].push(n);
+    });
+  });
+  body.appendChild(item("未设置标签的朋友", names.filter(function(n){ return !hisTagsOfProfile(data.contactProfiles[n]).length; })));
+  var gap = document.createElement("div"); gap.style.height = "12px"; body.appendChild(gap);
+  tagOrder.forEach(function(t){ body.appendChild(item(t, tagMap[t])); });
+  showView("hisTagListView", "enter");
+}
+$("backFromHisTgBtn").onclick = function(){ showView("hisAppMainView", "exit"); };
 
 function openHisAppMainView(chatId){
   viewingHisChatId = chatId;
@@ -11191,7 +11462,8 @@ function openHisChatDetailView(charChat, peerName){
         if(isLastInGroup){
           var av = document.createElement("div");
           av.className = "av";
-          if(isUserPeer && DB.myAvatar) av.style.backgroundImage = "url(" + DB.myAvatar + ")";
+          var pAv1 = hisPeerAvatar(charChat, peerName);
+          if(pAv1) av.style.backgroundImage = "url(" + pAv1 + ")";
           else av.textContent = (m.senderName || peerName || "?").charAt(0);
           av.onclick = function(){
             openHisContactProfileView(charChat, peerName, "hisChatDetailView");
@@ -11279,7 +11551,7 @@ function refreshHisChatInfoView(chat, peerName){
   var data = ensureHisAppBaseData(chat);
   var meta = data.threadMeta[peerName] || {};
 
-  setBgOrText($("hisInfoPeerAv"), isUserPeer ? DB.myAvatar : "", peerName.charAt(0));
+  setBgOrText($("hisInfoPeerAv"), hisPeerAvatar(chat, peerName), peerName.charAt(0));
   $("hisInfoPeerName").textContent = peerName;
   $("hisInfoMuteSwitch").classList.toggle("on", !!meta.muted);
   $("hisInfoPinSwitch").classList.toggle("on", !!meta.pinned);
@@ -11387,7 +11659,7 @@ function openHisContactProfileView(charChat, peerName, backViewId){
     relation: isUserPeer ? "好友" : ""
   };
 
-  setBgOrText($("hisCpAvatar"), isUserPeer ? DB.myAvatar : "", peerName.charAt(0));
+  setBgOrText($("hisCpAvatar"), hisPeerAvatar(charChat, peerName), peerName.charAt(0));
   $("hisCpName").textContent = prof.name || peerName;
   var subs = $("hisCpSubs");
   subs.innerHTML = "";
@@ -11397,9 +11669,7 @@ function openHisContactProfileView(charChat, peerName, backViewId){
     d.textContent = "ID: " + prof.id;
     subs.appendChild(d);
   }
-  var regionTxt = prof.region || (isUserPeer ? (DB.myRegion || "") : "") || "未设置";
-  var signTxt = prof.sign || (isUserPeer ? (DB.mySignature || "") : "") || "未设置";
-  $("hisCpInfoDesc").textContent = "地区：" + regionTxt + " · 签名：" + signTxt;
+  $("hisCpInfoDesc").textContent = "添加朋友的备注名、电话、标签、备忘、照片等，并设置朋友权限。";
 
   var th = $("hisCpThumbs");
   th.innerHTML = "";
@@ -11421,7 +11691,77 @@ $("backFromHisContactProfileBtn").onclick = function(){
 $("hisCpMoreBtn").onclick = function(){
   var chat = DB.chats.find(function(c){ return c.id === viewingHisChatId; });
   if(!chat || !hisActivePeerName) return;
-  openHisChatInfoViewForPeer(chat, hisActivePeerName);
+  refreshHisFriendSettings(chat, hisActivePeerName);
+  showView("hisFriendSettingsView", "enter");
+};
+
+/* ---- 他的「朋友设置」页 ---- */
+var hisFiBack = "hisContactProfileView";
+var hisFpBack = "hisFriendInfoView";
+function curHisChatObj(){ return DB.chats.find(function(c){ return c.id === viewingHisChatId; }); }
+function refreshHisFriendSettings(chat, peerName){
+  var data = ensureHisAppBaseData(chat);
+  var meta = data.threadMeta[peerName] || {};
+  $("hisFsBlockSwitch").classList.toggle("on", !!meta.blocked);
+  setBgOrText($("hisFsAvPreview"), hisPeerAvatar(chat, peerName), peerName.charAt(0));
+}
+$("backFromHisFsBtn").onclick = function(){
+  var chat = curHisChatObj();
+  if(chat && hisActivePeerName) openHisContactProfileView(chat, hisActivePeerName, hisContactProfileBack);
+  else showView("hisContactProfileView", "exit");
+};
+$("hisFsInfoRow").onclick = function(){
+  var chat = curHisChatObj();
+  if(!chat || !hisActivePeerName) return;
+  hisFiBack = "hisFriendSettingsView";
+  renderHisFriendInfo(chat, hisActivePeerName);
+  showView("hisFriendInfoView", "enter");
+};
+$("hisFsPermRow").onclick = function(){
+  var chat = curHisChatObj();
+  if(!chat || !hisActivePeerName) return;
+  hisFpBack = "hisFriendSettingsView";
+  renderHisFriendPerm(chat, hisActivePeerName);
+  showView("hisFriendPermView", "enter");
+};
+$("hisFsBlockRow").onclick = function(){
+  showMiniToast("对方视角为只读，不能修改");
+};
+$("hisFsDelRow").onclick = function(){
+  var chat = curHisChatObj();
+  if(!chat || !hisActivePeerName) return;
+  var userName = (DB.myName || "用户").trim() || "用户";
+  if(hisActivePeerName === userName){
+    showAlertModal("提示", "默认预置的用户联系人不可删除");
+    return;
+  }
+  if(!confirm("确定删除联系人「" + hisActivePeerName + "」吗？")) return;
+  var data = ensureHisAppBaseData(chat);
+  delete data.conversations[hisActivePeerName];
+  data.chatList = data.chatList.filter(function(x){ return x !== hisActivePeerName; });
+  data.contacts = data.contacts.filter(function(x){ return x !== hisActivePeerName; });
+  delete data.contactProfiles[hisActivePeerName];
+  saveDB();
+  renderHisAppMainContent(chat);
+  showView("hisAppMainView", "exit");
+};
+$("hisFsAvatarRow").onclick = function(){ $("hisPeerAvFile").click(); };
+$("hisPeerAvFile").onchange = function(){
+  var f = this.files[0];
+  this.value = "";
+  if(!f) return;
+  var chat = curHisChatObj();
+  var peer = hisActivePeerName;
+  if(!chat || !peer) return;
+  readImg(f, function(d){
+    var data = ensureHisAppBaseData(chat);
+    var pf = data.contactProfiles[peer] = data.contactProfiles[peer] || {name: peer};
+    pf.avatar = d;
+    saveDB();
+    refreshHisFriendSettings(chat, peer);
+    renderHisAppMainContent(chat);
+    showMiniToast("已更换对方头像");
+  }, 400);
 };
 
 function openHisChatInfoViewForPeer(chat, peerName){
@@ -11448,11 +11788,17 @@ function renderHisFriendInfo(chat, peerName){
 $("hisCpInfoRow").onclick = function(){
   var chat = DB.chats.find(function(c){ return c.id === viewingHisChatId; });
   if(!chat || !hisActivePeerName) return;
+  hisFiBack = "hisContactProfileView";
   renderHisFriendInfo(chat, hisActivePeerName);
   showView("hisFriendInfoView", "enter");
 };
 
 $("backFromHisFiBtn").onclick = function(){
+  if(hisFiBack === "hisFriendSettingsView"){
+    hisFiBack = "hisContactProfileView";
+    showView("hisFriendSettingsView", "exit");
+    return;
+  }
   var chat = DB.chats.find(function(c){ return c.id === viewingHisChatId; });
   if(chat && hisActivePeerName) openHisContactProfileView(chat, hisActivePeerName, hisContactProfileBack);
   else showView("hisContactProfileView", "exit");
@@ -11497,11 +11843,17 @@ function renderHisFriendPerm(chat, peerName){
 $("hisFiPermRow").onclick = function(){
   var chat = DB.chats.find(function(c){ return c.id === viewingHisChatId; });
   if(!chat || !hisActivePeerName) return;
+  hisFpBack = "hisFriendInfoView";
   renderHisFriendPerm(chat, hisActivePeerName);
   showView("hisFriendPermView", "enter");
 };
 
 $("backFromHisFpBtn").onclick = function(){
+  if(hisFpBack === "hisFriendSettingsView"){
+    hisFpBack = "hisFriendInfoView";
+    showView("hisFriendSettingsView", "exit");
+    return;
+  }
   var chat = DB.chats.find(function(c){ return c.id === viewingHisChatId; });
   if(chat && hisActivePeerName) renderHisFriendInfo(chat, hisActivePeerName);
   showView("hisFriendInfoView", "exit");
