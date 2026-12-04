@@ -10644,6 +10644,130 @@ function buildStickerPromptRuleForHis(){
     stickerRemarks.map(function(r){ return "「" + r + "」"; }).join("、");
 }
 
+function requestHisAppRawText(base, apiKey, model, sys, userPrompt, onStatus){
+  var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
+  var bodyStr = JSON.stringify({
+    contents: [{role: "user", parts: [{text: userPrompt}]}],
+    systemInstruction: {parts: [{text: sys}]}
+  });
+
+  function runNonStream(){
+    var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
+    return fetchWithTimeout(url, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: bodyStr
+    }, 180000).then(function(res){
+      return res.text().then(function(txt){
+        if(!res.ok) throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
+        return JSON.parse(txt);
+      });
+    }).then(function(json){
+      var ex = extractReplyPayload(json);
+      return (ex.text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    }).catch(function(err){
+      if(err && (err.name === "AbortError" || /aborted/i.test(err.message || ""))){
+        throw new Error("生成请求超时或连接被中断（生成内容较多耗时较长，请稍后重试或简化补充要求）");
+      }
+      throw err;
+    });
+  }
+
+  /* 优先使用流式 SSE（与聊天框一致），有持续数据流不会被反向代理或浏览器断开 */
+  var sseUrl = base + "/v1beta/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse" +
+               (apiKey ? "&key=" + encodeURIComponent(apiKey) : "");
+  var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var idle = null;
+  function bump(){
+    if(!controller) return;
+    clearTimeout(idle);
+    idle = setTimeout(function(){ controller.abort(); }, 90000);
+  }
+  bump();
+
+  var rawText = "";
+  var gotAny = false;
+  var charCounter = 0;
+
+  function handleEvt(evt){
+    var data = evt.replace(/^data:\s?/gm, "").trim();
+    if(!data || data === "[DONE]") return;
+    var json;
+    try{ json = JSON.parse(data); }catch(e){ return; }
+    var parts = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
+    if(Array.isArray(parts)){
+      parts.forEach(function(p){
+        if(!p || typeof p.text !== "string") return;
+        gotAny = true;
+        if(p.thought !== true) rawText += p.text;
+      });
+    }else{
+      var ex = extractReplyPayload(json);
+      if(ex.text || ex.thought){
+        gotAny = true;
+        rawText += ex.text;
+      }
+    }
+    if(onStatus && rawText.length - charCounter >= 80){
+      charCounter = rawText.length;
+      onStatus("正在接收生成内容（已接收 " + rawText.length + " 字）...");
+    }
+  }
+
+  return fetch(sseUrl, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: bodyStr,
+    signal: controller ? controller.signal : undefined
+  }).then(function(res){
+    if(!res.ok){
+      clearTimeout(idle);
+      return runNonStream();
+    }
+    if(!res.body || !res.body.getReader){
+      return res.text().then(function(txt){
+        clearTimeout(idle);
+        txt.split(/\n\n+/).forEach(handleEvt);
+        return rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      });
+    }
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder("utf-8");
+    var buf = "";
+    function pump(){
+      return reader.read().then(function(r){
+        bump();
+        if(r.done){
+          if(buf.trim()) handleEvt(buf);
+          return;
+        }
+        buf += decoder.decode(r.value, {stream: true});
+        var cut;
+        while((cut = buf.search(/\r?\n\r?\n/)) !== -1){
+          var evt = buf.slice(0, cut);
+          buf = buf.slice(cut).replace(/^\r?\n\r?\n/, "");
+          handleEvt(evt);
+        }
+        return pump();
+      });
+    }
+    return pump().then(function(){
+      clearTimeout(idle);
+      if(!gotAny) return runNonStream();
+      return rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    });
+  }).catch(function(err){
+    clearTimeout(idle);
+    if(gotAny && rawText.trim()){
+      return rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    }
+    if(err && (err.name === "AbortError" || /aborted/i.test(err.message || ""))){
+      throw new Error("生成连接超时或被中断，请稍后重试");
+    }
+    return runNonStream();
+  });
+}
+
 function generateHisAppContent(charChat, extraHint, onStatus, genOpts){
   genOpts = genOpts || {};
   var isContinue = !!genOpts.isContinue;
@@ -10720,7 +10844,7 @@ function generateHisAppContent(charChat, extraHint, onStatus, genOpts){
     if(contMom) parts.push("朋友圈（发布新的朋友圈动态或互动）");
     taskScope = "当前模式为【继续生成】，请仅继续生成：" + (parts.join(" 和 ") || "聊天") + "。";
   }else{
-    taskScope = "请完整生成「" + charName + "」的手机软件数据（包含" + userName + "在内的聊天列表、每个聊天对象的详细聊天内容、通讯录资料以及朋友圈）。";
+    taskScope = "请精炼且真实地生成「" + charName + "」的手机软件数据（包含" + userName + "在内的 3~4 个聊天对象、每个对话 3~6 条精炼自然的聊天内容、通讯录资料以及 2~3 条朋友圈动态，不要长篇大论以免生成超时）。";
   }
 
   var sys = [
@@ -10742,24 +10866,7 @@ function generateHisAppContent(charChat, extraHint, onStatus, genOpts){
   var userPrompt = taskScope + autonomy + (extraHint ? ("\n补充要求：" + extraHint) : "");
   if(onStatus) onStatus("正在通过主 API 生成「" + charName + "」的软件内容...");
 
-  var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
-  var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
-
-  return fetchWithTimeout(url, {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-      contents: [{role: "user", parts: [{text: userPrompt}]}],
-      systemInstruction: {parts: [{text: sys}]}
-    })
-  }, 60000).then(function(res){
-    return res.text().then(function(txt){
-      if(!res.ok) throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
-      return JSON.parse(txt);
-    });
-  }).then(function(json){
-    var ex = extractReplyPayload(json);
-    var cleanText = (ex.text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  return requestHisAppRawText(base, apiKey, model, sys, userPrompt, onStatus).then(function(cleanText){
     if(!cleanText) throw new Error("模型返回为空");
 
     var parsedData = parseGeneratedHisAppText(cleanText, charChat, {append: isContinue});
