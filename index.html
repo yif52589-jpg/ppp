@@ -2761,7 +2761,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
         <div class="p-card">
           <div class="p-card-hd"><span>数据管理</span></div>
           <button type="button" class="btn g" id="hisForceClearBtn">清空内容</button>
-          <div class="status-tip">强制清空该角色视角下的所有生成记录及该角色发布的朋友圈（默认预置的用户聊天与联系人保留且不可清空）</div>
+          <div class="status-tip">强制清空该角色视角下的所有生成记录、联系人及该角色发布的朋友圈，恢复到初始状态（用户的聊天与联系人保留，不会被清空）</div>
         </div>
       </div>
     </div>
@@ -2926,10 +2926,9 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
   <div id="hisFriendSettingsView" class="view">
     <header class="wx-header"><button type="button" class="ib back-btn" id="backFromHisFsBtn" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h1>朋友设置</h1></header>
     <div style="flex:1;overflow-y:auto">
-      <div class="wx-group"><div class="wx-cell" id="hisFsInfoRow"><div class="wx-cell-title">设置朋友资料</div><span class="wx-arrow">›</span></div><div class="wx-cell" id="hisFsPermRow"><div class="wx-cell-title">朋友权限</div><span class="wx-arrow">›</span></div></div>
+      <div class="wx-group"><div class="wx-cell" id="hisFsInfoRow"><div class="wx-cell-title">设置朋友资料</div><span class="wx-arrow">›</span></div><div class="wx-cell" id="hisFsPermRow"><div class="wx-cell-title">朋友权限</div><span class="wx-arrow">›</span></div><div class="wx-cell" id="hisFsAvatarRow"><div class="wx-cell-title">更换对方头像</div><div class="wx-cell-av-sm" id="hisFsAvPreview">对</div><span class="wx-arrow">›</span></div></div>
       <div class="wx-group"><div class="wx-cell" id="hisFsBlockRow"><div class="wx-cell-title">加入黑名单</div><div class="wx-switch" id="hisFsBlockSwitch"></div></div></div>
       <div class="wx-group"><div class="wx-cell" id="hisFsDelRow"><div class="wx-cell-title danger">删除联系人</div></div></div>
-      <div class="wx-group"><div class="wx-cell" id="hisFsAvatarRow"><div class="wx-cell-title">更换对方头像</div><div class="wx-cell-av-sm" id="hisFsAvPreview">对</div><span class="wx-arrow">›</span></div></div>
     </div>
   </div>
 
@@ -11390,19 +11389,30 @@ $("hisForceClearBtn").onclick = function(){
   var chat = DB.chats.find(function(c){ return c.id === viewingHisChatId; });
   if(!chat) return;
   var charName = chat.name || "对方";
-  if(!confirm("确定强制清空「" + charName + "」软件里的所有生成内容及他发布的朋友圈吗？（默认预置的用户聊天与联系人将保留）")) return;
+  if(!confirm("确定清空「" + charName + "」软件里的所有生成内容、联系人及他发布的朋友圈吗？清空后恢复到初始状态（用户的聊天与联系人将保留）")) return;
+  var userNameC = (DB.myName || "用户").trim() || "用户";
+  var oldHis = chat.hisAppData || {};
+  var keepUserProfC = (oldHis.contactProfiles || {})[userNameC];
+  var keepUserMetaC = (oldHis.threadMeta || {})[userNameC];
   chat.hisAppData = null;
+  /* 清掉之前生成时同步进前情总结的"与其他人聊天记录" */
+  if(chat.summary){
+    chat.summary = String(chat.summary).replace(/(?:^|\n\n)【你（[^）]*）与其他人的近期聊天记录同步】[\s\S]*?(?=\n\n【你（[^）]*）与其他人的近期聊天记录同步】|$)/g, "").trim();
+  }
   DB.momentsPosts = (DB.momentsPosts || []).filter(function(p){
     if(!p || p.isFromUser !== false) return true;
     var isThisChar = p.chatId ? (p.chatId === chat.id) : (p.author === charName);
     return !isThisChar;
   });
-  ensureHisAppBaseData(chat);
+  var freshHis = ensureHisAppBaseData(chat);
+  if(keepUserProfC) freshHis.contactProfiles[userNameC] = Object.assign({}, freshHis.contactProfiles[userNameC] || {}, keepUserProfC);
+  if(keepUserMetaC) freshHis.threadMeta[userNameC] = keepUserMetaC;
+  freshHis.contacts = [userNameC];
   saveDB();
   renderHisAppMainContent(chat);
   if(typeof renderMomentsFeed === "function") renderMomentsFeed();
   if(typeof renderMomentsProfile === "function") renderMomentsProfile();
-  showMiniToast("已清空生成内容及该角色朋友圈");
+  showMiniToast("已清空生成内容、联系人及该角色朋友圈");
 };
 
 function openHisChatDetailView(charChat, peerName){
