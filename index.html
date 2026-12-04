@@ -1059,7 +1059,22 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .fav2-tab.on{color:#b4cff5;font-weight:600}
 .fav2-more{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#232327;display:flex;align-items:center;justify-content:center;color:#9a9aa2;border:0;cursor:pointer;flex:none}
 .fav2-more svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fav2-card{position:relative;background:#1b1b1e;border-radius:14px;padding:18px 18px 14px;margin:0 12px 10px;display:flex;flex-direction:column;gap:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .12s,padding .15s}
+.fav2-list{padding-left:0!important;padding-right:0!important;gap:8px!important}
+.fav2-card{position:relative;background:#1b1b1e;border-radius:0;padding:18px 16px 14px;margin:0;width:100%;display:flex;flex-direction:column;gap:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .12s,padding .15s}
+.wx-fav-pin-bar{
+  display:flex;align-items:center;gap:12px;padding:11px 16px;
+  background:#222224;border-bottom:1px solid var(--line);
+  cursor:pointer;user-select:none;-webkit-user-select:none
+}
+.wx-fav-pin-bar:active{background:#2c2c30}
+.wx-fav-pin-ico{
+  width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;color:#9a9aa2
+}
+.wx-fav-pin-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
+.wx-fav-pin-text{
+  flex:1;min-width:0;font-size:14.5px;color:#d8d8de;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
 .fav2-card:active{background:#232327}
 .fav2-card.sel{background:#202733}
 .fav2-main{display:flex;gap:12px;align-items:flex-start}
@@ -1084,9 +1099,9 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .fav2-bar button.danger{color:#ff6b61}
 .fav2-bar button.dis{opacity:.35;pointer-events:none}
 .fav2-mask{position:absolute;inset:0;z-index:59}
-.fav2-pop{position:absolute;z-index:60;background:#414143;border-radius:12px;display:flex;padding:12px 6px 10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.fav2-pop button{background:none;border:0;color:#ececee;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 20px;font-family:inherit;cursor:pointer}
-.fav2-pop svg{width:26px;height:26px;fill:currentColor}
+.fav2-pop{position:absolute;z-index:60;background:#414143;border-radius:8px;display:flex;padding:6px 4px 5px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.fav2-pop button{background:none;border:0;color:#ececee;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 11px;font-family:inherit;cursor:pointer}
+.fav2-pop svg{width:17px;height:17px;fill:currentColor}
 
 .sr-item{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
 .sr-item-hd{font-size:12px;color:var(--sub);display:flex;justify-content:space-between}
@@ -4365,6 +4380,18 @@ function renderWxChatList(){
   wrap.innerHTML = "";
   var kw = searchKeyword.trim().toLowerCase();
 
+  var pinnedFav = !kw ? (DB.favorites || []).find(function(f){ return f && f.pinned && !f.img && (f.text || "").trim(); }) : null;
+  if(pinnedFav){
+    var pinBar = document.createElement("div");
+    pinBar.className = "wx-fav-pin-bar";
+    pinBar.innerHTML = '<div class="wx-fav-pin-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 4.3v9.4L12 21l-7.5-4.3V7.3L12 3z"/><path d="M12 12l7.5-4.7M12 12v9M12 12L4.5 7.3"/></svg></div><div class="wx-fav-pin-text"></div>';
+    pinBar.querySelector(".wx-fav-pin-text").textContent = (pinnedFav.text || "").replace(/\s+/g, " ").trim();
+    pinBar.onclick = function(){
+      showAlertModal("置顶收藏", pinnedFav.text || "");
+    };
+    wrap.appendChild(pinBar);
+  }
+
   var visibleChats = DB.chats.filter(function(c){
     if(c.hiddenInList && (!c.msgs || !c.msgs.length)) return false;
     if(!kw) return true;
@@ -4380,7 +4407,7 @@ function renderWxChatList(){
     return tb - ta;
   });
 
-  if(!visibleChats.length){
+  if(!visibleChats.length && !pinnedFav){
     var empty = document.createElement("div");
     empty.className = "wx-empty-tip";
     empty.textContent = kw ? "没有找到匹配的聊天" : "暂无聊天，点击右上角 + 添加好友或发起群聊";
@@ -4743,9 +4770,15 @@ function favToggleStar(item){
     showAlertModal("无法置顶", "图片不可设置为置顶");
     return;
   }
-  item.pinned = !item.pinned;
+  var nextState = !item.pinned;
+  (DB.favorites || []).forEach(function(f){
+    if(f) f.pinned = false;
+  });
+  item.pinned = nextState;
   saveDB();
   renderFavorites();
+  if(typeof renderWxChatList === "function") renderWxChatList();
+  showMiniToast(nextState ? "已在聊天列表置顶" : "已取消聊天列表置顶");
 }
 function openFavPop(card, item){
   if(favMode === "his" || favMulti) return;
@@ -4848,7 +4881,6 @@ function renderFavorites(){
     return (String(f.text || "") + " " + String(f.src || "")).toLowerCase().indexOf(kw) !== -1;
   });
   items.sort(function(a, b){
-    if(!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
     return (b.time || 0) - (a.time || 0);
   });
   /* 清理已不存在的选中项 */
@@ -8453,33 +8485,120 @@ function fetchModelsFromServer(rawUrl, apiKey){
   });
 }
 
-function buildSystemPrompt(chat){
-  var parts = [];
-  if(chat.name) parts.push("你的名字是：" + chat.name + "。");
-  if(DB.sendRealTime){
-    parts.push("【当前现实时间】\n现在是：" + formatFullRealTime() + "。请结合这个真实时间自然地互动（如早晚问候、作息、季节与日期等）。");
-  }
-  if(chat.worldView && chat.worldView.trim()){
-    parts.push("【世界观设定】\n" + chat.worldView.trim());
-  }
-  if(chat.charPersona && chat.charPersona.trim()){
-    parts.push("【对方人设】\n" + chat.charPersona.trim());
-  }
-  (chat.extraReqs || []).forEach(function(it){
-    if(!it || !(it.content || "").trim()) return;
-    var tt = (it.title || "").trim();
-    parts.push("【其他要求" + (tt ? "：" + tt : "") + "】\n" + it.content.trim());
+function buildHisOthersSummaryForPrompt(chat){
+  var charName = chat.name || "对方";
+  var userName = (DB.myName || "用户").trim() || "用户";
+  var d = chat.hisAppData;
+  if(!d || !d.conversations || typeof d.conversations !== "object") return "";
+  var blocks = [];
+  Object.keys(d.conversations).forEach(function(peer){
+    if(!peer || peer === userName) return;
+    var list = d.conversations[peer];
+    if(!Array.isArray(list) || !list.length) return;
+    var recent = list.slice(-12).map(function(m){
+      if(!m) return "";
+      if(m.recalled && !m.orig) return "（系统：" + (m.text || "撤回了一条消息") + "）";
+      var spk = m.senderName || (m.who === "me" ? charName : peer);
+      var txt = m.recalled ? (m.orig || "") : (getMsgPreviewText(m) || m.text || "");
+      return txt ? (spk + "：" + txt) : "";
+    }).filter(Boolean);
+    if(recent.length){
+      blocks.push("【与「" + peer + "」的聊天记录】\n" + recent.join("\n"));
+    }
+  });
+  return blocks.join("\n\n");
+}
+
+function buildCharMomentsForPrompt(chat){
+  var charName = chat.name || "对方";
+  var userName = (DB.myName || "用户").trim() || "用户";
+  var lines = [];
+
+  var ownPosts = (DB.momentsPosts || []).filter(function(p){
+    if(!p || p.isFromUser !== false) return false;
+    return p.chatId ? p.chatId === chat.id : p.author === charName;
+  }).slice(0, 6);
+
+  ownPosts.forEach(function(p, idx){
+    var body = (p.content || p.textImg || "（图片动态）").trim();
+    var likes = Array.isArray(p.likes) && p.likes.length ? ("；点赞：" + p.likes.join("、")) : "";
+    var cmts = Array.isArray(p.comments) && p.comments.length
+      ? ("；评论：" + p.comments.map(function(c){ return (c.who || "") + "：" + (c.text || ""); }).join(" / "))
+      : "";
+    lines.push((idx + 1) + ". [" + charName + "发布的" + (p.privacy === "私密" ? "（私密）" : "") + "] " + body + likes + cmts);
   });
 
-  var userNetName = (DB.myName || "用户").trim();
+  if(chat.hisAppData && Array.isArray(chat.hisAppData.moments)){
+    chat.hisAppData.moments.slice(0, 5).forEach(function(mp){
+      if(!mp || !mp.content) return;
+      if(mp.author === charName && ownPosts.some(function(o){ return (o.content || "") === mp.content; })) return;
+      lines.push("- [" + (mp.author || "好友") + "的朋友圈] " + mp.content);
+    });
+  }
+
+  var userPosts = getUserMomentsForChar(chat);
+  userPosts.forEach(function(up){
+    var uBody = (up.content || up.textImg || "（图片动态）").trim();
+    var extra = "";
+    if(DB.momentsAllowLikeView){
+      var uLikes = Array.isArray(up.likes) && up.likes.length ? ("；点赞：" + up.likes.join("、")) : "";
+      var uCmts = Array.isArray(up.comments) && up.comments.length
+        ? ("；评论：" + up.comments.map(function(c){ return (c.who || "") + "：" + (c.text || ""); }).join(" / "))
+        : "";
+      extra = uLikes + uCmts;
+    }
+    lines.push("- [" + userName + "发布的朋友圈] " + uBody + extra);
+  });
+
+  return lines.join("\n");
+}
+
+function buildSystemPrompt(chat){
+  var botName = chat.name || "对方";
+  var userNetName = (DB.myName || "用户").trim() || "用户";
   var userGender = (DB.myGender || "").trim();
   var userRegion = (DB.myRegion || "").trim();
   var userId = (DB.myId || "").trim();
   var userSign = (DB.mySignature || "").trim();
   var userPat = (DB.myPatSuffix || "").trim();
+  var myPersonaStr = getBoundUserPersonaText(chat);
 
-  parts.push(
-    "【用户的个人资料（以下未填写的项即为空白，严禁擅自编造、补充或设定用户的未填写资料）】\n" +
+  var sections = [];
+
+  sections.push(
+    "【最高优先级铁律：严禁捏造事实】\n" +
+    "1. 你现在扮演「" + botName + "」，正在微信上与「" + userNetName + "」聊天。你只能根据下方【char与他人聊天记录】【char朋友圈】【char和user的上下文】【其他要求】中明确提供的信息以及当前对话历史来回复。\n" +
+    "2. 严禁自行捏造、脑补或虚构任何未在上下文与提示词中出现过的事件、聊天记录、朋友圈内容、见面经历、约定、人物关系或未填写的个人资料。\n" +
+    "3. 凡是提示词中没有提到的事实或留白的资料，一律视为不存在/未知，不得擅自编造补充。"
+  );
+
+  var hisOthers = buildHisOthersSummaryForPrompt(chat);
+  sections.push(
+    "【char与他人聊天记录】\n" +
+    (hisOthers ? hisOthers : "（暂无与他人的聊天记录，严禁捏造你和别人的聊天内容）")
+  );
+
+  var charMoments = buildCharMomentsForPrompt(chat);
+  var momPermNote = hideMine(chat) ? "\n（注：用户设置了不让你查看ta的朋友圈，你看不到用户的朋友圈动态）" : "";
+  sections.push(
+    "【char朋友圈】\n" +
+    (charMoments ? charMoments : "（暂无朋友圈动态，严禁捏造未发过的朋友圈）") +
+    momPermNote
+  );
+
+  var ctxLines = [];
+  ctxLines.push("你的名字：" + botName);
+  if(DB.sendRealTime){
+    ctxLines.push("当前现实时间：" + formatFullRealTime());
+  }
+  if(chat.worldView && chat.worldView.trim()){
+    ctxLines.push("世界观设定：\n" + chat.worldView.trim());
+  }
+  if(chat.charPersona && chat.charPersona.trim()){
+    ctxLines.push(botName + "的人设：\n" + chat.charPersona.trim());
+  }
+  ctxLines.push(
+    "用户（" + userNetName + "）的个人资料（空白项即未填写，严禁编造）：\n" +
     "网名：" + userNetName + "\n" +
     "性别：" + userGender + "\n" +
     "地区：" + userRegion + "\n" +
@@ -8487,27 +8606,33 @@ function buildSystemPrompt(chat){
     "签名：" + userSign + "\n" +
     "拍一拍后缀：" + userPat
   );
+  if(myPersonaStr){
+    ctxLines.push("用户（" + userNetName + "）的人设：\n" + myPersonaStr);
+  }
+  if(chat.summary && chat.summary.trim()){
+    ctxLines.push("char和user的前情总结：\n" + chat.summary.trim().slice(-6000));
+  }
+  sections.push(
+    "【char和user的上下文】\n" + ctxLines.join("\n\n")
+  );
 
-  var myPersonaStr = getBoundUserPersonaText(chat);
-  var botName = chat.name || "对方";
+  var otherLines = [];
+  (chat.extraReqs || []).forEach(function(it){
+    if(!it || !(it.content || "").trim()) return;
+    var tt = (it.title || "").trim();
+    otherLines.push((tt ? ("[" + tt + "] ") : "") + it.content.trim());
+  });
+
   var expectedBotPatUser = buildBotPatUserText(botName);
-
-  var special = [];
   if(!chat.patInitialized){
-    special.push(
-      "【首次对话拍一拍后缀设置】\n" +
-      "这是你们的第一次对话。请你为【你自己的拍一拍动作】设置一个后缀（也可以选择留空）。\n" +
-      "若选择留空，请在回复中附带 {{留空}}；若选择后缀，请在 {{ }} 中写明后缀，例如 {{的肩膀}}（只填后缀本身，不要加多余字）。\n" +
-      "注意：你只能设置你自己的拍一拍后缀，绝对不能擅自设置或更改用户的拍一拍后缀（用户当前拍一拍后缀为：" + (userPat ? userPat : "留空/未设置") + "）。\n" +
-      "拍一拍格式说明：用户拍你时显示 你拍了拍" + botName + (chat.charPatSuffix || "") + "；你拍用户时系统会自动显示「" + expectedBotPatUser + "」。若你想主动拍用户，只需在消息中写 {{拍一拍}}，不要自己手写拍一拍文案或编造后缀。"
+    otherLines.push(
+      "[首次对话拍一拍后缀设置] 这是首次对话，请为【你自己的拍一拍动作】设置后缀或留空：留空请在回复中附带 {{留空}}，设后缀请用 {{后缀}}（如 {{的肩膀}}）。只能设你自己的，严禁修改用户的拍一拍后缀。主动拍用户只需写 {{拍一拍}}。"
     );
   }else{
-    special.push(
-      "【拍一拍格式说明】\n" +
-      "你的名字是：" + botName + "，你当前的拍一拍后缀为：" + (chat.charPatSuffix ? ("{{" + chat.charPatSuffix + "}}") : "{{留空}}") + "。\n" +
-      "用户的拍一拍后缀为：" + (userPat ? ("{{" + userPat + "}}") : "{{留空/未设置}}") + "（严禁擅自设置或修改用户的拍一拍后缀）。\n" +
-      "用户拍你时显示：你拍了拍" + botName + (chat.charPatSuffix || "") + "。\n" +
-      "你拍用户时系统会自动显示：「" + expectedBotPatUser + "」。若你想主动拍用户，只需在回复行中写 {{拍一拍}}，不要自己手写拍一拍文案或编造后缀。"
+    otherLines.push(
+      "[拍一拍规则] 你的拍一拍后缀：" + (chat.charPatSuffix ? ("{{" + chat.charPatSuffix + "}}") : "{{留空}}") +
+      "；用户拍一拍后缀：" + (userPat ? ("{{" + userPat + "}}") : "{{留空/未设置}}") +
+      "。主动拍用户只需单独写 {{拍一拍}}，系统会自动显示「" + expectedBotPatUser + "」，不要手写拍一拍文案。"
     );
   }
 
@@ -8515,40 +8640,13 @@ function buildSystemPrompt(chat){
   if(chat.idAsked) chat.idDone = true;
   if(!chat.idDone && (needId || needSign)){
     chat.idAsked = true;
-    var idq = "【ID与个性签名（只需发送这一次，之后不要再发送）】\n";
-    if(needId) idq += "是否设置ID？\n 是则按以下格式，否则回否\n  ID：{{你的ID}}\n";
-    if(needSign) idq += "是否设置个性签名？\n 是则按以下格式，否则回否\n  签名：{{你的个性签名}}\n";
-    special.push(idq + "ID和签名各单独占一行，不要混进聊天内容里。");
+    var idq = "[ID与个性签名（仅本次设置，之后勿发）] ";
+    if(needId) idq += "若设ID则单独一行输出 ID：你的ID；";
+    if(needSign) idq += "若设签名则单独一行输出 签名：你的签名；";
+    idq += "不设置则跳过，不要混入正文。";
+    otherLines.push(idq);
   }else if(!needId && !needSign){
     chat.idDone = true;
-  }
-
-  if(hideMine(chat)){
-    special.push("【朋友权限】用户设置了不让你查看ta的朋友圈，你看不到用户的朋友圈。");
-  }
-
-  special.push(
-    "【发朋友圈】每次回复时，如需主动发布朋友圈，在末尾附上朋友圈判定段落（严格按以下格式）：\n" +
-    "是否发布朋友圈：是/否\n" +
-    "若为“是”，紧接着输出：\n" +
-    "朋友圈格式:\n" +
-    " 发布内容：{{朋友圈文字内容}}\n" +
-    "  是否添加文字图：\n" +
-    "   是则写 {{文字图描写}}，否则填否\n" +
-    "    是否限制权限？\n" +
-    "    是则输出 {{不给xx看/给xx看/私密}}，否则填否\n" +
-    "   点赞量：{{数字}}\n" +
-    "   是否要自己点赞：\n" +
-    "  是/否\n" +
-    "   评论：{{评论内容或无}}\n" +
-    "若不发布朋友圈，则在“是否发布朋友圈：”后填“否”。"
-  );
-
-  if(myPersonaStr){
-    parts.push("【我的人设】\n" + myPersonaStr);
-  }
-  if(chat.summary && chat.summary.trim()){
-    parts.push("【之前聊天的总结（供你回忆前情）】\n" + chat.summary.trim().slice(-6000));
   }
 
   if(isWeChatTheme(chat)){
@@ -8558,51 +8656,51 @@ function buildSystemPrompt(chat){
       if(r0 && stickerRemarks.indexOf(r0) === -1) stickerRemarks.push(r0);
     });
     if(stickerRemarks.length){
-      parts.push(
-        "【表情包】\n" +
-        "你可以像微信聊天一样发表情包。可用表情包备注列表（只能从这里选，逐字一致）：\n" +
-        stickerRemarks.join("、") + "\n" +
-        "发送格式（严格）：单独占一行，整行只写「备注」——用中文直角引号「」包住列表里的一个备注，除此之外不要有任何其他字符。\n" +
-        "✅ 正确：\n「" + stickerRemarks[0] + "」\n" +
-        "❌ 错误：表情包：" + stickerRemarks[0] + "／[表情包:" + stickerRemarks[0] + "]／【" + stickerRemarks[0] + "】／「表情包」\n" +
-        "注意：「」里放的是备注本身，不是“表情包”这三个字；不要编造列表以外的备注。"
+      otherLines.push(
+        "[表情包规则] 可用表情包备注列表（只能从以下原词中选）：" + stickerRemarks.join("、") + "。\n" +
+        "发送格式：单独占一行，整行只写「备注」（用中文直角引号「」包住备注，如 「" + stickerRemarks[0] + "」），不加任何前缀或多余字。"
       );
     }
-
-    special.push(
-      "【WeChat 聊天框特殊消息规则】\n" +
-      "当前用户正在使用 WeChat 聊天美化。你除了普通文字消息外，还支持以下微信特殊消息格式（每条单独占一行）：\n" +
-      "1. 语音格式（如需发语音）：\n {{秒数}}秒 语音消息：{{语音内容}}\n" +
-      "2. 文字图（黑色正方形图片内带文字）：\n是否发送文字图？\n 是则发送以下格式，否则回否\n 文字图：{{文字内容}}\n" +
-      "3. 位置：\n是否发送位置？\n 是则根据以下规则发送，否则回否\n 位置：{{我所在的位置}}\n" +
-      "4. 红包：\n是否转红包？\n是则根据以下规则回复，否则回否\n  红包：{{金额}}元\n" +
-      "5. 转账：\n是否转账？\n是则根据以下规则回复，否则回否\n 转账：{{金额}}元\n" +
-      "注意：如果不需要发送文字图/位置/红包/转账，直接正常聊天即可，不需要每次都把上述判断问题抄一遍；只有当你想发送对应特殊消息时，单独一行严格写出对应格式。"
+    otherLines.push(
+      "[WeChat特殊消息格式（仅在需要发送时单独占一行，不发送则直接正常聊天，勿抄写判断提示）]\n" +
+      "- 语音：秒数秒 语音消息：语音内容（例如：3秒 语音消息：你好呀）\n" +
+      "- 文字图：文字图：文字内容\n" +
+      "- 位置：位置：地点名称\n" +
+      "- 红包：红包：金额元（例如：红包：52元）\n" +
+      "- 转账：转账：金额元（例如：转账：200元）"
     );
   }
 
-  parts.push(
-    "【特殊格式】\n是否选择特殊格式？（例如拍一拍，发朋友圈，ID，签名，语音，文字图，位置，红包，转账等）\n是则按照下面格式输出，否则跳过\n用{{ }}是你要填的内容，不需要加{{ }}符号\n\n" + special.join("\n\n")
+  otherLines.push(
+    "[发布朋友圈格式（仅当你想在本次回复同时发一条新朋友圈时，才在所有聊天消息的最末尾附上；不发朋友圈则完全省略，不要输出“是否发布朋友圈：否”）]\n" +
+    "是否发布朋友圈：是\n" +
+    "朋友圈格式:\n" +
+    " 发布内容：朋友圈文字内容\n" +
+    "  是否添加文字图：文字图描写 或 否\n" +
+    "    是否限制权限：不给xx看/给xx看/私密 或 否\n" +
+    "   点赞量：数字\n" +
+    "   是否要自己点赞：是/否\n" +
+    "   评论：评论内容 或 无"
   );
 
   var tpl = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
-  parts.push(
-    "【思维链与输出格式要求】\n" +
-    "1. 每次回复前，必须先输出完整的思维链，并用 <think> 和 </think> 标签严格包裹。\n" +
-    "2. 思维链内容按以下格式填写：\n<think>\n" + tpl + "\n</think>\n" +
-    "3. 在 </think> 标签闭合之后必须另起一行输出正式聊天消息（至少一条），不要把正文写进 <think> 里面，也绝对不能只输出思维链就结束。\n" +
-    "4. 发送正式消息时，每换一行代表发送下一条独立消息气泡，例如：\n这是第一条消息\n这是第二条消息\n" +
-    "5. 引用消息的格式：在回复前面用【】包住被引用消息的原文，例如：【这是对方发送的消息】这是回复的一条消息。\n" +
-    "6. 撤回消息的格式：在想撤回的那条消息末尾加上【撤回】，例如：这是一条消息【撤回】。\n" +
-    "7. 如果你发送的是英文句子，必须在同一行末尾用「」附上中文翻译，例如：I miss you「我想你」。中文消息不要加。\n" +
-    "8. 再次强调：思维链之后一定要有正式消息，只有思维链没有正文属于错误输出。" +
-    ((isWeChatTheme(chat) && (DB.stickers || []).some(function(x){ return x && x.url && (x.remark || "").trim(); }))
-      ? "\n9. 想发表情包时，单独一行只写「备注」（备注必须来自【表情包】列表），不要加多余前缀。"
-      : "")
+  otherLines.push(
+    "[输出格式与防错铁律]\n" +
+    "1. 回复前必须先输出思维链，用 <think> 和 </think> 严格包裹：\n<think>\n" + tpl + "\n</think>\n" +
+    "2. </think> 闭合后必须另起一行输出至少一条正式聊天消息，严禁只输出思维链。\n" +
+    "3. 每换一行代表发送一条独立气泡；绝对不要输出 {{ }} 大括号符号、占位符或提示词模板文字。\n" +
+    "4. 引用格式：【被引用原文】你的回复内容\n" +
+    "5. 撤回格式：消息内容【撤回】\n" +
+    "6. 发送英文句子时，必须在同行末尾用「中文翻译」附上翻译（如 I miss you「我想你」）；中文消息严禁加「」。"
   );
+
+  sections.push(
+    "【其他要求】\n" + otherLines.join("\n\n")
+  );
+
   var rh = inflight[chat.id] && inflight[chat.id].retryHint;
-  if(rh) parts.push(rh);
-  return parts.join("\n\n");
+  if(rh) sections.push(rh);
+  return sections.join("\n\n");
 }
 
 function getFinish(data){
@@ -8833,7 +8931,10 @@ function parseThinkAndLines(rawObj, chat, dry){
       if(/^是否转(红包|账)[？?：:]?$/.test(s)) return false;
       if(/^是则(发送|根据)以下规则(发送|回复)[，,]?否则回否$/.test(s)) return false;
       if(/^(语音格式|朋友圈格式)\s*[：:]?$/.test(s)) return false;
-      if(/^否$/.test(s)) return false;
+      if(/^是否发布朋友圈\s*[：:]/.test(s)) return false;
+      if(/^是否(添加文字图|限制权限|要自己点赞)[？?：:]/.test(s)) return false;
+      if(/^【(最高优先级铁律|char与他人聊天记录|char朋友圈|char和user的上下文|其他要求)/.test(s)) return false;
+      if(/^(否|无)[。.!！]?$/.test(s)) return false;
       return true;
     });
 
