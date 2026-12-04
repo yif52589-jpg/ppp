@@ -3581,6 +3581,7 @@ function normalizeLoadedDB(){
   }
   if(!Array.isArray(DB.models)) DB.models = [];
   ensureSumDefaults();
+  syncUserSelfEverywhere(DB.myName);
   healStickerImgs();
 }
 
@@ -4206,6 +4207,11 @@ function openChatRoom(chatId){
   }
   DB.activeId = chatId;
   var chat = curChat();
+  if(chat.isSelf){
+    chat.name = DB.myName || "用户";
+    chat.title = chat.name;
+    chat.avatar = DB.myAvatar || "";
+  }
   chat.unread = false;
   chat.unreadCount = 0;
   chat.hiddenInList = false;
@@ -5092,6 +5098,11 @@ function setBgOrText(el, url, text){
 function refreshChatInfo(){
   var chat = curChat();
   if(!chat) return;
+  if(chat.isSelf){
+    chat.name = DB.myName || "用户";
+    chat.title = chat.name;
+    chat.avatar = DB.myAvatar || "";
+  }
   setBgOrText($("infoMemberAv"), chat.avatar, (chat.name || "对").charAt(0));
   $("infoMemberName").textContent = chat.name || "对方";
   $("infoMuteSwitch").classList.toggle("on", !!chat.muted);
@@ -5112,7 +5123,9 @@ $("backToChatBtn").onclick = function(){
   redraw();
 };
 $("infoAvatarItem").onclick = function(){
-  openContactProfile(curChat(), "chatInfoView");
+  var c = curChat();
+  if(c && c.isSelf){ openSelfProfile("chatInfoView"); return; }
+  openContactProfile(c, "chatInfoView");
 };
 $("infoStartGroupBtn").onclick = function(){
   alert("群聊功能暂未开放");
@@ -5520,9 +5533,14 @@ $("myAvFile").onchange = function(){
   if(!f) return;
   readImg(f, function(d){
     DB.myAvatar = d;
+    syncUserSelfEverywhere(DB.myName);
     saveDB();
     renderMyProfile();
     renderMePage();
+    renderWxChatList();
+    renderMomentsFeed();
+    renderMomentsProfile();
+    renderMomentDetail();
   }, 400);
 };
 function bindProfileRow(rowId, title, key, isTextarea, allowEmpty){
@@ -5530,10 +5548,18 @@ function bindProfileRow(rowId, title, key, isTextarea, allowEmpty){
     openTextPrompt(title, DB[key] || "", !!isTextarea, "", function(val){
       var v = (val || "").trim();
       if(!v && !allowEmpty) return;
+      var oldVal = DB[key];
       DB[key] = v;
+      if(key === "myName"){
+        syncUserSelfEverywhere(oldVal);
+      }
       saveDB();
       renderMyProfile();
       renderMePage();
+      renderWxChatList();
+      renderMomentsFeed();
+      renderMomentsProfile();
+      renderMomentDetail();
     });
   };
 }
@@ -5792,13 +5818,16 @@ function renderMomentsFeed(){
     var item = document.createElement("div");
     item.className = "mom-feed-item";
 
+    var postChatObj = (post.isFromUser === false) ? findChatForPost(post) : null;
+    var resolvedAuthor = (post.isFromUser !== false) ? (DB.myName || "用户") : ((postChatObj && postChatObj.name) || post.author || "对方");
+    var resolvedAvatar = (post.isFromUser !== false) ? (DB.myAvatar || "") : ((postChatObj && postChatObj.avatar) || post.avatar || "");
+
     var av = document.createElement("div");
     av.className = "mom-feed-av";
-    applyAvatarStyle(av, post.avatar, (post.author || "?").charAt(0));
+    applyAvatarStyle(av, resolvedAvatar, (resolvedAuthor || "?").charAt(0));
     av.onclick = function(){
       if(post.isFromUser === false){
-        var pc = findChatForPost(post);
-        if(pc) openContactProfile(pc, "momentsFeedView");
+        if(postChatObj) openContactProfile(postChatObj, "momentsFeedView");
       }else{
         openSelfProfile("momentsFeedView");
       }
@@ -5809,7 +5838,7 @@ function renderMomentsFeed(){
 
     var author = document.createElement("div");
     author.className = "mom-feed-author";
-    author.textContent = post.author || "用户";
+    author.textContent = resolvedAuthor;
     main.appendChild(author);
 
     if(post.content){
@@ -5987,16 +6016,20 @@ function renderMomentDetail(){
   var card = document.createElement("div");
   card.className = "md-card";
 
+  var detailChatObj = (post.isFromUser === false) ? findChatForPost(post) : null;
+  var detailAuthor = (post.isFromUser !== false) ? (DB.myName || "用户") : ((detailChatObj && detailChatObj.name) || post.author || "对方");
+  var detailAvatar = (post.isFromUser !== false) ? (DB.myAvatar || "") : ((detailChatObj && detailChatObj.avatar) || post.avatar || "");
+
   var av = document.createElement("div");
   av.className = "md-av";
-  applyAvatarStyle(av, post.avatar, (post.author || "?").charAt(0));
+  applyAvatarStyle(av, detailAvatar, (detailAuthor || "?").charAt(0));
 
   var main = document.createElement("div");
   main.className = "md-main";
 
   var author = document.createElement("div");
   author.className = "md-author";
-  author.textContent = post.author || "用户";
+  author.textContent = detailAuthor;
   main.appendChild(author);
 
   if(post.content){
@@ -7073,8 +7106,10 @@ var selectedIndices = [];
 function avatarEl(chat){
   var a = document.createElement("div");
   a.className = "av";
-  if(chat.avatar) a.style.backgroundImage = "url(" + chat.avatar + ")";
-  else a.textContent = (chat.name || "?").charAt(0);
+  var avUrl = chat.isSelf ? (DB.myAvatar || "") : (chat.avatar || "");
+  var avName = chat.isSelf ? (DB.myName || "用户") : (chat.name || "?");
+  if(avUrl) a.style.backgroundImage = "url(" + avUrl + ")";
+  else a.textContent = avName.charAt(0);
   a.onclick = function(ev){
     ev.stopPropagation();
     if(multiMode) return;
@@ -7086,6 +7121,7 @@ function avatarEl(chat){
     }
     a._tapTimer = setTimeout(function(){
       a._tapTimer = null;
+      if(chat.isSelf){ openSelfProfile("chatView"); return; }
       openContactProfile(chat, "chatView");
     }, 260);
   };
@@ -8654,8 +8690,26 @@ function buildSystemPrompt(chat){
     momPermNote
   );
 
+  var hisOtherContacts = [];
+  if(chat.hisAppData && Array.isArray(chat.hisAppData.contacts)){
+    chat.hisAppData.contacts.forEach(function(cn){
+      if(!cn || cn === userNetName || cn === botName) return;
+      var pf = (chat.hisAppData.contactProfiles && chat.hisAppData.contactProfiles[cn]) || {};
+      var desc = cn + (pf.relation ? ("（" + pf.relation + "）") : "");
+      if(hisOtherContacts.indexOf(desc) === -1) hisOtherContacts.push(desc);
+    });
+  }
+
   var ctxLines = [];
-  ctxLines.push("你的名字：" + botName);
+  ctxLines.push(
+    "你的当前个人资料（名字/性别/地区/ID/签名/拍一拍，你完全知晓且可随时根据人设、心情或剧情自由修改）：\n" +
+    "名字：" + botName + "\n" +
+    "性别：" + (chat.charGender || "") + "\n" +
+    "地区：" + (chat.charRegion || "") + "\n" +
+    "ID：" + (chat.charId || "") + "\n" +
+    "签名：" + (chat.charSign || "") + "\n" +
+    "拍一拍后缀：" + (chat.charPatSuffix || "")
+  );
   if(DB.sendRealTime){
     ctxLines.push("当前现实时间：" + formatFullRealTime());
   }
@@ -8664,6 +8718,9 @@ function buildSystemPrompt(chat){
   }
   if(chat.charPersona && chat.charPersona.trim()){
     ctxLines.push(botName + "的人设：\n" + chat.charPersona.trim());
+  }
+  if(hisOtherContacts.length){
+    ctxLines.push("你的微信通讯录里的其他联系人：" + hisOtherContacts.join("、"));
   }
   ctxLines.push(
     "用户（" + userNetName + "）的个人资料（空白项即未填写，严禁编造）：\n" +
@@ -8704,17 +8761,25 @@ function buildSystemPrompt(chat){
     );
   }
 
-  var needId = !(chat.charId || "").trim(), needSign = !(chat.charSign || "").trim();
-  if(chat.idAsked) chat.idDone = true;
-  if(!chat.idDone && (needId || needSign)){
-    chat.idAsked = true;
-    var idq = "[ID与个性签名（仅本次设置，之后勿发）] ";
-    if(needId) idq += "若设ID则单独一行输出 ID：你的ID；";
-    if(needSign) idq += "若设签名则单独一行输出 签名：你的签名；";
-    idq += "不设置则跳过，不要混入正文。";
-    otherLines.push(idq);
-  }else if(!needId && !needSign){
-    chat.idDone = true;
+  otherLines.push(
+    "[自由修改个人资料规则] 你可以随时根据心境、人设或对话发展，自由修改你自己的名字、性别、地区、ID、签名或拍一拍后缀（不需要改则完全省略此标签，只写需要修改的字段即可，禁止混入聊天正文）：\n" +
+    "<修改资料>\n" +
+    "名字：新名字\n" +
+    "性别：新性别\n" +
+    "地区：新地区\n" +
+    "ID：新ID\n" +
+    "签名：新签名\n" +
+    "拍一拍：新拍一拍后缀（写 留空 则清空后缀）\n" +
+    "</修改资料>"
+  );
+
+  if(hisOtherContacts.length){
+    otherLines.push(
+      "[与其他联系人交流规则] 你当前通讯录中有其他联系人（" + hisOtherContacts.join("、") + "）。在与用户聊天期间，你可以自行决定是否要私下找其中某位联系人发消息交流（若不需要联系任何人，完全省略此标签；只能联系上述已有联系人，严禁虚构不存在的人）：\n" +
+      "<联系其他联系人>\n" +
+      "联系人名字：" + botName + "发给对方的消息内容\n" +
+      "</联系其他联系人>"
+    );
   }
 
   if(isWeChatTheme(chat)){
@@ -8879,6 +8944,104 @@ function applyMomentInteractionFromReply(rawText, chat){
   pendingMomentNotifyPostId = "";
 }
 
+function applyCharMetaAndOtherChatsFromReply(rawText, chat, dry){
+  if(!rawText) return "";
+  var txt = String(rawText);
+  var botName = chat.name || "对方";
+  var userName = (DB.myName || "用户").trim() || "用户";
+
+  txt = txt.replace(/<修改资料>([\s\S]*?)<\/修改资料>/gi, function(_, inner){
+    if(!dry && inner){
+      var changed = false;
+      var cleanV = function(x){
+        return stripCurlyWrappers(x).replace(/^[\[「【“"]+|[\]」】”"]+$/g, "").trim();
+      };
+      inner.split(/\r?\n/).forEach(function(line){
+        var s = line.trim();
+        if(!s) return;
+        var mName = s.match(/^[\s*>\-·]*名字\s*[：:]\s*(.+)$/);
+        var mGen = s.match(/^[\s*>\-·]*性别\s*[：:]\s*(.+)$/);
+        var mReg = s.match(/^[\s*>\-·]*地区\s*[：:]\s*(.+)$/);
+        var mId = s.match(/^[\s*>\-·]*ID\s*[：:]\s*(.+)$/i);
+        var mSign = s.match(/^[\s*>\-·]*(?:个性签名|签名)\s*[：:]\s*(.+)$/);
+        var mPat = s.match(/^[\s*>\-·]*(?:拍一拍后缀|拍一拍)\s*[：:]\s*(.+)$/);
+        if(mName){
+          var vn = cleanV(mName[1]);
+          if(vn && vn.length <= 24){
+            var oldN = chat.name;
+            chat.name = vn;
+            if(!chat.title || chat.title === oldN || chat.title === "新的聊天") chat.title = vn;
+            changed = true;
+          }
+        }else if(mGen){
+          var vg = cleanV(mGen[1]);
+          if(vg && vg.length <= 10){ chat.charGender = vg; changed = true; }
+        }else if(mReg){
+          var vr = cleanV(mReg[1]);
+          if(vr && vr.length <= 30){ chat.charRegion = vr; changed = true; }
+        }else if(mId){
+          var vi = cleanV(mId[1]);
+          if(vi && vi.length <= 30){ chat.charId = vi; changed = true; }
+        }else if(mSign){
+          var vs = cleanV(mSign[1]);
+          if(vs && vs.length <= 80){ chat.charSign = vs; changed = true; }
+        }else if(mPat){
+          var vp = cleanV(mPat[1]);
+          if(/^(留空|无|空|清空)$/.test(vp)){
+            chat.charPatSuffix = "";
+            chat.patInitialized = true;
+            changed = true;
+          }else if(vp && vp.length <= 16){
+            chat.charPatSuffix = vp;
+            chat.patInitialized = true;
+            changed = true;
+          }
+        }
+      });
+      if(changed){
+        saveDB();
+        updateTitleText();
+        renderWxChatList();
+        renderWxContacts();
+        renderMomentsFeed();
+        if(contactProfileChat === chat) renderContactProfile();
+      }
+    }
+    return "";
+  });
+
+  txt = txt.replace(/<联系其他联系人>([\s\S]*?)<\/联系其他联系人>/gi, function(_, inner){
+    if(!dry && inner && chat.hisAppData && Array.isArray(chat.hisAppData.contacts)){
+      var data = ensureHisAppBaseData(chat);
+      var syncNotes = [];
+      inner.split(/\r?\n/).forEach(function(line){
+        var s = line.trim();
+        if(!s) return;
+        var cIdx = s.search(/[：:]/);
+        if(cIdx <= 0) return;
+        var peer = stripCurlyWrappers(s.slice(0, cIdx)).trim();
+        var body = stripCurlyWrappers(s.slice(cIdx + 1)).trim();
+        if(!peer || !body || peer === userName || peer === botName) return;
+        if(data.contacts.indexOf(peer) === -1) return;
+        if(data.chatList.indexOf(peer) === -1) data.chatList.unshift(peer);
+        if(!Array.isArray(data.conversations[peer])) data.conversations[peer] = [];
+        var msgObj = parseHisSingleLineMsg(botName, body, botName, peer);
+        msgObj.who = "me";
+        msgObj.senderName = botName;
+        data.conversations[peer].push(msgObj);
+        syncNotes.push("【你（" + botName + "）与" + peer + "的聊天】\n" + botName + "：" + body);
+      });
+      if(syncNotes.length){
+        chat.summary = (chat.summary ? chat.summary.trim() + "\n\n" : "") + syncNotes.join("\n\n");
+        saveDB();
+      }
+    }
+    return "";
+  });
+
+  return txt.trim();
+}
+
 function extractAndPublishMomentFromReply(rawText, chat, dry){
   if(!rawText || !rawText.trim()) return rawText || "";
   if(!dry) applyMomentInteractionFromReply(rawText, chat);
@@ -8986,6 +9149,7 @@ function parseThinkAndLines(rawObj, chat, dry){
     return "";
   });
 
+  cleaned = applyCharMetaAndOtherChatsFromReply(cleaned, chat || curChat(), !!dry);
   cleaned = extractAndPublishMomentFromReply(cleaned, chat || curChat(), !!dry);
 
   var lines = cleaned
@@ -9142,19 +9306,37 @@ function normalizeStickerVariant(s){
 
 function makeBotItem(line, chat){
   var s = (line || "").trim();
-  var mIdL = s.match(/^[\s*>\-·]*ID\s*[：:]\s*(.+)$/i);
-  var mSgL = s.match(/^[\s*>\-·]*(?:个性签名|签名)\s*[：:]\s*(.+)$/);
-  if(mIdL || mSgL){
-    if(!chat.idDone){
-      var cleanV = function(x){ return stripCurlyWrappers(x).replace(/^[\[「【“"]+|[\]」】”"]+$/g, "").trim(); };
-      if(mIdL){ var v1 = cleanV(mIdL[1]); if(v1 && v1 !== "否" && v1.length <= 30 && !(chat.charId || "").trim()) chat.charId = v1; }
-      if(mSgL){ var v2 = cleanV(mSgL[1]); if(v2 && v2 !== "否" && v2.length <= 60 && !(chat.charSign || "").trim()) chat.charSign = v2; }
+  if(/^<\/?(?:修改资料|联系其他联系人)>$/.test(s)) return null;
+  var mProfLine = s.match(/^[\s*>\-·]*(名字|性别|地区|ID|个性签名|签名|拍一拍后缀|拍一拍)\s*[：:]\s*(.+)$/i);
+  if(mProfLine){
+    var pKey = mProfLine[1].toLowerCase();
+    var pVal = stripCurlyWrappers(mProfLine[2]).replace(/^[\[「【“"]+|[\]」】”"]+$/g, "").trim();
+    if(pVal && pVal !== "否"){
+      if(pKey === "名字" && pVal.length <= 24){
+        var oldNm = chat.name;
+        chat.name = pVal;
+        if(!chat.title || chat.title === oldNm || chat.title === "新的聊天") chat.title = pVal;
+      }else if(pKey === "性别" && pVal.length <= 10){
+        chat.charGender = pVal;
+      }else if(pKey === "地区" && pVal.length <= 30){
+        chat.charRegion = pVal;
+      }else if(pKey === "id" && pVal.length <= 30){
+        chat.charId = pVal;
+      }else if((pKey === "签名" || pKey === "个性签名") && pVal.length <= 80){
+        chat.charSign = pVal;
+      }else if((pKey === "拍一拍" || pKey === "拍一拍后缀")){
+        chat.charPatSuffix = /^(留空|无|空|清空)$/.test(pVal) ? "" : pVal.slice(0, 16);
+        chat.patInitialized = true;
+      }
       saveDB();
+      updateTitleText();
+      renderWxChatList();
+      renderWxContacts();
+      renderMomentsFeed();
     }
     return null;
   }
   if(/^\s*是否设置(?:个性)?(?:ID|id|签名)/.test(s)) return null;
-  if(!chat.idDone && /^否[。.!！]?$/.test(s)) return null;
   if(!chat.patInitialized){
     parsePatSuffixFromReply(chat, s);
   }
@@ -12418,6 +12600,68 @@ function openSelfProfile(backViewId){
   });
   showView("contactProfileView", "enter");
 }
+function syncUserSelfEverywhere(oldName){
+  var newName = (DB.myName || "用户").trim() || "用户";
+  var newAv = DB.myAvatar || "";
+  var prevName = (oldName || "").trim();
+
+  /* 1) 同步用户和自己的会话 */
+  (DB.chats || []).forEach(function(c){
+    if(!c || !c.isSelf) return;
+    c.name = newName;
+    c.title = newName;
+    c.avatar = newAv;
+  });
+
+  /* 2) 同步朋友圈动态、点赞与评论里的用户头像和网名 */
+  (DB.momentsPosts || []).forEach(function(p){
+    if(!p) return;
+    if(p.isFromUser !== false){
+      p.author = newName;
+      p.avatar = newAv;
+    }
+    if(prevName && prevName !== newName){
+      if(Array.isArray(p.likes)){
+        p.likes = p.likes.map(function(x){ return x === prevName ? newName : x; });
+      }
+      if(Array.isArray(p.comments)){
+        p.comments.forEach(function(cm){
+          if(cm && cm.who === prevName) cm.who = newName;
+        });
+      }
+    }
+  });
+
+  /* 3) 同步对方软件缓存里的用户网名 */
+  if(prevName && prevName !== newName){
+    (DB.chats || []).forEach(function(c){
+      if(!c || !c.hisAppData) return;
+      var d = c.hisAppData;
+      if(Array.isArray(d.chatList)){
+        d.chatList = d.chatList.map(function(x){ return x === prevName ? newName : x; });
+      }
+      if(Array.isArray(d.contacts)){
+        d.contacts = d.contacts.map(function(x){ return x === prevName ? newName : x; });
+      }
+      if(d.conversations && d.conversations[prevName]){
+        if(!d.conversations[newName]) d.conversations[newName] = d.conversations[prevName];
+        delete d.conversations[prevName];
+        (d.conversations[newName] || []).forEach(function(m){
+          if(m && m.senderName === prevName) m.senderName = newName;
+        });
+      }
+      if(d.contactProfiles && d.contactProfiles[prevName]){
+        d.contactProfiles[newName] = Object.assign({}, d.contactProfiles[prevName], {name: newName});
+        delete d.contactProfiles[prevName];
+      }
+      if(d.threadMeta && d.threadMeta[prevName]){
+        d.threadMeta[newName] = d.threadMeta[prevName];
+        delete d.threadMeta[prevName];
+      }
+    });
+  }
+}
+
 function openSelfChat(){
   var chat = DB.chats.filter(function(c){ return c.isSelf; })[0];
   if(!chat){
