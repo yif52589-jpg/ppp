@@ -2757,7 +2757,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
         <div class="p-card">
           <div class="p-card-hd"><span>数据管理</span></div>
           <button type="button" class="btn g" id="hisForceClearBtn">清空内容</button>
-          <div class="status-tip">强制清空该角色视角下的所有生成记录（默认预置的用户聊天与联系人保留且不可清空）</div>
+          <div class="status-tip">强制清空该角色视角下的所有生成记录及该角色发布的朋友圈（默认预置的用户聊天与联系人保留且不可清空）</div>
         </div>
       </div>
     </div>
@@ -8657,8 +8657,10 @@ function buildSystemPrompt(chat){
     });
     if(stickerRemarks.length){
       otherLines.push(
-        "[表情包规则] 可用表情包备注列表（只能从以下原词中选）：" + stickerRemarks.join("、") + "。\n" +
-        "发送格式：单独占一行，整行只写「备注」（用中文直角引号「」包住备注，如 「" + stickerRemarks[0] + "」），不加任何前缀或多余字。"
+        "[表情包规则] 表情包的统一格式是「表情包备注」（用中文直角引号「」包裹备注名，单独占一行，不加任何前缀或标点）。\n" +
+        "当前可用的表情包列表（只能从以下原词中精确选择，严禁自造）：\n" +
+        stickerRemarks.map(function(r){ return "「" + r + "」"; }).join("、") + "\n" +
+        "示例：单独一行直接输出 「" + stickerRemarks[0] + "」 即可发送对应表情包图片。"
       );
     }
     otherLines.push(
@@ -9031,9 +9033,11 @@ function findStickerByRemark(remark){
 function findStickerLoose(raw){
   if(!Array.isArray(DB.stickers)) return null;
   var q = (raw || "").trim()
+    .replace(/^[「『【\[（("“]+/, "")
+    .replace(/[」』】\]）)"”。.!！?？~～\s]+$/, "")
     .replace(/^表情(?:包)?\s*[:：]\s*/, "")
-    .replace(/^[\[【（(「『"“]+/, "")
-    .replace(/[\]】）)」』"”。.!！~～\s]+$/, "")
+    .replace(/^[「『【\[（("“]+/, "")
+    .replace(/[」』】\]）)"”。.!！?？~～\s]+$/, "")
     .trim();
   if(!q) return null;
   var exact = findStickerByRemark(q);
@@ -9054,15 +9058,15 @@ function findStickerLoose(raw){
 
 function normalizeStickerVariant(s){
   if(!Array.isArray(DB.stickers) || !DB.stickers.length) return null;
-  var t = (s || "").trim();
+  var t = (s || "").trim().replace(/[。.!！?？~～]+$/, "").trim();
   var m = t.match(/^[\[【（(「『]?\s*表情(?:包)?\s*[:：]\s*([^\]】）)」』]+?)\s*[\]】）)」』]?\s*$/);
   if(m){
     var st = findStickerLoose(m[1]);
     if(st) return "「" + st.remark + "」";
   }
-  m = t.match(/^[\[【（(]\s*([^\]】）)]+?)\s*[\]】）)]\s*$/);
+  m = t.match(/^[「『\[【（(]\s*([^」』\]】）)]+?)\s*[」』\]】）)]\s*$/);
   if(m){
-    var st2 = findStickerByRemark(m[1].trim());
+    var st2 = findStickerLoose(m[1].trim());
     if(st2) return "「" + st2.remark + "」";
   }
   return null;
@@ -9124,7 +9128,9 @@ function makeBotItem(line, chat){
   var mQ = s.match(/^【([^】]+)】\s*([\s\S]+)$/);
   if(mQ && mQ[2].trim()){ quote = findQuote(chat, mQ[1].trim()); s = mQ[2].trim(); }
 
-  var mSt = s.match(/^「([^」]+)」$/);
+  var stAfterQ = normalizeStickerVariant(s);
+  if(stAfterQ) s = stAfterQ;
+  var mSt = s.match(/^[「『]([^」』]+)[」』]$/);
   if(mSt && mSt[1].trim()){
     var stObj = findStickerLoose(mSt[1].trim());
     if(stObj){
@@ -10122,7 +10128,7 @@ function parseHisSingleLineMsg(speaker, rawBody, charName, peerName){
 
   var stVariant = normalizeStickerVariant(body);
   if(stVariant) body = stVariant;
-  var mSt = body.match(/^「([^」]+)」$/);
+  var mSt = body.match(/^[「『]([^」』]+)[」』]$/);
   if(mSt && mSt[1].trim()){
     var stObj = findStickerLoose(mSt[1].trim());
     if(stObj){
@@ -10366,7 +10372,8 @@ function buildStickerPromptRuleForHis(){
     if(r0 && stickerRemarks.indexOf(r0) === -1) stickerRemarks.push(r0);
   });
   if(!stickerRemarks.length) return "";
-  return "可用表情包备注列表（发送表情包时必须用中文直角引号「」包住列表里的原词，如 「" + stickerRemarks[0] + "」）：\n" + stickerRemarks.join("、");
+  return "表情包的格式是「表情包备注」（用中文直角引号「」包裹列表中的原词，单独一行），可用列表：" +
+    stickerRemarks.map(function(r){ return "「" + r + "」"; }).join("、");
 }
 
 function generateHisAppContent(charChat, extraHint, onStatus, genOpts){
@@ -11111,12 +11118,20 @@ $("btnRunHisContinueGen").onclick = function(){
 $("hisForceClearBtn").onclick = function(){
   var chat = DB.chats.find(function(c){ return c.id === viewingHisChatId; });
   if(!chat) return;
-  if(!confirm("确定强制清空「" + (chat.name || "对方") + "」软件里的所有生成内容吗？（默认预置的用户聊天与联系人将保留）")) return;
+  var charName = chat.name || "对方";
+  if(!confirm("确定强制清空「" + charName + "」软件里的所有生成内容及他发布的朋友圈吗？（默认预置的用户聊天与联系人将保留）")) return;
   chat.hisAppData = null;
+  DB.momentsPosts = (DB.momentsPosts || []).filter(function(p){
+    if(!p || p.isFromUser !== false) return true;
+    var isThisChar = p.chatId ? (p.chatId === chat.id) : (p.author === charName);
+    return !isThisChar;
+  });
   ensureHisAppBaseData(chat);
   saveDB();
   renderHisAppMainContent(chat);
-  showMiniToast("已清空生成内容");
+  if(typeof renderMomentsFeed === "function") renderMomentsFeed();
+  if(typeof renderMomentsProfile === "function") renderMomentsProfile();
+  showMiniToast("已清空生成内容及该角色朋友圈");
 };
 
 function openHisChatDetailView(charChat, peerName){
