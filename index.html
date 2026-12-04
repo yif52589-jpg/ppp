@@ -3464,14 +3464,70 @@ function getBoundUserPersonaText(chat){
   return (DB.userPersona || "").trim();
 }
 
-function loadDB(){
-  try{
-    var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("phone-chat-v7") || localStorage.getItem("phone-chat-v6") || localStorage.getItem("phone-chat-v5");
-    if(raw){
-      DB = Object.assign(DB, JSON.parse(raw));
-    }
-  }catch(e){}
+var IDB_NAME = "phone-chat-idb";
+var IDB_STORE = "kv";
+var _idbConn = null;
+var _idbWarned = false;
+var _dbReady = false;
 
+function openIdb(){
+  return new Promise(function(resolve){
+    if(_idbConn){ resolve(_idbConn); return; }
+    if(typeof indexedDB === "undefined"){ resolve(null); return; }
+    try{
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function(e){
+        var db = e.target.result;
+        if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = function(e){
+        _idbConn = e.target.result;
+        _idbConn.onclose = function(){ _idbConn = null; };
+        resolve(_idbConn);
+      };
+      req.onerror = function(){ resolve(null); };
+    }catch(e){ resolve(null); }
+  });
+}
+
+function idbGet(key){
+  return openIdb().then(function(db){
+    if(!db) return null;
+    return new Promise(function(resolve){
+      try{
+        var tx = db.transaction(IDB_STORE, "readonly");
+        var req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = function(){ resolve(req.result || null); };
+        req.onerror = function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+  });
+}
+
+function idbSet(key, val){
+  return openIdb().then(function(db){
+    if(!db) return false;
+    return new Promise(function(resolve){
+      try{
+        var tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = function(){ resolve(true); };
+        tx.onerror = function(){ resolve(false); };
+      }catch(e){ resolve(false); }
+    });
+  });
+}
+
+function calcTotalMsgs(data){
+  if(!data || !Array.isArray(data.chats)) return 0;
+  var n = 0;
+  data.chats.forEach(function(c){
+    if(c && Array.isArray(c.msgs)) n += c.msgs.length;
+  });
+  return n;
+}
+
+function normalizeLoadedDB(){
   DB.cotEnabled = true;
   if(typeof DB.showCot !== "boolean") DB.showCot = true;
   if(typeof DB.sendRealTime !== "boolean") DB.sendRealTime = true;
@@ -3488,11 +3544,90 @@ function loadDB(){
   }
   if(!Array.isArray(DB.models)) DB.models = [];
   ensureSumDefaults();
-  saveDB();
 }
 
 function saveDB(){
-  try{localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));}catch(e){}
+  if(!_dbReady) return;
+  DB._savedAt = Date.now();
+  var str = "";
+  try{ str = JSON.stringify(DB); }catch(e){ return; }
+
+  /* 1. 写入主存储 IndexedDB（容量大、不受 5MB localStorage 上限影响） */
+  idbSet(STORAGE_KEY, str).then(function(ok){
+    if(!ok && !_idbWarned){
+      _idbWarned = true;
+    }
+  });
+
+  /* 2. 同步写入 localStorage 作为快速热备份（若超容则自动保留精简版防抛错静默丢数据） */
+  try{
+    localStorage.setItem(STORAGE_KEY, str);
+  }catch(e){
+    try{
+      var slim = Object.assign({}, DB);
+      if(Array.isArray(slim.chats)){
+        slim.chats = slim.chats.map(function(c){
+          var cc = Object.assign({}, c);
+          if(Array.isArray(cc.msgs)){
+            cc.msgs = cc.msgs.map(function(m){
+              var mm = Object.assign({}, m);
+              if(mm.img && mm.img.indexOf("data:") === 0 && mm.img.length > 4096){
+                mm.img = "";
+                if(!mm.text) mm.text = "[图片]";
+              }
+              return mm;
+            });
+          }
+          return cc;
+        });
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+    }catch(e2){}
+  }
+}
+
+function loadDB(){
+  var lsRaw = null;
+  try{
+    lsRaw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("phone-chat-v7") || localStorage.getItem("phone-chat-v6") || localStorage.getItem("phone-chat-v5");
+    if(lsRaw){
+      DB = Object.assign(DB, JSON.parse(lsRaw));
+    }
+  }catch(e){}
+  normalizeLoadedDB();
+  _dbReady = true;
+  if(lsRaw) saveDB();
+}
+
+function hydrateFromIdb(){
+  idbGet(STORAGE_KEY).then(function(idbRaw){
+    if(!idbRaw || typeof idbRaw !== "string") return;
+    var parsed = null;
+    try{ parsed = JSON.parse(idbRaw); }catch(e){ return; }
+    if(!parsed || typeof parsed !== "object" || !Array.isArray(parsed.chats) || !parsed.chats.length) return;
+
+    var curCount = calcTotalMsgs(DB);
+    var idbCount = calcTotalMsgs(parsed);
+    var curSavedAt = DB._savedAt || 0;
+    var idbSavedAt = parsed._savedAt || 0;
+
+    /* 若 IndexedDB 中包含更完整或更新的聊天记录（例如 localStorage 曾被清理或满额截断），自动无缝恢复 */
+    if(idbCount > curCount || (idbCount === curCount && idbSavedAt > curSavedAt + 500)){
+      DB = Object.assign(DB, parsed);
+      normalizeLoadedDB();
+      saveDB();
+      if(typeof applyAppTheme === "function") applyAppTheme();
+      if(typeof renderWxChatList === "function") renderWxChatList();
+      if(typeof renderWxContacts === "function") renderWxContacts();
+      if(typeof renderMePage === "function") renderMePage();
+      if(typeof updateTabChatsBadge === "function") updateTabChatsBadge();
+      if(chatRoomOpen && typeof redraw === "function"){
+        applyChatBackground(curChat());
+        applyChatThemeUI(curChat());
+        redraw();
+      }
+    }
+  });
 }
 
 function curChat(){
@@ -11388,31 +11523,37 @@ function applyPartialImport(payload){
   if(hasAnyGlobal) updatedSections.push("设置/人设");
 
   if(Array.isArray(payload.chats) && payload.chats.length){
-    var targetChat = curChat();
-    var primaryImported = payload.chats.find(function(c){return c && c.id === payload.activeId;}) || payload.chats[0];
-
-    if(primaryImported && Array.isArray(primaryImported.msgs)){
-      targetChat.msgs = primaryImported.msgs.slice();
-      targetChat.hiddenInList = false;
-      if(typeof primaryImported.title === "string" && primaryImported.title.trim()) targetChat.title = primaryImported.title.trim();
-      if(typeof primaryImported.name === "string" && primaryImported.name.trim()) targetChat.name = primaryImported.name.trim();
-      if(typeof primaryImported.avatar === "string" && primaryImported.avatar.trim()) targetChat.avatar = primaryImported.avatar;
-      if(typeof primaryImported.charPersona === "string" && primaryImported.charPersona.trim()) targetChat.charPersona = primaryImported.charPersona;
-      if(typeof primaryImported.worldView === "string" && primaryImported.worldView.trim()) targetChat.worldView = primaryImported.worldView;
-      if(typeof primaryImported.summary === "string" && primaryImported.summary.trim()) targetChat.summary = primaryImported.summary;
-      if(typeof primaryImported.roundCount === "number") targetChat.roundCount = primaryImported.roundCount;
-      updatedSections.push("聊天记录（" + targetChat.msgs.length + " 条）");
-    }
-
+    var totalImportedMsgs = 0;
     payload.chats.forEach(function(c){
-      if(!c || c === primaryImported || !Array.isArray(c.msgs)) return;
-      var exists = DB.chats.some(function(existing){return existing.id === c.id;});
-      if(!exists){
+      if(!c || !Array.isArray(c.msgs)) return;
+      var existing = DB.chats.find(function(ex){ return ex && c.id && ex.id === c.id; });
+      if(!existing && DB.chats.length === 1 && (!DB.chats[0].msgs || !DB.chats[0].msgs.length) && DB.chats[0].title === "新的聊天"){
+        existing = DB.chats[0];
+        if(c.id) existing.id = c.id;
+      }
+      if(existing){
+        existing.msgs = c.msgs.slice();
+        existing.hiddenInList = false;
+        if(typeof c.title === "string" && c.title.trim()) existing.title = c.title.trim();
+        if(typeof c.name === "string" && c.name.trim()) existing.name = c.name.trim();
+        if(typeof c.avatar === "string" && c.avatar.trim()) existing.avatar = c.avatar;
+        if(typeof c.charPersona === "string" && c.charPersona.trim()) existing.charPersona = c.charPersona;
+        if(typeof c.worldView === "string" && c.worldView.trim()) existing.worldView = c.worldView;
+        if(typeof c.summary === "string" && c.summary.trim()) existing.summary = c.summary;
+        if(typeof c.roundCount === "number") existing.roundCount = c.roundCount;
+        totalImportedMsgs += existing.msgs.length;
+      }else{
         var clone = Object.assign(makeChat(c.title || "导入聊天", c.name || "对方"), c);
         clone.id = c.id || ("c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+        clone.hiddenInList = false;
         DB.chats.push(clone);
+        totalImportedMsgs += clone.msgs.length;
       }
     });
+    if(payload.activeId && DB.chats.some(function(x){ return x.id === payload.activeId; })){
+      DB.activeId = payload.activeId;
+    }
+    updatedSections.push("聊天记录（" + totalImportedMsgs + " 条）");
   }
 
   ensureSumDefaults();
@@ -11832,6 +11973,18 @@ bindScrollMotion();
 bindKeyboardScrollBehavior();
 switchMainTab("chats");
 updateTabChatsBadge();
+hydrateFromIdb();
+
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "hidden"){
+    if(pendingBatch.length) flushPendingBatch();
+    saveDB();
+  }
+});
+window.addEventListener("pagehide", function(){
+  if(pendingBatch.length) flushPendingBatch();
+  saveDB();
+});
 </script>
 </body>
 </html>
