@@ -1268,8 +1268,14 @@ input[type=number].sec-num-input:focus{border-color:var(--blue)}
 .mom-feed-loc{font-size:11.5px;color:#6d8db8}
 .mom-feed-meta{
   display:flex;align-items:center;justify-content:space-between;
-  margin-top:2px;font-size:12px;color:#78787c
+  margin-top:2px;font-size:12px;color:#78787c;position:relative
 }
+.mom-dots-btn{background:#262628;border:0;border-radius:6px;width:40px;height:28px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0}
+.mom-dots-btn i{display:block;width:5px;height:5px;border-radius:50%;background:#7C90A9}
+.mom-pop{position:absolute;right:46px;top:50%;transform:translateY(-50%);background:#434345;border-radius:8px;display:flex;align-items:center;z-index:20;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.mom-pop button{background:none;border:0;color:#fff;font-size:15px;font-family:inherit;padding:9px 20px;display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
+.mom-pop button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.mom-pop-sep{width:1px;height:22px;background:#6a6a6e;flex:none}
 .mom-feed-acts{display:flex;align-items:center;gap:10px}
 .mom-act-btn{
   background:#222226;border:0;border-radius:5px;color:#9da3b0;
@@ -5615,52 +5621,64 @@ function renderMomentsFeed(){
     var tm = document.createElement("span");
     tm.textContent = formatMomentTime(post.time) + (post.privacy && post.privacy !== "公开" ? " · " + post.privacy : "");
 
-    var acts = document.createElement("div");
-    acts.className = "mom-feed-acts";
-
-    var likeBtn = document.createElement("button");
-    likeBtn.type = "button";
-    likeBtn.className = "mom-act-btn" + (post.likedByMe ? " liked" : "");
-    var likeCnt = (typeof post.likeCount === "number") ? post.likeCount : (Array.isArray(post.likes) ? post.likes.length : 0);
-    var heartSvg = post.likedByMe
-      ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
-    likeBtn.innerHTML = heartSvg + "<span>" + (likeCnt > 0 ? likeCnt : "赞") + "</span>";
-    likeBtn.onclick = function(){
-      post.likedByMe = !post.likedByMe;
-      if(typeof post.likeCount !== "number") post.likeCount = Array.isArray(post.likes) ? post.likes.length : 0;
-      post.likeCount += post.likedByMe ? 1 : -1;
-      if(post.likeCount < 0) post.likeCount = 0;
-      if(!Array.isArray(post.likes)) post.likes = [];
-      var uName = DB.myName || "我";
-      if(post.likedByMe){
-        if(post.likes.indexOf(uName) === -1) post.likes.unshift(uName);
-      }else{
-        post.likes = post.likes.filter(function(x){return x !== uName;});
-      }
-      saveDB();
-      renderMomentsFeed();
-    };
-
-    var cmtBtn = document.createElement("button");
-    cmtBtn.type = "button";
-    cmtBtn.className = "mom-act-btn";
-    cmtBtn.textContent = "评论";
-    cmtBtn.onclick = function(){
-      openTextPrompt("发表评论", "", false, "说点什么...", function(val){
-        var clean = (val || "").trim();
-        if(!clean) return;
-        if(!Array.isArray(post.comments)) post.comments = [];
-        post.comments.push({who: DB.myName || "我", text: clean});
+    var dotsBtn = document.createElement("button");
+    dotsBtn.type = "button";
+    dotsBtn.className = "mom-dots-btn";
+    dotsBtn.setAttribute("aria-label", "赞和评论");
+    dotsBtn.innerHTML = "<i></i><i></i>";
+    dotsBtn.onclick = function(e){
+      e.stopPropagation();
+      var had = meta.querySelector(".mom-pop");
+      closeMomPop();
+      if(had) return;
+      var pop = document.createElement("div");
+      pop.className = "mom-pop";
+      var heartSvg = '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+      var cmtSvg = '<svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4V4z"/></svg>';
+      var likeB = document.createElement("button");
+      likeB.type = "button";
+      likeB.innerHTML = heartSvg + "<span>" + (post.likedByMe ? "取消" : "赞") + "</span>";
+      likeB.onclick = function(ev){
+        ev.stopPropagation();
+        closeMomPop();
+        post.likedByMe = !post.likedByMe;
+        if(typeof post.likeCount !== "number") post.likeCount = Array.isArray(post.likes) ? post.likes.length : 0;
+        post.likeCount += post.likedByMe ? 1 : -1;
+        if(post.likeCount < 0) post.likeCount = 0;
+        if(!Array.isArray(post.likes)) post.likes = [];
+        var uName = DB.myName || "我";
+        if(post.likedByMe){
+          if(post.likes.indexOf(uName) === -1) post.likes.unshift(uName);
+        }else{
+          post.likes = post.likes.filter(function(x){ return x !== uName; });
+        }
         saveDB();
         renderMomentsFeed();
-      });
+      };
+      var sep = document.createElement("div");
+      sep.className = "mom-pop-sep";
+      var cmtB = document.createElement("button");
+      cmtB.type = "button";
+      cmtB.innerHTML = cmtSvg + "<span>评论</span>";
+      cmtB.onclick = function(ev){
+        ev.stopPropagation();
+        closeMomPop();
+        openTextPrompt("发表评论", "", false, "说点什么...", function(val){
+          var clean = (val || "").trim();
+          if(!clean) return;
+          if(!Array.isArray(post.comments)) post.comments = [];
+          post.comments.push({who: DB.myName || "我", text: clean});
+          saveDB();
+          renderMomentsFeed();
+        });
+      };
+      pop.appendChild(likeB);
+      pop.appendChild(sep);
+      pop.appendChild(cmtB);
+      meta.appendChild(pop);
     };
-
-    acts.appendChild(likeBtn);
-    acts.appendChild(cmtBtn);
     meta.appendChild(tm);
-    meta.appendChild(acts);
+    meta.appendChild(dotsBtn);
     main.appendChild(meta);
 
     var likesArr = Array.isArray(post.likes) ? post.likes.slice() : [];
@@ -5671,7 +5689,7 @@ function renderMomentsFeed(){
       if(likesArr.length){
         var lLine = document.createElement("div");
         lLine.className = "mom-likes-line";
-        lLine.textContent = "♥ " + likesArr.join("、");
+        lLine.textContent = "♡ " + likesArr.join("、");
         panel.appendChild(lLine);
       }
       cmtsArr.forEach(function(c){
@@ -5688,6 +5706,11 @@ function renderMomentsFeed(){
     listEl.appendChild(item);
   });
 }
+
+function closeMomPop(){
+  document.querySelectorAll(".mom-pop").forEach(function(e){ e.remove(); });
+}
+document.addEventListener("click", closeMomPop);
 
 function escapeHtml(str){
   return String(str || "")
@@ -6439,32 +6462,130 @@ $("txtCompPrivRow").onclick = function(){
 };
 
 /* ==================== 用户刚发布朋友圈时的独立点赞/评论判定 ==================== */
-function notifyAiAboutUserMoment(post){
-  var chat = curChat();
-  if(!chat || !normalizeBase(DB.apiUrl) || !(DB.apiModel || "").trim()) return;
-  pendingMomentNotifyPostId = post.id;
+function canChatSeeMoment(c, post){
+  var pv = String(post.privacy || "公开");
+  if(pv === "公开") return true;
+  var nm = c.name || "", rm = chatRemark(c) || "";
+  var m = pv.match(/^不给(.+?)看$/);
+  if(m) return m[1].split(/[、,，\s]+/).every(function(x){ return x !== nm && x !== rm; });
+  m = pv.match(/^给(.+?)看$/);
+  if(m) return m[1].split(/[、,，\s]+/).some(function(x){ return x === nm || x === rm; });
+  return true;
+}
+function getUserMomentsForChar(c){
+  if(hideMine(c)) return [];
+  return (DB.momentsPosts || []).filter(function(p){
+    return p && p.isFromUser !== false && p.privacy !== "私密" && canChatSeeMoment(c, p);
+  }).slice(0, 3);
+}
+
+/* 后台请求：不经过聊天框、不显示"正在输入"，由模型自行决定点赞/评论/是否发消息 */
+function momentReactForChat(chat, post){
+  var base = normalizeBase(DB.apiUrl);
+  var apiKey = (DB.apiKey || "").trim();
+  var model = (DB.apiModel || "").trim().replace(/^models\//, "");
+  if(!base || !model) return Promise.resolve();
+  var charName = chat.name || "对方";
+  var userName = (DB.myName || "用户").trim() || "用户";
   var contentStr = post.content || post.textImg || "（图片朋友圈）";
-  var hasImg = Array.isArray(post.imgs) && post.imgs.length > 0;
+  var imgN = Array.isArray(post.imgs) ? post.imgs.length : 0;
   var likesArr = Array.isArray(post.likes) ? post.likes : [];
   var cmtsArr = Array.isArray(post.comments) ? post.comments : [];
+  var recent = (chat.msgs || []).filter(inHistory).slice(-10).map(function(m){
+    return (m.who === "me" ? userName : charName) + "：" + (getMsgPreviewText(m) || "");
+  }).join("\n");
+  var persona = getBoundUserPersonaText(chat);
 
-  var notifyText =
-    "用户发布朋友圈，内容为" + contentStr + "，" +
-    (hasImg ? ("附带图片（共" + post.imgs.length + "张），") : "") +
-    (DB.momentsAllowLikeView
-      ? ("当前点赞量：" + (post.likeCount || likesArr.length || 0) + "，评论：" + (cmtsArr.length ? cmtsArr.map(function(c){return c.who + "：" + c.text;}).join("；") : "暂无") + "，")
-      : "") +
-    "是否点赞？\n" +
-    "是则按以下格式回，否则跳过\n" +
-    " 点赞{{谁}}：{{朋友圈具体内容}}\n" +
-    "是否评论？\n" +
-    "是则按以下格式回，否则跳过\n" +
-    "评论{{谁}}发布的{{朋友圈具体内容}}：{{评论内容}}\n" +
-    "用{{ }}是你要填的内容，不需要加{{ }}符号";
+  var sys = [
+    "你现在是角色「" + charName + "」，完全站在「" + charName + "」的第一视角行动，不要以AI身份说话。",
+    "【" + charName + "的人设】\n" + (chat.charPersona || "普通人"),
+    chat.worldView ? ("【世界观设定】\n" + chat.worldView) : "",
+    "【你认识的用户】" + userName + (persona ? ("（" + persona + "）") : ""),
+    chat.summary ? ("【之前的聊天总结】\n" + String(chat.summary).slice(-800)) : ""
+  ].filter(Boolean).join("\n\n");
 
-  if(!sending){
-    runReply(chat, notifyText, {silentUserMsg: true, isMomentNotify: true});
-  }
+  var user = [
+    recent ? ("【你和" + userName + "最近的聊天】\n" + recent) : "",
+    "「" + userName + "」刚刚发布了一条朋友圈：" + contentStr +
+      (imgN ? ("（附图片" + imgN + "张）") : "") +
+      (post.textImg && post.content ? ("（文字图：" + post.textImg + "）") : "") +
+      (post.location ? ("（位置：" + post.location + "）") : "") +
+      (DB.momentsAllowLikeView
+        ? ("。当前点赞：" + (likesArr.length ? likesArr.join("、") : "暂无") + "；评论：" + (cmtsArr.length ? cmtsArr.map(function(c){ return c.who + "：" + c.text; }).join("；") : "暂无"))
+        : ""),
+    "请按你的人设和你们当下的关系，自行决定要不要点赞、要不要评论、要不要主动给" + userName + "发聊天消息，三项都可以选择不做。",
+    "只输出下面三个标签，不要输出其他任何内容：",
+    "<点赞>是 或 否</点赞>",
+    "<评论>评论内容（不评论写：无）</评论>",
+    "<消息>想主动发给" + userName + "的聊天消息，多条请换行（不发写：无）</消息>"
+  ].filter(Boolean).join("\n");
+
+  var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
+  var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
+  return fetchWithTimeout(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      contents: [{role: "user", parts: [{text: user}]}],
+      systemInstruction: {parts: [{text: sys}]}
+    })
+  }, 60000).then(function(res){
+    return res.text().then(function(txt){
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return JSON.parse(txt);
+    });
+  }).then(function(json){
+    var ex = extractReplyPayload(json);
+    var txt = String(ex.text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    function tag(n){
+      var m = txt.match(new RegExp("<" + n + ">([\\s\\S]*?)</" + n + ">"));
+      return m ? stripCurlyWrappers(m[1]) : "";
+    }
+    var like = tag("点赞"), cmt = tag("评论"), msg = tag("消息");
+    var changed = false;
+    if(/^是/.test(like)){
+      if(!Array.isArray(post.likes)) post.likes = [];
+      if(post.likes.indexOf(charName) === -1){
+        post.likes.push(charName);
+        post.likeCount = (typeof post.likeCount === "number" ? post.likeCount : 0) + 1;
+        changed = true;
+      }
+    }
+    if(cmt && !/^(无|否|没有|不评论)$/.test(cmt)){
+      if(!Array.isArray(post.comments)) post.comments = [];
+      post.comments.push({who: charName, text: cmt});
+      changed = true;
+    }
+    if(changed){
+      saveDB();
+      try{ renderMomentsFeed(); }catch(e){}
+      try{ renderMomentsProfile(); }catch(e){}
+      try{ renderMomentDetail(); }catch(e){}
+    }
+    if(msg && !/^(无|否|没有)$/.test(msg)){
+      msg.split(/\r?\n/).forEach(function(line){
+        line = line.trim();
+        if(!line || /^(无|否|没有)$/.test(line)) return;
+        var item = makeBotItem(line, chat);
+        if(item) addBot(item, chat);
+      });
+    }
+  }).catch(function(){});
+}
+
+function notifyAiAboutUserMoment(post){
+  if(!normalizeBase(DB.apiUrl) || !(DB.apiModel || "").trim()) return;
+  var targets = (DB.chats || []).filter(function(c){
+    return c && !c.isSelf && !c.blocked && !hideMine(c) && canChatSeeMoment(c, post);
+  });
+  var chain = Promise.resolve();
+  targets.forEach(function(c, i){
+    chain = chain.then(function(){
+      return new Promise(function(r){ setTimeout(r, i === 0 ? 800 : 1500); });
+    }).then(function(){
+      return momentReactForChat(c, post);
+    });
+  });
 }
 
 $("txtCompPublishBtn").onclick = function(){
@@ -9955,6 +10076,32 @@ function parseGeneratedHisAppText(rawText, charChat, options){
     });
   }
 
+  var actMatch = cleaned.match(/<互动用户朋友圈>([\s\S]*?)<\/互动用户朋友圈>/i);
+  if(actMatch){
+    var uList = getUserMomentsForChar(charChat);
+    var actChanged = false;
+    actMatch[1].split(/\r?\n/).forEach(function(line){
+      var seg = line.split("|").map(function(x){ return cleanVal(x); });
+      var up = uList[(parseInt(seg[0], 10) || 0) - 1];
+      if(!up) return;
+      if(/^是/.test(seg[1] || "")){
+        if(!Array.isArray(up.likes)) up.likes = [];
+        if(up.likes.indexOf(charName) === -1){
+          up.likes.push(charName);
+          up.likeCount = (typeof up.likeCount === "number" ? up.likeCount : 0) + 1;
+          actChanged = true;
+        }
+      }
+      var ct = seg.slice(2).join("|").trim();
+      if(ct && !/^(无|否|没有)$/.test(ct)){
+        if(!Array.isArray(up.comments)) up.comments = [];
+        up.comments.push({who: charName, text: ct});
+        actChanged = true;
+      }
+    });
+    if(actChanged) saveDB();
+  }
+
   if(!listMatch && !foundXmlThreads){
     var curPeer = "";
     cleaned.split(/\r?\n/).forEach(function(rawLine){
@@ -10073,7 +10220,14 @@ function generateHisAppContent(charChat, extraHint, onStatus, genOpts){
     formatSpec
   ].filter(Boolean).join("\n\n");
 
-  var userPrompt = taskScope + (extraHint ? ("\n补充要求：" + extraHint) : "");
+  var autonomy = "\n【自主决定】是否给" + userName + "发消息、发什么、和哪些人聊天、聊什么、是否发朋友圈、是否点赞或评论别人（包括" + userName + "）的朋友圈，全部由「" + charName + "」按人设和当下处境自行决定，不要为了凑格式硬写；不想做的部分就省略对应标签或留空，也不要重复之前说过的话。";
+  var userMomList = getUserMomentsForChar(charChat);
+  if(userMomList.length){
+    autonomy += "\n【" + userName + "的朋友圈】\n" + userMomList.map(function(mp, i){
+      return (i + 1) + ". " + (mp.content || mp.textImg || "（图片）");
+    }).join("\n") + "\n如果想互动，在最后额外输出：\n<互动用户朋友圈>\n序号|是否点赞（是/否）|评论内容（不评论留空）\n</互动用户朋友圈>\n不想互动就不要输出这个标签。";
+  }
+  var userPrompt = taskScope + autonomy + (extraHint ? ("\n补充要求：" + extraHint) : "");
   if(onStatus) onStatus("正在通过主 API 生成「" + charName + "」的软件内容...");
 
   var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
@@ -10361,7 +10515,7 @@ function buildHisMomItem(post, chat){
     if(likes.length || post.likeCount > 0){
       var ll = document.createElement("div");
       ll.className = "mom-likes-line";
-      ll.textContent = likes.length ? ("♥ " + likes.join("、")) : ("♥ " + post.likeCount + " 人赞过");
+      ll.textContent = likes.length ? ("♡ " + likes.join("、")) : ("♡ " + post.likeCount + " 人赞过");
       panel.appendChild(ll);
     }
     cmts.forEach(function(cm){
