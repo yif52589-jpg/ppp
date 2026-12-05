@@ -4064,7 +4064,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
     </div>
   </div>
 
-  <!-- p5 个人主页三点菜单：编辑资料、更换封面、接口与音质设置 -->
+  <!-- p5 个人主页三点菜单：编辑资料、更换封面、更换音源 -->
   <div id="ncmMeMoreMask" class="ncm-sheet-mask">
     <div class="ncm-sheet">
       <div class="ncm-sheet-grab"></div>
@@ -4077,35 +4077,69 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
         <span>更换封面</span>
       </div>
       <div class="ncm-p2-row" id="ncmMeApiConfigBtn">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>VIP 解锁与接口设置</span>
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>更换音源</span>
+        <span class="ncm-p2-pill" id="ncmCurSourcePill" style="margin-left:auto">网易云</span>
       </div>
     </div>
   </div>
 
-  <!-- VIP 解锁与接口设置面板 -->
+  <!-- 更换音源设置面板 -->
   <div id="ncmApiConfigMask" class="ncm-sheet-mask">
     <div class="ncm-sheet">
       <div class="ncm-sheet-grab"></div>
-      <div style="font-size:16px;font-weight:600;color:#fff">VIP 音源解锁与接口设置</div>
-      <div style="font-size:12px;color:#9a9aa2;line-height:1.5">支持填写自建 NeteaseCloudMusicApi / Enhanced 地址（每行一个，优先尝试自定义接口），并可选填黑胶 VIP Cookie 以解锁会员歌曲。</div>
-      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
-        <span>自定义接口地址（每行一个）</span>
-        <textarea id="ncmCustomBasesInput" rows="3" placeholder="https://你的接口域名" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none;resize:vertical"></textarea>
-      </label>
-      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
-        <span>MUSIC_U（选填，黑胶账号 Cookie 值）</span>
-        <input id="ncmCookieInput" type="password" placeholder="仅填写 MUSIC_U 的值即可，留空则走服务端自动解锁" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none">
-      </label>
-      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
-        <span>优先音质等级</span>
-        <select id="ncmLevelSelect" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none">
-          <option value="exhigh">极高音质 (exhigh)</option>
-          <option value="lossless">无损音质 (lossless)</option>
-          <option value="hires">Hi-Res (hires)</option>
-          <option value="standard">标准音质 (standard)</option>
-        </select>
-      </label>
+      <div style="font-size:16px;font-weight:600;color:#fff">更换音源与账号设置</div>
+      <div style="display:flex;gap:8px;background:#121214;padding:4px;border-radius:10px;border:1px solid #2c2c32">
+        <button type="button" id="ncmSrcTabNcm" style="flex:1;height:34px;border:0;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;background:#fe3a3b;color:#fff">网易云音乐（默认）</button>
+        <button type="button" id="ncmSrcTabQq" style="flex:1;height:34px;border:0;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:#9a9aa2">QQ音乐</button>
+      </div>
+
+      <!-- 网易云配置区块 -->
+      <div id="ncmSrcPaneNcm" style="display:flex;flex-direction:column;gap:12px">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
+          <span>网易云接口地址（每行一个，留空用默认）</span>
+          <textarea id="ncmCustomBasesInput" rows="2" placeholder="https://你的网易云接口域名" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none;resize:vertical"></textarea>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
+          <span>网易云账号 Cookie（MUSIC_U，选填）</span>
+          <input id="ncmCookieInput" type="password" placeholder="仅填写 MUSIC_U 的值即可" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
+          <span>优先音质等级</span>
+          <select id="ncmLevelSelect" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none">
+            <option value="exhigh">极高音质 (exhigh)</option>
+            <option value="lossless">无损音质 (lossless)</option>
+            <option value="hires">Hi-Res (hires)</option>
+            <option value="standard">标准音质 (standard)</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- QQ音乐配置区块 -->
+      <div id="ncmSrcPaneQq" style="display:none;flex-direction:column;gap:12px">
+        <div style="font-size:12px;color:#9a9aa2;line-height:1.5">已预置你的自建 QQ音乐接口，填入你的绿钻账号（QQ号 + Cookie）后保存即可永久保存在本地并同步登录态。</div>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
+          <span>QQ音乐接口地址</span>
+          <input id="qqApiBaseInput" type="url" placeholder="https://qq-music-api-eight-rose.vercel.app" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
+          <span>QQ号 / 账号 UIN（用于保存并匹配绿钻权限）</span>
+          <input id="qqUinInput" type="text" placeholder="输入你的 QQ 号" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
+          <span>QQ音乐绿钻 Cookie（含 qm_keyst / qqmusic_key）</span>
+          <textarea id="qqCookieInput" rows="3" placeholder="粘贴浏览器抓到的完整 Cookie 或 qm_keyst=... 字符串，保存后自动存入本地并同步至接口" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:12.5px;font-family:inherit;outline:none;resize:vertical"></textarea>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#d0d0d6">
+          <span>QQ音乐音质</span>
+          <select id="qqQualitySelect" style="width:100%;background:#121214;border:1px solid #323238;border-radius:10px;color:#fff;padding:9px 11px;font-size:13px;font-family:inherit;outline:none">
+            <option value="320">HQ 高品质 (320k MP3)</option>
+            <option value="flac">SQ 无损音质 (FLAC)</option>
+            <option value="128">标准音质 (128k MP3)</option>
+          </select>
+        </label>
+      </div>
+
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px">
         <button type="button" class="btn sm sec" id="ncmApiConfigResetBtn">恢复默认</button>
         <button type="button" class="btn sm" id="ncmApiConfigSaveBtn">保存设置</button>
@@ -13555,6 +13589,7 @@ $("sHardReload").onclick = function(){
 var NCM_DEFAULT_BASES = [
   "https://api-enhanced-eight-orpin.vercel.app"
 ];
+var QQ_DEFAULT_BASE = "https://qq-music-api-eight-rose.vercel.app";
 
 
 var NCM_BUILTIN_SONGS = [
@@ -14031,6 +14066,11 @@ function ensureMusicDefaults(){
   if(!Array.isArray(m.customBases)) m.customBases = [];
   if(typeof m.musicU !== "string") m.musicU = "";
   if(["exhigh", "lossless", "hires", "standard"].indexOf(m.level) === -1) m.level = "exhigh";
+  if(m.source !== "qq") m.source = "ncm";
+  if(typeof m.qqApiBase !== "string" || !m.qqApiBase.trim()) m.qqApiBase = QQ_DEFAULT_BASE;
+  if(typeof m.qqUin !== "string") m.qqUin = "";
+  if(typeof m.qqCookie !== "string") m.qqCookie = "";
+  if(["320", "flac", "128"].indexOf(m.qqQuality) === -1) m.qqQuality = "320";
 }
 
 var ncmParsedLyrics = [];
@@ -14102,10 +14142,147 @@ function ncmApiGet(pathWithQuery){
   return tryNext();
 }
 
-/* 获取可播放音频直链（支持 VIP Cookie 鉴权 + 多音源解锁回退） */
+function qqGetBase(){
+  ensureMusicDefaults();
+  return (DB.musicData.qqApiBase || QQ_DEFAULT_BASE).trim().replace(/\/+$/, "");
+}
+
+function qqBuildAuthQuery(){
+  ensureMusicDefaults();
+  var parts = [];
+  var uin = (DB.musicData.qqUin || "").trim();
+  var ck = (DB.musicData.qqCookie || "").trim();
+  if(!uin && ck){
+    var mUin = ck.match(/(?:^|;\s*)(?:uin|o_cookie|wxuin)=o?0*(\d+)/i);
+    if(mUin) uin = mUin[1];
+  }
+  if(uin) parts.push("uin=" + encodeURIComponent(uin));
+  if(ck) parts.push("cookie=" + encodeURIComponent(ck));
+  return parts.length ? ("&" + parts.join("&")) : "";
+}
+
+function qqApiGet(pathWithQuery){
+  var base = qqGetBase();
+  var sep = pathWithQuery.indexOf("?") === -1 ? "?" : "&";
+  var url = base + pathWithQuery + sep + "_t=" + Date.now() + qqBuildAuthQuery();
+  function doOnce(){
+    return fetchWithTimeout(url, {method: "GET"}, 14000).then(function(res){
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+  return doOnce().catch(function(){ return doOnce(); });
+}
+
+function qqSyncCookieToServer(){
+  ensureMusicDefaults();
+  var base = qqGetBase();
+  var ck = (DB.musicData.qqCookie || "").trim();
+  var uin = (DB.musicData.qqUin || "").trim();
+  if(!base || !ck) return Promise.resolve();
+  var jobs = [
+    fetchWithTimeout(base + "/user/setCookie", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({data: ck, cookie: ck, uin: uin})
+    }, 8000).catch(function(){}),
+    fetchWithTimeout(base + "/user/setCookie?cookie=" + encodeURIComponent(ck) + (uin ? ("&uin=" + encodeURIComponent(uin)) : ""), {
+      method: "GET"
+    }, 8000).catch(function(){})
+  ];
+  return Promise.all(jobs);
+}
+
+function qqDecodeBase64Utf8(str){
+  if(!str) return "";
+  if(/\[\d+:\d+/.test(str)) return str;
+  try{
+    var bin = atob(str.replace(/\s+/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }catch(e){
+    return str;
+  }
+}
+
+function qqNormalizeStreamUrl(rawUrl, sipList){
+  var u = String(rawUrl || "").trim();
+  if(!u) return "";
+  if(!/^https?:\/\//i.test(u)){
+    var sip = (Array.isArray(sipList) && sipList.find(function(s){ return /^https?:\/\//i.test(s); })) || "https://ws.stream.qqmusic.qq.com/";
+    if(!/\/$/.test(sip)) sip += "/";
+    u = sip + u.replace(/^\/+/, "");
+  }
+  return u.replace(/^http:\/\/(ws\.stream\.qqmusic\.qq\.com|dl\.stream\.qqmusic\.qq\.com|isure\.stream\.qqmusic\.qq\.com)/i, "https://$1");
+}
+
+function qqExtractUrlFromPayload(json){
+  if(!json) return "";
+  if(typeof json === "string" && /^https?:\/\//i.test(json)) return qqNormalizeStreamUrl(json);
+  var d = json.data || json;
+  if(typeof d === "string" && /^https?:\/\//i.test(d)) return qqNormalizeStreamUrl(d);
+  var direct = d.url || d.playUrl || d.musicUrl || json.url || json.playUrl;
+  if(typeof direct === "string" && direct.trim()){
+    return qqNormalizeStreamUrl(direct);
+  }
+  if(direct && typeof direct === "object"){
+    var k0 = Object.keys(direct)[0];
+    if(k0 && typeof direct[k0] === "string" && direct[k0].trim()) return qqNormalizeStreamUrl(direct[k0]);
+  }
+  var req0 = (d.req_0 && d.req_0.data) || (d.req && d.req.data) || d;
+  var sip = req0.sip || d.sip || [];
+  var midList = req0.midurlinfo || d.midurlinfo;
+  if(Array.isArray(midList) && midList.length){
+    for(var i = 0; i < midList.length; i++){
+      var purl = midList[i] && midList[i].purl;
+      if(purl && String(purl).trim()){
+        return qqNormalizeStreamUrl(purl, sip);
+      }
+    }
+  }
+  return "";
+}
+
+function qqResolvePlayableUrl(song){
+  var mid = encodeURIComponent(song.songmid || song.id);
+  var mediaMid = encodeURIComponent(song.strMediaMid || song.songmid || song.id);
+  var qVal = DB.musicData.qqQuality || "320";
+  var qLabelMap = {"320": "HQ高品", "flac": "SQ无损", "128": "标准音质"};
+  var qLabel = qLabelMap[qVal] || "HQ高品";
+  var guid = String(Math.floor(1000000000 + Math.random() * 8999999999));
+
+  function tryEndpoints(list, idx){
+    if(idx >= list.length){
+      return Promise.reject(new Error("QQ音乐未获取到播放直链，请检查绿钻Cookie(qm_keyst)或切换音质后重试"));
+    }
+    return qqApiGet(list[idx]).then(function(json){
+      var u = qqExtractUrlFromPayload(json);
+      if(u) return {url: u, unlocked: false, quality: qLabel};
+      return tryEndpoints(list, idx + 1);
+    }).catch(function(){
+      return tryEndpoints(list, idx + 1);
+    });
+  }
+
+  var endpoints = [
+    "/getMusicVKey?songmid=" + mid + "&mediaMid=" + mediaMid + "&guid=" + guid + "&quality=" + encodeURIComponent(qVal),
+    "/getMusicVKey?songmid=" + mid + "&guid=" + guid,
+    "/song/urls?id=" + mid + "&type=" + encodeURIComponent(qVal),
+    "/song/url?id=" + mid + "&quality=" + encodeURIComponent(qVal),
+    "/getSongInfo?songmid=" + mid,
+    "/getMusicVKey?songmid=" + mid + "&quality=128"
+  ];
+  return tryEndpoints(endpoints, 0);
+}
+
+/* 获取可播放音频直链（自动根据当前音源走 网易云 或 QQ音乐） */
 function ncmResolvePlayableUrl(song){
   if(!song) return Promise.reject(new Error("无效歌曲"));
   if(song.directUrl) return Promise.resolve({url: song.directUrl, unlocked: false, quality: "直链"});
+  if(song.source === "qq" || song.songmid){
+    return qqResolvePlayableUrl(song);
+  }
   var id = encodeURIComponent(song.id);
   var level = DB.musicData.level || "exhigh";
   var qualityMap = {standard: "标准音质", exhigh: "极高音质", lossless: "无损音质", hires: "Hi-Res"};
@@ -14115,7 +14292,6 @@ function ncmResolvePlayableUrl(song){
     var d = json && json.data;
     var item = Array.isArray(d) ? d[0] : d;
     var u = typeof item === "string" ? item : (item && item.url);
-    /* 过滤掉 VIP 试听片段（freeTrialInfo 不为空表示仅为 30 秒试听） */
     if(u && !(item && item.freeTrialInfo)){
       return {
         url: String(u).replace(/^http:\/\//i, "https://"),
@@ -14126,34 +14302,52 @@ function ncmResolvePlayableUrl(song){
     throw new Error("TRY_NEXT");
   }
 
-  /* 1. 优先尝试带 unblock=true 与多音源参数的 v1 接口（支持 VIP 账号与服务端解灰） */
   return ncmApiGet("/song/url/v1?id=" + id + "&level=" + encodeURIComponent(level) + "&unblock=true&source=pyncmd,kuwo,kugou,migu,bilibili")
     .then(function(j){ return pickUrl(j, song.fee === 1); })
     .catch(function(){
-      /* 2. 专用全网音源匹配解锁接口 */
       return ncmApiGet("/song/url/match?id=" + id).then(function(j){ return pickUrl(j, true); });
     })
     .catch(function(){
-      /* 3. 标准 v1 音质接口（带 MUSIC_U Cookie 时可直接获取黑胶无损/极高直链） */
       return ncmApiGet("/song/url/v1?id=" + id + "&level=" + encodeURIComponent(level)).then(function(j){ return pickUrl(j, false); });
     })
     .catch(function(){
-      /* 4. 旧版 /song/url 兼容接口 */
       return ncmApiGet("/song/url?id=" + id + "&br=320000").then(function(j){ return pickUrl(j, false); });
     })
     .catch(function(){
-      /* 5. 仅非 VIP 免费歌曲回退官方外链，VIP 歌曲外链必 404 故直接报错提示 */
       if(song.fee === 1){
-        throw new Error("VIP歌曲暂未解锁，请在「我的 -> ⋮ -> VIP解锁与接口设置」中配置有效解锁接口或 MUSIC_U");
+        throw new Error("VIP歌曲暂未解锁，请在「我的 -> ⋮ -> 更换音源」中配置有效解锁接口或切换QQ音乐");
       }
       return {url: officialOuterUrl, unlocked: false, quality: "标准音质"};
     });
 }
 
-
-
 function ncmFetchLyricAndCover(song){
   if(!song || !song.id) return Promise.resolve();
+  if(song.source === "qq" || song.songmid){
+    var mid = encodeURIComponent(song.songmid || song.id);
+    var qqTasks = [];
+    if(!song.pic && song.albummid){
+      song.pic = "https://y.gtimg.cn/music/photo_new/T002R500x500M000" + encodeURIComponent(song.albummid) + ".jpg";
+      saveDB();
+    }
+    if(!song.lrc){
+      qqTasks.push(
+        qqApiGet("/getLyric?songmid=" + mid).catch(function(){
+          return qqApiGet("/lyric?songmid=" + mid);
+        }).then(function(res){
+          var rawLrc = (res && res.data && res.data.lyric) || (res && res.lyric) || (res && res.lrc && res.lrc.lyric) || "";
+          if(rawLrc){
+            song.lrc = qqDecodeBase64Utf8(rawLrc);
+            saveDB();
+          }
+        }).catch(function(){})
+      );
+    }
+    return Promise.all(qqTasks).then(function(){
+      if(!song.pic) return ncmFetchCoverFallback(song);
+    });
+  }
+
   var tasks = [];
   if(!song.lrc){
     tasks.push(
@@ -14324,6 +14518,9 @@ function ncmUpdateUI(){
 
   var isSingle = DB.musicData.playMode === "single";
   $("ncmModeBadge").style.display = isSingle ? "inline" : "none";
+  if($("ncmCurSourcePill")){
+    $("ncmCurSourcePill").textContent = (DB.musicData.source === "qq") ? "QQ音乐" : "网易云";
+  }
   if($("ncmP2ModePill")) $("ncmP2ModePill").textContent = isSingle ? "单曲循环" : "顺序";
   if($("ncmQueueModeLabel")) $("ncmQueueModeLabel").textContent = isSingle ? "单曲循环" : "顺序播放";
 
@@ -14406,11 +14603,12 @@ function ncmPlayIndex(index, autoPlay){
     }
   }
 
+  var isQqSong = (song.source === "qq" || !!song.songmid);
   /* 先在当前用户点击手势内解锁 audio 播放权限，确保切歌后自动播放 */
   if(song.directUrl && shouldAutoPlay){
     audio.src = song.directUrl;
     triggerPlay(audio);
-  }else if(song.id && shouldAutoPlay && song.fee !== 1){
+  }else if(!isQqSong && song.id && shouldAutoPlay && song.fee !== 1){
     audio.src = "https://music.163.com/song/media/outer/url?id=" + encodeURIComponent(song.id) + ".mp3";
     triggerPlay(audio);
   }else{
@@ -15766,38 +15964,91 @@ $("ncmMeEditProfileBtn").onclick = function(){
   ]);
 };
 
+var ncmDraftSource = "ncm";
+function ncmSyncSourceModalTabs(src){
+  ncmDraftSource = (src === "qq") ? "qq" : "ncm";
+  var tabNcm = $("ncmSrcTabNcm");
+  var tabQq = $("ncmSrcTabQq");
+  var paneNcm = $("ncmSrcPaneNcm");
+  var paneQq = $("ncmSrcPaneQq");
+  if(ncmDraftSource === "qq"){
+    tabQq.style.background = "#38d97c";
+    tabQq.style.color = "#0b1a10";
+    tabNcm.style.background = "transparent";
+    tabNcm.style.color = "#9a9aa2";
+    paneQq.style.display = "flex";
+    paneNcm.style.display = "none";
+  }else{
+    tabNcm.style.background = "#fe3a3b";
+    tabNcm.style.color = "#fff";
+    tabQq.style.background = "transparent";
+    tabQq.style.color = "#9a9aa2";
+    paneNcm.style.display = "flex";
+    paneQq.style.display = "none";
+  }
+}
+$("ncmSrcTabNcm").onclick = function(){ ncmSyncSourceModalTabs("ncm"); };
+$("ncmSrcTabQq").onclick = function(){ ncmSyncSourceModalTabs("qq"); };
+
 $("ncmMeApiConfigBtn").onclick = function(){
   $("ncmMeMoreMask").classList.remove("on");
   ensureMusicDefaults();
   $("ncmCustomBasesInput").value = (DB.musicData.customBases || []).join("\n");
   $("ncmCookieInput").value = DB.musicData.musicU || "";
   $("ncmLevelSelect").value = DB.musicData.level || "exhigh";
+  $("qqApiBaseInput").value = DB.musicData.qqApiBase || QQ_DEFAULT_BASE;
+  $("qqUinInput").value = DB.musicData.qqUin || "";
+  $("qqCookieInput").value = DB.musicData.qqCookie || "";
+  $("qqQualitySelect").value = DB.musicData.qqQuality || "320";
+  ncmSyncSourceModalTabs(DB.musicData.source || "ncm");
   $("ncmApiConfigMask").classList.add("on");
 };
 $("ncmApiConfigMask").onclick = function(e){
   if(e.target === $("ncmApiConfigMask")) ncmCloseSheet($("ncmApiConfigMask"));
 };
 $("ncmApiConfigResetBtn").onclick = function(){
+  DB.musicData.source = "ncm";
   DB.musicData.customBases = [];
   DB.musicData.musicU = "";
   DB.musicData.level = "exhigh";
+  DB.musicData.qqApiBase = QQ_DEFAULT_BASE;
+  DB.musicData.qqUin = "";
+  DB.musicData.qqCookie = "";
+  DB.musicData.qqQuality = "320";
   saveDB();
   $("ncmCustomBasesInput").value = "";
   $("ncmCookieInput").value = "";
   $("ncmLevelSelect").value = "exhigh";
-  showMiniToast("已恢复默认接口与音质设置");
+  $("qqApiBaseInput").value = QQ_DEFAULT_BASE;
+  $("qqUinInput").value = "";
+  $("qqCookieInput").value = "";
+  $("qqQualitySelect").value = "320";
+  ncmSyncSourceModalTabs("ncm");
+  ncmUpdateUI();
+  showMiniToast("已恢复默认网易云音源");
 };
 $("ncmApiConfigSaveBtn").onclick = function(){
   ensureMusicDefaults();
+  DB.musicData.source = ncmDraftSource;
   var rawBases = ($("ncmCustomBasesInput").value || "").split(/\r?\n/).map(function(s){
     return s.trim().replace(/\/+$/, "");
   }).filter(Boolean);
   DB.musicData.customBases = rawBases;
   DB.musicData.musicU = ($("ncmCookieInput").value || "").trim();
   DB.musicData.level = $("ncmLevelSelect").value || "exhigh";
+  DB.musicData.qqApiBase = ($("qqApiBaseInput").value || "").trim().replace(/\/+$/, "") || QQ_DEFAULT_BASE;
+  DB.musicData.qqUin = ($("qqUinInput").value || "").trim();
+  DB.musicData.qqCookie = ($("qqCookieInput").value || "").trim();
+  DB.musicData.qqQuality = $("qqQualitySelect").value || "320";
   saveDB();
   $("ncmApiConfigMask").classList.remove("on");
-  showMiniToast("音乐接口与 VIP 设置已保存");
+  ncmUpdateUI();
+  if(DB.musicData.source === "qq"){
+    qqSyncCookieToServer().catch(function(){});
+    showMiniToast("已切换为 QQ音乐音源，账号已保存");
+  }else{
+    showMiniToast("已切换为网易云音源，设置已保存");
+  }
 };
 
 $("ncmMeChangeCoverBtn").onclick = function(){
@@ -15913,6 +16164,71 @@ function ncmDoSearch(rawKw){
   var resEl = $("ncmSearchResults");
   resEl.innerHTML = '<div class="wx-empty-tip">正在搜索「' + escapeHtml(kw) + '」...</div>';
 
+  if(DB.musicData.source === "qq"){
+    var qqSearchP = qqApiGet("/getSearchByKey?key=" + encodeURIComponent(kw) + "&limit=30").catch(function(){
+      return qqApiGet("/search?key=" + encodeURIComponent(kw) + "&keywords=" + encodeURIComponent(kw) + "&limit=30");
+    });
+    qqSearchP.then(function(json){
+      var d = (json && json.response && json.response.data) || (json && json.data) || json || {};
+      var songNode = d.song || d.songs || d;
+      var list = Array.isArray(songNode.list) ? songNode.list : (Array.isArray(songNode) ? songNode : []);
+      ncmLastSearchResults = list.map(function(item){
+        var mid = item.songmid || item.mid || item.id || "";
+        var mediaMid = item.strMediaMid || (item.file && item.file.media_mid) || mid;
+        var albMid = item.albummid || (item.album && item.album.mid) || "";
+        var singers = Array.isArray(item.singer) ? item.singer.map(function(a){ return a.name; }).join("/") : (item.artist || "未知歌手");
+        var isVip = (item.pay && item.pay.payplay === 1) || (item.pay && item.pay.pay_play === 1) || item.vip === 1 ? 1 : 0;
+        return {
+          id: "qq_" + mid,
+          source: "qq",
+          songmid: mid,
+          strMediaMid: mediaMid,
+          albummid: albMid,
+          name: item.songname || item.title || item.name || "未知歌曲",
+          artist: singers,
+          album: item.albumname || (item.album && item.album.name) || "",
+          pic: albMid ? ("https://y.gtimg.cn/music/photo_new/T002R500x500M000" + encodeURIComponent(albMid) + ".jpg") : "",
+          fee: isVip,
+          lrc: ""
+        };
+      }).filter(function(x){ return !!x.songmid; });
+      resEl.innerHTML = "";
+      if(!ncmLastSearchResults.length){
+        resEl.innerHTML = '<div class="wx-empty-tip">未找到相关QQ音乐歌曲</div>';
+        return;
+      }
+      ncmLastSearchResults.forEach(function(s, idx){
+        var row = document.createElement("div");
+        row.className = "ncm-song-row";
+        row.innerHTML = '<div class="ncm-sr-idx">' + (idx + 1) + '</div>' +
+          '<div class="ncm-sr-main"><div class="ncm-sr-title">' +
+          (s.fee === 1 ? '<span class="ncm-vip-tag" style="color:#38d97c;border-color:rgba(56,217,124,.65)">VIP</span>' : '') +
+          escapeHtml(s.name) + '</div><div class="ncm-sr-sub">' +
+          escapeHtml(s.artist + (s.album ? (" - " + s.album) : "")) + '</div></div>';
+        row.onclick = function(){
+          var pl = DB.musicData.playlist;
+          var existIdx = pl.findIndex(function(x){ return String(x.id) === String(s.id); });
+          $("ncmSearchPage").classList.remove("on");
+          ncmSwitchSubTab("home");
+          var targetIdx = 0;
+          if(existIdx !== -1){
+            pl[existIdx] = Object.assign({}, pl[existIdx], s);
+            targetIdx = existIdx;
+          }else{
+            pl.unshift(Object.assign({}, s));
+            targetIdx = 0;
+          }
+          ncmPlayIndex(targetIdx, true);
+        };
+        resEl.appendChild(row);
+      });
+    }).catch(function(err){
+      var why = err && err.message ? ("（" + escapeHtml(String(err.message)) + "）") : "";
+      resEl.innerHTML = '<div class="wx-empty-tip">QQ音乐搜索失败，请检查接口地址或网络' + why + '</div>';
+    });
+    return;
+  }
+
   var searchP = ncmApiGet("/cloudsearch?keywords=" + encodeURIComponent(kw) + "&limit=30").catch(function(){
     return ncmApiGet("/search?keywords=" + encodeURIComponent(kw) + "&limit=30");
   });
@@ -15921,6 +16237,7 @@ function ncmDoSearch(rawKw){
     ncmLastSearchResults = list.map(function(item){
       return {
         id: item.id,
+        source: "ncm",
         name: item.name || "未知歌曲",
         artist: (item.ar || []).map(function(a){ return a.name; }).join("/") || "未知歌手",
         album: (item.al && item.al.name) || "",
