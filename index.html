@@ -1669,8 +1669,8 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
   font-size:18px;font-weight:600;color:#fff;position:relative;z-index:2;text-align:center
 }
 .ncm-me-sub{
-  display:inline-block;max-width:86%;padding-bottom:6px;
-  border-bottom:1px solid rgba(255,255,255,.32);
+  display:inline-block;max-width:86%;padding-bottom:1px;line-height:1.25;
+  border-bottom:1px solid rgba(255,255,255,.35);
   font-size:12px;color:rgba(255,255,255,.72);position:relative;z-index:2;text-align:center;
   word-break:break-word
 }
@@ -14083,7 +14083,8 @@ function ncmSetP4PlayerMode(on){
   $("musicView").classList.toggle("p4-player-mode", ncmOpenedFromMeMini);
 }
 
-function ncmSwitchSubTab(tab){
+function ncmSwitchSubTab(tab, opts){
+  opts = opts || {};
   ncmSetP4PlayerMode(false);
   document.querySelectorAll(".ncm-tab[data-ncm-tab]").forEach(function(b){
     b.classList.toggle("active", b.getAttribute("data-ncm-tab") === tab);
@@ -14095,14 +14096,8 @@ function ncmSwitchSubTab(tab){
     ncmUpdateUI();
     var audio = $("ncmAudio");
     var song = ncmCurrentSong();
-    if(song && (!audio.src || audio.paused)){
-      if(!audio.src){
-        ncmPlayIndex(DB.musicData.curIndex, true);
-      }else{
-        audio.play().then(ncmUpdateUI).catch(function(){
-          ncmPlayIndex(DB.musicData.curIndex, true);
-        });
-      }
+    if(!opts.keepState && song && !audio.getAttribute("src")){
+      ncmPlayIndex(DB.musicData.curIndex, true);
     }
   }
 }
@@ -14168,7 +14163,7 @@ function openMusicView(){
 $("musicEntry").onclick = openMusicView;
 $("ncmExitBtn").onclick = function(){
   if(ncmOpenedFromMeMini){
-    ncmSwitchSubTab("me");
+    ncmSwitchSubTab("me", {keepState: true});
     return;
   }
   showView("mainView", "exit");
