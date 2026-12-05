@@ -1890,27 +1890,39 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
 }
 .ncm-home-tg-text span{color:rgba(255,255,255,.6);font-size:13.5px}
 
-/* 一起听唱片页头像下方双气泡（支持单侧多条消息纵向堆叠、居中对齐、不重叠） */
+/* 一起听唱片页头像下方双气泡（多条消息由下顶上、旧消息渐隐消失） */
 .ncm-tg-bubbles{
-  display:none;align-items:flex-start;justify-content:center;gap:12px;
+  display:none;align-items:flex-end;justify-content:center;gap:12px;
   padding:4px 16px 4px;width:100%;max-width:100%;flex:none;box-sizing:border-box
 }
 #musicView.together:not(.tg-minimized) .ncm-tg-bubbles.has-msg{display:flex}
 .ncm-tg-bcol{
   flex:1 1 0;min-width:0;max-width:48%;
-  display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;
-  max-height:112px;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;
+  max-height:126px;overflow:hidden;position:relative;padding:2px 0
 }
-.ncm-tg-bcol::-webkit-scrollbar{display:none}
+.ncm-tg-bcol.has-multi{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.65) 18%,#000 42%,#000 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.65) 18%,#000 42%,#000 100%)
+}
 .ncm-tg-sbub{
   display:inline-block;width:auto;max-width:100%;min-width:34px;flex:none;
   padding:7px 13px;border-radius:16px;
   background:rgba(255,255,255,.16);backdrop-filter:blur(6px);
   color:#fff;font-size:13px;line-height:1.42;
   white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
-  text-align:center;box-sizing:border-box;
+  text-align:center;box-sizing:border-box;transform-origin:center bottom;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-  animation:ncmFadeIn .22s ease
+  transition:transform .38s cubic-bezier(.22,.72,.3,1),opacity .38s ease,max-height .38s cubic-bezier(.22,.72,.3,1),padding .38s ease,margin .38s ease
+}
+.ncm-tg-sbub.tg-depth-0{opacity:1;transform:translateY(0) scale(1)}
+.ncm-tg-sbub.tg-depth-1{opacity:.72;transform:translateY(0) scale(.95)}
+.ncm-tg-sbub.tg-depth-2{opacity:.36;transform:translateY(0) scale(.9)}
+.ncm-tg-sbub.tg-enter{opacity:0;transform:translateY(20px) scale(.92)}
+.ncm-tg-sbub.tg-exit{
+  opacity:0!important;transform:translateY(-16px) scale(.86)!important;
+  max-height:0!important;padding-top:0!important;padding-bottom:0!important;
+  margin-top:-6px!important;overflow:hidden;pointer-events:none
 }
 .ncm-tg-sbub.empty{display:none}
 
@@ -15250,6 +15262,18 @@ function ncmTgRefreshSendBtn(){
   }
 }
 
+function ncmTgClearStateTimers(st){
+  if(st && Array.isArray(st.timers)){
+    st.timers.forEach(function(tid){ clearTimeout(tid); });
+    st.timers.length = 0;
+  }
+  if(st && typeof st.done === "function"){
+    var fn = st.done;
+    st.done = null;
+    try{ fn(); }catch(e){}
+  }
+}
+
 function ncmTgStopGeneration(chatId){
   var info = ncmTgInfo();
   var cid = chatId || (info ? info.chat.id : "");
@@ -15260,6 +15284,7 @@ function ncmTgStopGeneration(chatId){
   if(st.abort){
     try{ st.abort.abort(); }catch(e){}
   }
+  ncmTgClearStateTimers(st);
   delete ncmTgInflight[cid];
   if(ncmTgPendingChatId === cid) clearNcmTgDebounce();
   ncmTgRefreshSendBtn();
@@ -15412,25 +15437,132 @@ function ncmTgUpdateHeadBubbles(chat){
     row.classList.remove("has-msg");
     meCol.innerHTML = "";
     chCol.innerHTML = "";
+    meCol._tgNodes = [];
+    chCol._tgNodes = [];
+    meCol.classList.remove("has-multi");
+    chCol.classList.remove("has-multi");
     return;
   }
   row.classList.add("has-msg");
 
-  function renderCol(col, group){
-    col.innerHTML = "";
-    if(!group.length){
+  var MAX_VISIBLE = 3;
+  var DEPTH_SCALE = [1, 0.95, 0.9];
+
+  function applyDepthClass(el, depth){
+    el.classList.remove("tg-depth-0", "tg-depth-1", "tg-depth-2");
+    el.classList.add("tg-depth-" + Math.min(2, Math.max(0, depth)));
+  }
+
+  function renderCol(col, fullGroup){
+    if(col._tgChatId !== chat.id){
+      col.innerHTML = "";
+      col._tgNodes = [];
+      col._tgChatId = chat.id;
+    }
+    var visibleGroup = fullGroup.slice(-MAX_VISIBLE);
+    if(!visibleGroup.length){
+      col.innerHTML = "";
+      col._tgNodes = [];
+      col.classList.remove("has-multi");
       col.style.display = "none";
       return;
     }
     col.style.display = "flex";
-    group.forEach(function(m){
-      var b = document.createElement("div");
-      b.className = "ncm-tg-sbub";
-      b.textContent = ncmTgMsgPlain(m);
-      bindNcmTgLongPress(b, chat, m);
-      col.appendChild(b);
+    col.classList.toggle("has-multi", visibleGroup.length > 1);
+
+    var prevNodes = Array.isArray(col._tgNodes) ? col._tgNodes : [];
+    var unchanged = prevNodes.length === visibleGroup.length && prevNodes.every(function(n, idx){
+      return n.msg === visibleGroup[idx] && n.el && n.el.parentNode === col && n.el.textContent === ncmTgMsgPlain(visibleGroup[idx]);
     });
-    col.scrollTop = col.scrollHeight;
+    if(unchanged) return;
+
+    /* 1. FLIP First: 记录存活旧气泡的当前屏幕位置与旧层级 */
+    var prevMap = [];
+    prevNodes.forEach(function(n, idx){
+      if(!n.el || n.el.parentNode !== col) return;
+      var oldDepth = prevNodes.length - 1 - idx;
+      prevMap.push({
+        msg: n.msg,
+        el: n.el,
+        oldTop: n.el.getBoundingClientRect().top,
+        oldScale: DEPTH_SCALE[Math.min(2, Math.max(0, oldDepth))]
+      });
+    });
+
+    function findPrev(msg){
+      for(var i = 0; i < prevMap.length; i++){
+        if(prevMap[i].msg === msg) return prevMap[i];
+      }
+      return null;
+    }
+
+    /* 2. 顶部被顶出的旧气泡：向上滑出并渐隐消失 */
+    prevMap.forEach(function(entry){
+      if(visibleGroup.indexOf(entry.msg) !== -1) return;
+      var el = entry.el;
+      if(fullGroup.indexOf(entry.msg) !== -1){
+        el.style.maxHeight = (el.offsetHeight || 40) + "px";
+        void el.offsetHeight;
+        el.classList.remove("tg-depth-0", "tg-depth-1", "tg-depth-2", "tg-enter");
+        el.classList.add("tg-exit");
+        setTimeout(function(){
+          if(el.parentNode === col) col.removeChild(el);
+        }, 420);
+      }else if(el.parentNode === col){
+        col.removeChild(el);
+      }
+    });
+
+    /* 3. 保留旧气泡并追加新气泡 */
+    var nextNodes = [];
+    var hasNewItem = false;
+    visibleGroup.forEach(function(m){
+      var prev = findPrev(m);
+      if(prev){
+        prev.el.textContent = ncmTgMsgPlain(m);
+        col.appendChild(prev.el);
+        nextNodes.push({msg: m, el: prev.el, isNew: false, oldTop: prev.oldTop, oldScale: prev.oldScale});
+      }else{
+        hasNewItem = true;
+        var b = document.createElement("div");
+        b.className = "ncm-tg-sbub tg-enter";
+        b.textContent = ncmTgMsgPlain(m);
+        bindNcmTgLongPress(b, chat, m);
+        col.appendChild(b);
+        nextNodes.push({msg: m, el: b, isNew: true, oldTop: 0, oldScale: 1});
+      }
+    });
+
+    /* 4. FLIP Invert & Play：旧气泡平滑被顶上去、新气泡从下方顶上来 */
+    nextNodes.forEach(function(node, idx){
+      var depth = nextNodes.length - 1 - idx;
+      var el = node.el;
+      if(node.isNew){
+        void el.offsetHeight;
+        requestAnimationFrame(function(){
+          el.classList.remove("tg-enter");
+          applyDepthClass(el, depth);
+        });
+      }else{
+        var newTop = el.getBoundingClientRect().top;
+        var dy = node.oldTop - newTop;
+        if(hasNewItem && Math.abs(dy) < 1) dy = 14;
+        if(Math.abs(dy) >= 1){
+          el.style.transition = "none";
+          el.style.transform = "translateY(" + dy + "px) scale(" + node.oldScale + ")";
+          void el.offsetHeight;
+          requestAnimationFrame(function(){
+            el.style.transition = "";
+            el.style.transform = "";
+            applyDepthClass(el, depth);
+          });
+        }else{
+          applyDepthClass(el, depth);
+        }
+      }
+    });
+
+    col._tgNodes = nextNodes.map(function(n){ return {msg: n.msg, el: n.el}; });
   }
 
   renderCol(meCol, meGroup);
@@ -15679,7 +15811,7 @@ function runTogetherMusicReply(chat, batchText){
   var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
   var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
 
-  var st = {abort: null, stopped: false};
+  var st = {abort: null, stopped: false, timers: [], done: null};
   ncmTgInflight[chat.id] = st;
   ncmTgRefreshSendBtn();
   if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
@@ -15700,21 +15832,41 @@ function runTogetherMusicReply(chat, batchText){
     if(st.stopped) return;
     var extracted = extractReplyPayload(data);
     var parsed = parseThinkAndLines(extracted, chat, true);
-    var sent = 0;
+    var cleanLines = [];
     parsed.lines.forEach(function(line){
       var clean = ncmTgSanitizeReplyLine(line, chat);
-      if(clean){
-        ncmTgAddMsg(chat, {who: "bot", text: clean, time: Date.now()});
-        sent++;
-      }
+      if(clean) cleanLines.push(clean);
     });
-    if(!sent){
-      ncmTgAddMsg(chat, {who: "bot", text: "♪ 正在认真听歌~", time: Date.now()});
+    if(!cleanLines.length) cleanLines.push("♪ 正在认真听歌~");
+    if(cleanLines.length === 1){
+      ncmTgAddMsg(chat, {who: "bot", text: cleanLines[0], time: Date.now()});
+      return;
     }
+    return new Promise(function(resolve){
+      st.done = resolve;
+      var idx = 0;
+      function emitNext(){
+        if(st.stopped || idx >= cleanLines.length){
+          st.done = null;
+          resolve();
+          return;
+        }
+        ncmTgAddMsg(chat, {who: "bot", text: cleanLines[idx++], time: Date.now()});
+        if(idx >= cleanLines.length){
+          st.done = null;
+          resolve();
+          return;
+        }
+        var tid = setTimeout(emitNext, 420);
+        st.timers.push(tid);
+      }
+      emitNext();
+    });
   }).catch(function(err){
     if(st.stopped || (err && err.name === "AbortError")) return;
     ncmTgAddMsg(chat, {who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败"), time: Date.now()});
   }).finally(function(){
+    ncmTgClearStateTimers(st);
     if(ncmTgInflight[chat.id] === st) delete ncmTgInflight[chat.id];
     ncmTgRefreshSendBtn();
     if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
@@ -15881,6 +16033,7 @@ function ncmTgExit(){
     if(stExit){
       stExit.stopped = true;
       if(stExit.abort){ try{ stExit.abort.abort(); }catch(e){} }
+      ncmTgClearStateTimers(stExit);
       delete ncmTgInflight[chatToSum.id];
     }
     var inv = ncmTgFindPendingInvite(chatToSum);
