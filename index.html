@@ -1890,26 +1890,28 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
 }
 .ncm-home-tg-text span{color:rgba(255,255,255,.6);font-size:13.5px}
 
-/* 一起听唱片页头像下方双气泡（居中对齐、气泡宽度随字数自适应长短、字体居中、不重叠） */
+/* 一起听唱片页头像下方双气泡（支持单侧多条消息纵向堆叠、居中对齐、不重叠） */
 .ncm-tg-bubbles{
   display:none;align-items:flex-start;justify-content:center;gap:12px;
   padding:4px 16px 4px;width:100%;max-width:100%;flex:none;box-sizing:border-box
 }
 #musicView.together:not(.tg-minimized) .ncm-tg-bubbles.has-msg{display:flex}
 .ncm-tg-bcol{
-  flex:1 1 0;min-width:0;max-width:48%;display:flex;justify-content:center;align-items:flex-start
+  flex:1 1 0;min-width:0;max-width:48%;
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;
+  max-height:112px;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch
 }
+.ncm-tg-bcol::-webkit-scrollbar{display:none}
 .ncm-tg-sbub{
-  display:inline-block;width:auto;max-width:100%;min-width:34px;
+  display:inline-block;width:auto;max-width:100%;min-width:34px;flex:none;
   padding:7px 13px;border-radius:16px;
   background:rgba(255,255,255,.16);backdrop-filter:blur(6px);
   color:#fff;font-size:13px;line-height:1.42;
   white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
-  max-height:84px;overflow-y:auto;scrollbar-width:none;
   text-align:center;box-sizing:border-box;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   animation:ncmFadeIn .22s ease
 }
-.ncm-tg-sbub::-webkit-scrollbar{display:none}
 .ncm-tg-sbub.empty{display:none}
 
 /* 歌曲名旁的聊天图标与底部键盘输入条 (p4) */
@@ -2016,7 +2018,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
 .ncm-tg-bub{
   max-width:72%;padding:11px 15px;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;
   font-size:15.5px;line-height:1.5;word-break:break-word;white-space:pre-wrap;
-  user-select:text;-webkit-user-select:text
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
 .ncm-tg-row.me .ncm-tg-bub{background:rgba(255,255,255,.22)}
 .ncm-tg-bub.img{padding:3px;background:transparent}
@@ -2035,10 +2037,36 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
 .ncm-tg-in::placeholder{color:rgba(255,255,255,.45)}
 .ncm-tg-send{
   width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0;
+  transition:background .18s ease
 }
 .ncm-tg-send svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ncm-tg-send:active{background:rgba(255,255,255,.28)}
+@keyframes ncmTgSendBlink{
+  0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 rgba(254,58,59,.55)}
+  50%{opacity:.36;transform:scale(.94);box-shadow:0 0 12px 3px rgba(254,58,59,.78)}
+}
+.ncm-tg-send.sending{
+  background:rgba(254,58,59,.9);color:#fff;
+  animation:ncmTgSendBlink .95s ease-in-out infinite
+}
+.ncm-tg-kb-send.sending{
+  background:#fe3a3b;color:#fff;
+  animation:ncmTgSendBlink .95s ease-in-out infinite
+}
+#ncmTgMsgMenuMask{position:fixed;inset:0;z-index:90;display:none}
+#ncmTgMsgMenuMask.on{display:block}
+#ncmTgMsgMenu{
+  position:fixed;z-index:91;background:#2c2c2e;border:1px solid #3a3a3c;
+  border-radius:11px;padding:3px;display:flex;align-items:center;gap:2px;
+  box-shadow:0 8px 24px rgba(0,0,0,.65);flex-wrap:wrap;max-width:92vw
+}
+#ncmTgMsgMenu button{
+  background:none;border:0;color:#fff;font-size:12.5px;
+  padding:6px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;font-family:inherit
+}
+#ncmTgMsgMenu button:active{background:rgba(255,255,255,.12)}
+#ncmTgMsgMenu button.danger{color:var(--danger)}
 
 /* 右上角两个点菜单 */
 .ncm-tg-menu-mask{position:absolute;inset:0;z-index:20;display:none}
@@ -4275,6 +4303,15 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
     <button type="button" id="actRecall">撤回</button>
     <button type="button" id="actDelete" class="danger">删除</button>
     <button type="button" id="actMulti">多选</button>
+  </div>
+</div>
+
+<!-- 一起听消息长按操作菜单 -->
+<div id="ncmTgMsgMenuMask">
+  <div id="ncmTgMsgMenu">
+    <button type="button" id="ncmTgActRegen">重生</button>
+    <button type="button" id="ncmTgActCopy">复制</button>
+    <button type="button" id="ncmTgActDelete" class="danger">删除</button>
   </div>
 </div>
 
@@ -15176,53 +15213,228 @@ function ncmTgAddMsg(chat, m){
   if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
 }
 
+var ncmTgActiveMenuChatId = "";
+var ncmTgActiveMenuMsgRef = null;
+var NCM_TG_SEND_ICON_HTML = null;
+
+function ncmTgIsGenerating(chatId){
+  var cid = chatId;
+  if(!cid){
+    var info = ncmTgInfo();
+    cid = info ? info.chat.id : "";
+  }
+  return !!(cid && ncmTgInflight[cid]);
+}
+
+function ncmTgRefreshSendBtn(){
+  var info = ncmTgInfo();
+  var gen = !!(info && ncmTgInflight[info.chat.id]);
+  var sb = $("ncmTgSendBtn");
+  if(sb){
+    if(NCM_TG_SEND_ICON_HTML === null) NCM_TG_SEND_ICON_HTML = sb.innerHTML;
+    sb.classList.toggle("sending", gen);
+    if(gen){
+      sb.innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></svg>';
+      sb.setAttribute("aria-label", "停止生成");
+      sb.setAttribute("title", "点击停止生成");
+    }else{
+      sb.innerHTML = NCM_TG_SEND_ICON_HTML;
+      sb.setAttribute("aria-label", "发送");
+      sb.setAttribute("title", "发送");
+    }
+  }
+  var kb = $("ncmTgKbSendBtn");
+  if(kb){
+    kb.classList.toggle("sending", gen);
+    kb.textContent = gen ? "停止" : "发送";
+  }
+}
+
+function ncmTgStopGeneration(chatId){
+  var info = ncmTgInfo();
+  var cid = chatId || (info ? info.chat.id : "");
+  if(!cid) return false;
+  var st = ncmTgInflight[cid];
+  if(!st) return false;
+  st.stopped = true;
+  if(st.abort){
+    try{ st.abort.abort(); }catch(e){}
+  }
+  delete ncmTgInflight[cid];
+  if(ncmTgPendingChatId === cid) clearNcmTgDebounce();
+  ncmTgRefreshSendBtn();
+  if(info && info.chat.id === cid && ncmTgIsViewing(info.chat)){
+    ncmTgRenderChat(true);
+  }
+  showMiniToast("已停止生成");
+  return true;
+}
+
+function ncmTgGetRegenPlan(chat, msgObj){
+  if(!chat || !msgObj) return null;
+  var list = ncmTgGetMsgs(chat).filter(function(m){
+    return m && !m.recalled && m.who !== "sys";
+  });
+  var idx = list.indexOf(msgObj);
+  if(idx < 0) return null;
+  var s, u;
+  if(msgObj.who === "me"){
+    u = idx;
+    while(u + 1 < list.length && list[u + 1].who === "me") u++;
+    s = u + 1;
+  }else{
+    s = idx;
+    while(s > 0 && list[s - 1].who !== "me") s--;
+    u = s - 1;
+  }
+  for(var k = s; k < list.length; k++){
+    if(list[k].who === "me") return null;
+  }
+  while(u >= 0 && !(list[u].who === "me" && ncmTgMsgPlain(list[u]))) u--;
+  if(u < 0) return null;
+  var uStart = u;
+  while(uStart > 0 && list[uStart - 1].who === "me") uStart--;
+  var userLines = [];
+  for(var j = uStart; j <= u; j++){
+    var pt = ncmTgMsgPlain(list[j]);
+    if(pt) userLines.push(pt);
+  }
+  if(!userLines.length) return null;
+  return {
+    cutMsgs: list.slice(s),
+    userText: userLines.join("\n")
+  };
+}
+
+function openNcmTgMsgMenu(chat, msgObj, targetEl){
+  if(!chat || !msgObj || !targetEl) return;
+  ncmTgActiveMenuChatId = chat.id;
+  ncmTgActiveMenuMsgRef = msgObj;
+
+  var canRegen = !ncmTgIsGenerating(chat.id) && !!ncmTgGetRegenPlan(chat, msgObj);
+  var regenBtn = $("ncmTgActRegen");
+  if(regenBtn) regenBtn.style.display = canRegen ? "inline-block" : "none";
+
+  var mask = $("ncmTgMsgMenuMask");
+  var menu = $("ncmTgMsgMenu");
+  if(!mask || !menu) return;
+  mask.classList.add("on");
+
+  var rect = targetEl.getBoundingClientRect();
+  var menuW = menu.offsetWidth || 168;
+  var menuH = menu.offsetHeight || 38;
+  var centerX = rect.left + rect.width / 2;
+  var left = Math.max(10, Math.min(window.innerWidth - menuW - 10, centerX - menuW / 2));
+  var top = rect.bottom + 6;
+  if(top + menuH > window.innerHeight - 12){
+    top = Math.max(10, rect.top - menuH - 6);
+  }
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
+}
+
+function closeNcmTgMsgMenu(){
+  var mask = $("ncmTgMsgMenuMask");
+  if(mask) mask.classList.remove("on");
+  ncmTgActiveMenuChatId = "";
+  ncmTgActiveMenuMsgRef = null;
+}
+
+function bindNcmTgLongPress(targetEl, chat, msgObj){
+  if(!targetEl || !chat || !msgObj) return;
+  var timer = null;
+  var moved = false;
+  function clearTimer(){
+    if(timer){
+      clearTimeout(timer);
+      timer = null;
+    }
+  }
+  function start(){
+    moved = false;
+    clearTimer();
+    timer = setTimeout(function(){
+      timer = null;
+      openNcmTgMsgMenu(chat, msgObj, targetEl);
+    }, 450);
+  }
+  targetEl.addEventListener("touchstart", start, {passive: true});
+  targetEl.addEventListener("touchmove", function(){ moved = true; clearTimer(); }, {passive: true});
+  targetEl.addEventListener("touchend", clearTimer);
+  targetEl.addEventListener("touchcancel", clearTimer);
+  targetEl.addEventListener("mousedown", function(e){
+    if(e.button !== 0) return;
+    start();
+  });
+  targetEl.addEventListener("mousemove", function(){ if(!moved){ moved = true; clearTimer(); } });
+  targetEl.addEventListener("mouseup", clearTimer);
+  targetEl.addEventListener("mouseleave", clearTimer);
+  targetEl.addEventListener("contextmenu", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    openNcmTgMsgMenu(chat, msgObj, targetEl);
+  });
+}
+
 function ncmTgUpdateHeadBubbles(chat){
   var row = $("ncmTgBubbleRow");
   var meCol = $("ncmTgMeCol");
   var chCol = $("ncmTgCharCol");
-  var meBub = $("ncmTgMeBub");
-  var chBub = $("ncmTgCharBub");
-  if(!row || !meBub || !chBub) return;
+  if(!row || !meCol || !chCol) return;
   if(!chat || ncmTgMinimized){
     row.classList.remove("has-msg");
     return;
   }
   var items = ncmTgGetMsgs(chat).filter(function(m){
-    return m && !m.recalled && m.who !== "sys";
+    return m && !m.recalled && m.who !== "sys" && !!ncmTgMsgPlain(m);
   });
-  var lastMe = "", lastChar = "";
-  for(var i = items.length - 1; i >= 0; i--){
-    var txt = ncmTgMsgPlain(items[i]);
-    if(!txt) continue;
-    if(items[i].who === "me" && !lastMe) lastMe = txt;
-    else if(items[i].who !== "me" && !lastChar) lastChar = txt;
-    if(lastMe && lastChar) break;
+
+  function collectLatestGroup(isMeSide){
+    var endIdx = -1;
+    for(var i = items.length - 1; i >= 0; i--){
+      var sideMatch = isMeSide ? (items[i].who === "me") : (items[i].who !== "me");
+      if(sideMatch){ endIdx = i; break; }
+    }
+    if(endIdx === -1) return [];
+    var startIdx = endIdx;
+    while(startIdx > 0){
+      var prevMatch = isMeSide ? (items[startIdx - 1].who === "me") : (items[startIdx - 1].who !== "me");
+      if(!prevMatch) break;
+      startIdx--;
+    }
+    return items.slice(startIdx, endIdx + 1);
   }
-  if(!lastMe && !lastChar){
+
+  var meGroup = collectLatestGroup(true);
+  var charGroup = collectLatestGroup(false);
+
+  if(!meGroup.length && !charGroup.length){
     row.classList.remove("has-msg");
-    meBub.classList.add("empty");
-    chBub.classList.add("empty");
+    meCol.innerHTML = "";
+    chCol.innerHTML = "";
     return;
   }
   row.classList.add("has-msg");
-  if(lastMe){
-    meBub.textContent = lastMe;
-    meBub.classList.remove("empty");
-    if(meCol) meCol.style.display = "flex";
-  }else{
-    meBub.textContent = "";
-    meBub.classList.add("empty");
-    if(meCol) meCol.style.display = "none";
+
+  function renderCol(col, group){
+    col.innerHTML = "";
+    if(!group.length){
+      col.style.display = "none";
+      return;
+    }
+    col.style.display = "flex";
+    group.forEach(function(m){
+      var b = document.createElement("div");
+      b.className = "ncm-tg-sbub";
+      b.textContent = ncmTgMsgPlain(m);
+      bindNcmTgLongPress(b, chat, m);
+      col.appendChild(b);
+    });
+    col.scrollTop = col.scrollHeight;
   }
-  if(lastChar){
-    chBub.textContent = lastChar;
-    chBub.classList.remove("empty");
-    if(chCol) chCol.style.display = "flex";
-  }else{
-    chBub.textContent = "";
-    chBub.classList.add("empty");
-    if(chCol) chCol.style.display = "none";
-  }
+
+  renderCol(meCol, meGroup);
+  renderCol(chCol, charGroup);
 }
 
 function ncmTgSetAv(el, url, name){
@@ -15274,6 +15486,7 @@ function ncmTgSyncPages(){
   $("ncmHomeSub").classList.toggle("active", !chatMode);
   $("ncmTogetherChat").classList.toggle("active", chatMode);
   mv.classList.toggle("tg-chat", chatMode);
+  ncmTgRefreshSendBtn();
   if(chatMode){
     ncmTgRenderChat();
     if(!ncmTgTypingTimer){
@@ -15322,10 +15535,12 @@ function ncmTgRenderChat(force){
   if(!info){
     list.innerHTML = "";
     ncmTgLastSig = "";
+    ncmTgRefreshSendBtn();
     return;
   }
   var chat = info.chat;
   var typing = !!(ncmTgInflight[chat.id] || inflight[chat.id]);
+  ncmTgRefreshSendBtn();
   var items = ncmTgGetMsgs(chat);
   var last = items.length ? items[items.length - 1] : null;
   var sig = chat.id + "|" + items.length + "|" + (last ? (last.time + ":" + String(last.text || "").length + ":" + (last.recalled ? 1 : 0)) : "") + "|" + typing + "|" + (chat.avatar ? 1 : 0);
@@ -15359,6 +15574,7 @@ function ncmTgRenderChat(force){
     var txt = ncmTgMsgPlain(m);
     if(!txt) return;
     bub.textContent = txt;
+    bindNcmTgLongPress(bub, chat, m);
     if(!isMe) row.appendChild(charAv());
     row.appendChild(bub);
     list.appendChild(row);
@@ -15463,7 +15679,9 @@ function runTogetherMusicReply(chat, batchText){
   var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
   var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
 
-  ncmTgInflight[chat.id] = true;
+  var st = {abort: null, stopped: false};
+  ncmTgInflight[chat.id] = st;
+  ncmTgRefreshSendBtn();
   if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
 
   return fetchWithTimeout(url, {
@@ -15473,12 +15691,13 @@ function runTogetherMusicReply(chat, batchText){
       contents: contents,
       systemInstruction: {parts: [{text: sysParts}]}
     })
-  }, 45000).then(function(res){
+  }, 45000, function(c){ st.abort = c; }).then(function(res){
     return res.text().then(function(txt){
       if(!res.ok) throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
       return JSON.parse(txt);
     });
   }).then(function(data){
+    if(st.stopped) return;
     var extracted = extractReplyPayload(data);
     var parsed = parseThinkAndLines(extracted, chat, true);
     var sent = 0;
@@ -15493,9 +15712,11 @@ function runTogetherMusicReply(chat, batchText){
       ncmTgAddMsg(chat, {who: "bot", text: "♪ 正在认真听歌~", time: Date.now()});
     }
   }).catch(function(err){
+    if(st.stopped || (err && err.name === "AbortError")) return;
     ncmTgAddMsg(chat, {who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败"), time: Date.now()});
   }).finally(function(){
-    delete ncmTgInflight[chat.id];
+    if(ncmTgInflight[chat.id] === st) delete ncmTgInflight[chat.id];
+    ncmTgRefreshSendBtn();
     if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
   });
 }
@@ -15574,6 +15795,11 @@ function ncmTgOnChatChanged(chat){
 }
 
 function ncmTgSend(){
+  var info = ncmTgInfo();
+  if(info && ncmTgIsGenerating(info.chat.id)){
+    ncmTgStopGeneration(info.chat.id);
+    return;
+  }
   var inp = $("ncmTgInput");
   if(!inp) return;
   ncmTgSendText(inp.value, inp);
@@ -15651,6 +15877,12 @@ function ncmTgExit(){
   var msgsToSum = chatToSum ? ncmTgGetMsgs(chatToSum).slice() : [];
 
   if(chatToSum){
+    var stExit = ncmTgInflight[chatToSum.id];
+    if(stExit){
+      stExit.stopped = true;
+      if(stExit.abort){ try{ stExit.abort.abort(); }catch(e){} }
+      delete ncmTgInflight[chatToSum.id];
+    }
     var inv = ncmTgFindPendingInvite(chatToSum);
     if(inv) inv.inviteStatus = "cancelled";
     add({who: "sys", recalled: true, text: wasWaiting ? "你取消了一起听邀请" : "你结束了一起听", time: Date.now()}, chatToSum);
@@ -15658,10 +15890,12 @@ function ncmTgExit(){
       return x && x.chatId !== chatToSum.id;
     });
   }
+  closeNcmTgMsgMenu();
   m.togetherChatId = "";
   m.togetherState = "";
   m.togetherStart = 0;
   ncmTgChatMode = false;
+  ncmTgRefreshSendBtn();
   ncmTgMinimized = false;
   saveDB();
   ncmSwitchSubTab("home", {keepState: true});
@@ -15930,11 +16164,17 @@ $("ncmTgDiscChatBtn").onclick = function(e){
   if(!bar) return;
   var willShow = !bar.classList.contains("on");
   bar.classList.toggle("on", willShow);
-  if(willShow && inp){
-    setTimeout(function(){ inp.focus(); }, 40);
+  if(willShow){
+    ncmTgRefreshSendBtn();
+    if(inp) setTimeout(function(){ inp.focus(); }, 40);
   }
 };
 $("ncmTgKbSendBtn").onclick = function(){
+  var info = ncmTgInfo();
+  if(info && ncmTgIsGenerating(info.chat.id)){
+    ncmTgStopGeneration(info.chat.id);
+    return;
+  }
   var inp = $("ncmTgKbInput");
   if(inp) ncmTgSendText(inp.value, inp);
 };
@@ -15945,6 +16185,73 @@ $("ncmTgKbInput").addEventListener("keydown", function(e){
     ncmTgSendText(this.value, this);
   }
 });
+
+if($("ncmTgMsgMenuMask")){
+  $("ncmTgMsgMenuMask").onclick = function(e){
+    if(e.target === $("ncmTgMsgMenuMask")) closeNcmTgMsgMenu();
+  };
+}
+if($("ncmTgActRegen")){
+  $("ncmTgActRegen").onclick = function(){
+    var cid = ncmTgActiveMenuChatId;
+    var msgRef = ncmTgActiveMenuMsgRef;
+    closeNcmTgMsgMenu();
+    if(!cid || !msgRef || ncmTgIsGenerating(cid)) return;
+    var chat = DB.chats.find(function(c){ return c && c.id === cid; });
+    if(!chat) return;
+    var plan = ncmTgGetRegenPlan(chat, msgRef);
+    if(!plan) return;
+    if(ncmTgPendingChatId === cid) clearNcmTgDebounce();
+    if(plan.cutMsgs && plan.cutMsgs.length){
+      DB.musicData.togetherMsgs = (DB.musicData.togetherMsgs || []).filter(function(m){
+        return plan.cutMsgs.indexOf(m) === -1;
+      });
+    }
+    saveDB();
+    ncmTgUpdateHeadBubbles(chat);
+    if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
+    runTogetherMusicReply(chat, plan.userText);
+  };
+}
+if($("ncmTgActCopy")){
+  $("ncmTgActCopy").onclick = function(){
+    var msgRef = ncmTgActiveMenuMsgRef;
+    closeNcmTgMsgMenu();
+    var txt = msgRef ? ncmTgMsgPlain(msgRef) : "";
+    if(!txt) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        showMiniToast("已复制");
+      }).catch(function(){ showMiniToast("复制失败"); });
+    }else{
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.cssText = "position:fixed;left:-9999px;top:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); showMiniToast("已复制"); }catch(e){}
+      ta.remove();
+    }
+  };
+}
+if($("ncmTgActDelete")){
+  $("ncmTgActDelete").onclick = function(){
+    var cid = ncmTgActiveMenuChatId;
+    var msgRef = ncmTgActiveMenuMsgRef;
+    closeNcmTgMsgMenu();
+    if(!cid || !msgRef) return;
+    var idx = (DB.musicData.togetherMsgs || []).indexOf(msgRef);
+    if(idx !== -1){
+      DB.musicData.togetherMsgs.splice(idx, 1);
+      saveDB();
+    }
+    var chat = DB.chats.find(function(c){ return c && c.id === cid; });
+    if(chat){
+      ncmTgUpdateHeadBubbles(chat);
+      if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
+    }
+  };
+}
 
 $("ncmTogetherMask").onclick = function(e){
   if(e.target === $("ncmTogetherMask")) ncmCloseSheet($("ncmTogetherMask"));
