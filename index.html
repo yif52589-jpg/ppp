@@ -13802,13 +13802,37 @@ function ncmPlayIndex(index, autoPlay){
   var qMap = {standard: "标准音质", exhigh: "极高音质", lossless: "无损音质", hires: "Hi-Res"};
   if(qualityTag) qualityTag.textContent = qMap[DB.musicData.level || "exhigh"] || "极高音质";
 
-  /* 免费歌曲先用网易云外链立即占位拉起手势；VIP歌曲等待解锁直链避免触发404报错 */
-  if(song.id && autoPlay !== false && song.fee !== 1){
+  var shouldAutoPlay = (autoPlay !== false);
+  function triggerPlay(targetAudio){
+    if(!targetAudio || !shouldAutoPlay) return;
+    var p = targetAudio.play();
+    if(p && typeof p.then === "function"){
+      p.then(ncmUpdateUI).catch(function(){
+        targetAudio.addEventListener("canplay", function onCanPlay(){
+          targetAudio.removeEventListener("canplay", onCanPlay);
+          if(myToken === ncmPlayReqToken && shouldAutoPlay){
+            targetAudio.play().then(ncmUpdateUI).catch(function(){ ncmUpdateUI(); });
+          }
+        });
+        ncmUpdateUI();
+      });
+    }else{
+      ncmUpdateUI();
+    }
+  }
+
+  /* 免费歌曲先用网易云外链立即占位拉起手势；VIP歌曲用静音数据URI在当前点击手势内解锁audio播放权限 */
+  if(song.id && shouldAutoPlay && song.fee !== 1){
     audio.src = song.directUrl || ("https://music.163.com/song/media/outer/url?id=" + encodeURIComponent(song.id) + ".mp3");
-    audio.play().then(ncmUpdateUI).catch(function(){ ncmUpdateUI(); });
+    triggerPlay(audio);
   }else if(song.fee === 1){
     audio.pause();
-    audio.removeAttribute("src");
+    if(shouldAutoPlay){
+      audio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+      audio.play().then(function(){ audio.pause(); }).catch(function(){});
+    }else{
+      audio.removeAttribute("src");
+    }
   }
 
   ncmFetchLyricAndCover(song).then(function(){
@@ -13827,9 +13851,12 @@ function ncmPlayIndex(index, autoPlay){
     if(url && audio.src !== url){
       var wasPlaying = !audio.paused;
       audio.src = url;
-      if(wasPlaying || autoPlay !== false){
-        audio.play().then(ncmUpdateUI).catch(function(){ ncmUpdateUI(); });
+      audio.load();
+      if(wasPlaying || shouldAutoPlay){
+        triggerPlay(audio);
       }
+    }else if(url && shouldAutoPlay && audio.paused){
+      triggerPlay(audio);
     }
   }).catch(function(err){
     if(myToken !== ncmPlayReqToken) return;
@@ -14435,12 +14462,15 @@ function ncmDoSearch(rawKw){
         var existIdx = pl.findIndex(function(x){ return String(x.id) === String(s.id); });
         $("ncmSearchPage").classList.remove("on");
         ncmSwitchSubTab("home");
+        var targetIdx = 0;
         if(existIdx !== -1){
-          ncmPlayIndex(existIdx, true);
+          pl[existIdx] = Object.assign({}, pl[existIdx], s);
+          targetIdx = existIdx;
         }else{
           pl.unshift(Object.assign({}, s));
-          ncmPlayIndex(0, true);
+          targetIdx = 0;
         }
+        ncmPlayIndex(targetIdx, true);
       };
       resEl.appendChild(row);
     });
