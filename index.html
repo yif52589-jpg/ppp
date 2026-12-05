@@ -1855,6 +1855,70 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
 #musicView.together #ncmHomeSearchBtn{display:none}
 #musicView.together #ncmHomeShareTopBtn{display:none}
 #musicView.together #ncmBackBtnSvg{transform:rotate(-90deg)}
+#musicView.tg-minimized .ncm-tg-only{display:none!important}
+#musicView.tg-minimized .ncm-tg-head{display:none!important}
+#musicView.tg-minimized .ncm-tg-swwrap{display:none!important}
+#musicView.tg-minimized .ncm-tabbar{display:flex}
+#musicView.tg-minimized .ncm-top-tabs{display:flex}
+#musicView.tg-minimized #ncmHomeSearchBtn{display:flex}
+#musicView.tg-minimized #ncmBackBtnSvg{transform:none}
+#musicView.tg-minimized .ncm-needle-pivot{display:block}
+#musicView.tg-minimized .ncm-together-pill{display:inline-flex}
+#musicView.tg-minimized .ncm-vinyl{
+  box-shadow:0 16px 40px rgba(0,0,0,.68),inset 0 0 0 6px rgba(255,255,255,.05)
+}
+#musicView.tg-minimized #ncmTgBubbleRow{display:none!important}
+
+/* 一起听唱片页头像下方双气泡 (p3) */
+.ncm-tg-bubbles{
+  display:none;align-items:center;justify-content:center;gap:10px;
+  padding:2px 16px 4px;max-width:100%;flex:none
+}
+#musicView.together:not(.tg-minimized) .ncm-tg-bubbles.has-msg{display:flex}
+.ncm-tg-sbub{
+  position:relative;max-width:46%;padding:7px 13px;border-radius:16px;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(6px);
+  color:#fff;font-size:13px;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  animation:ncmFadeIn .22s ease
+}
+.ncm-tg-sbub.empty{visibility:hidden;pointer-events:none}
+
+/* 歌曲名旁的聊天图标与底部键盘输入条 (p4) */
+.ncm-tg-chat-ico{
+  display:none;width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.12);border:0;color:rgba(255,255,255,.88);
+  align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0
+}
+.ncm-tg-chat-ico:active{background:rgba(255,255,255,.22)}
+.ncm-tg-chat-ico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#musicView.together:not(.tg-minimized) .ncm-tg-chat-ico{display:inline-flex}
+
+.ncm-tg-kb-bar{
+  display:none;align-items:center;gap:8px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+  background:#1c1c1e;border-top:1px solid rgba(255,255,255,.08);flex:none
+}
+.ncm-tg-kb-bar.on{display:flex;animation:ncmFadeIn .16s ease}
+.ncm-tg-kb-in{
+  flex:1;min-width:0;height:38px;border:0;border-radius:8px;
+  background:#2a2a2d;color:#fff;padding:0 13px;font-size:15px;
+  font-family:inherit;outline:none;user-select:text;-webkit-user-select:text
+}
+.ncm-tg-kb-in::placeholder{color:rgba(255,255,255,.42)}
+.ncm-tg-kb-send{
+  height:36px;padding:0 14px;border-radius:8px;border:0;
+  background:#fe3a3b;color:#fff;font-size:14px;font-weight:600;
+  font-family:inherit;cursor:pointer;flex:none
+}
+.ncm-tg-kb-send:active{opacity:.82}
+
+/* 我的页面底部迷你栏“一起听中”小徽标 */
+.ncm-mini-tg-badge{
+  display:none;font-size:11px;color:#38d97c;background:rgba(56,217,124,.14);
+  padding:2px 7px;border-radius:10px;flex:none;white-space:nowrap
+}
+.ncm-mini-tg-badge.on{display:inline-block}
 #musicView.together .ncm-needle-pivot{display:none}
 #musicView.together .ncm-together-pill{display:none}
 #musicView.together .ncm-vinyl{
@@ -3629,6 +3693,10 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
           <div class="ncm-tg-av" id="ncmTgAvChar"><div class="ncm-tg-dots"><i></i><i></i><i></i></div></div>
         </div>
         <div class="ncm-tg-status" id="ncmTgStatus">等待好友加入中...</div>
+        <div class="ncm-tg-bubbles" id="ncmTgBubbleRow">
+          <div class="ncm-tg-sbub empty" id="ncmTgMeBub"></div>
+          <div class="ncm-tg-sbub empty" id="ncmTgCharBub"></div>
+        </div>
       </div>
 
       <div class="ncm-stage" id="ncmStageArea" title="点击切换歌词">
@@ -3657,6 +3725,9 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
             <div class="ncm-song-title" id="ncmSongTitle">心动推荐</div>
             <div class="ncm-song-artist" id="ncmSongArtist">点击播放或搜索想听的歌</div>
           </div>
+          <button type="button" class="ncm-tg-chat-ico" id="ncmTgDiscChatBtn" aria-label="一起听聊天" title="发送一起听消息">
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><circle cx="9.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+          </button>
           <div class="ncm-info-acts">
             <button type="button" class="ncm-act-ico" id="ncmLikeBtn" aria-label="喜欢">
               <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -3710,6 +3781,11 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
             </button>
           </div>
         </div>
+      </div>
+
+      <div class="ncm-tg-kb-bar" id="ncmTgKbBar">
+        <input type="text" class="ncm-tg-kb-in" id="ncmTgKbInput" placeholder="请输入消息内容" autocomplete="off">
+        <button type="button" class="ncm-tg-kb-send" id="ncmTgKbSendBtn">发送</button>
       </div>
     </div>
 
@@ -3820,6 +3896,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
           <div class="ncm-mini-cover" id="ncmMiniCover">♪</div>
         </div>
         <div class="ncm-mini-title" id="ncmMiniTitle">心动推荐</div>
+        <span class="ncm-mini-tg-badge" id="ncmMiniTgBadge">一起听中</span>
         <button type="button" class="ncm-mini-play" id="ncmMiniPlayBtn" aria-label="播放/暂停">
           <svg id="ncmMiniPlaySvg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
@@ -14199,22 +14276,31 @@ function ncmUpdateUI(){
   var tId = DB.musicData.togetherChatId;
   var tChat = tId ? DB.chats.find(function(c){ return c && c.id === tId; }) : null;
   var pill = $("ncmTogetherPill");
+  var miniTg = $("ncmMiniTgBadge");
   var wasTogether = mvEl.classList.contains("together");
   if(tChat){
     var tJoined = DB.musicData.togetherState === "joined";
     pill.classList.add("on");
     $("ncmTogetherLabel").textContent = "与 " + contactDisplayName(tChat) + " 一起听";
+    if(miniTg) miniTg.classList.add("on");
     mvEl.classList.add("together");
+    mvEl.classList.toggle("tg-minimized", !!ncmTgMinimized);
     mvEl.classList.toggle("tg-joined", tJoined);
     ncmTgFillHeads(tChat, tJoined);
-    if(!wasTogether) ncmTgShowTip();
+    ncmTgUpdateHeadBubbles(tChat);
+    if(!wasTogether && !ncmTgMinimized) ncmTgShowTip();
     if($("ncmActTogetherText")) $("ncmActTogetherText").textContent = "退出一起听";
   }else{
     DB.musicData.togetherChatId = "";
     DB.musicData.togetherState = "";
     ncmTgChatMode = false;
+    ncmTgMinimized = false;
+    ncmTgOriginTab = "home";
+    clearNcmTgDebounce();
     pill.classList.remove("on");
-    mvEl.classList.remove("together", "tg-joined", "tg-chat");
+    if(miniTg) miniTg.classList.remove("on");
+    mvEl.classList.remove("together", "tg-minimized", "tg-joined", "tg-chat");
+    if($("ncmTgKbBar")) $("ncmTgKbBar").classList.remove("on");
     if($("ncmActTogetherText")) $("ncmActTogetherText").textContent = "一起听";
   }
   ncmTgApplyColorFor(song);
@@ -14378,9 +14464,13 @@ function ncmSetP4PlayerMode(on){
   $("musicView").classList.toggle("p4-player-mode", ncmOpenedFromMeMini);
 }
 
+var ncmTgMinimized = false;
+var ncmTgOriginTab = "home";
+
 function ncmSwitchSubTab(tab, opts){
   opts = opts || {};
   ncmSetP4PlayerMode(false);
+  if($("ncmTgKbBar")) $("ncmTgKbBar").classList.remove("on");
   document.querySelectorAll(".ncm-tab[data-ncm-tab]").forEach(function(b){
     b.classList.toggle("active", b.getAttribute("data-ncm-tab") === tab);
   });
@@ -14439,6 +14529,9 @@ function ncmRenderMePage(){
 function openMusicView(){
   try{
     ensureMusicDefaults();
+    if(DB.musicData && DB.musicData.togetherChatId){
+      ncmTgMinimized = false;
+    }
     ncmSwitchSubTab("home");
     $("ncmSearchPage").classList.remove("on");
     $("ncmLikedPage").classList.remove("on");
@@ -14459,6 +14552,21 @@ function openMusicView(){
 
 $("musicEntry").onclick = openMusicView;
 $("ncmExitBtn").onclick = function(){
+  if($("ncmTgKbBar") && $("ncmTgKbBar").classList.contains("on")){
+    $("ncmTgKbBar").classList.remove("on");
+    return;
+  }
+  if(DB.musicData && DB.musicData.togetherChatId && !ncmTgMinimized){
+    ncmTgMinimized = true;
+    ncmTgChatMode = false;
+    if(ncmTgOriginTab === "me"){
+      ncmSwitchSubTab("me", {keepState: true});
+    }else{
+      ncmSwitchSubTab("home", {keepState: true});
+      ncmUpdateUI();
+    }
+    return;
+  }
   if(ncmOpenedFromMeMini){
     ncmSwitchSubTab("me", {keepState: true});
     return;
@@ -14469,6 +14577,15 @@ $("ncmMeBackBtn").onclick = function(){ showView("mainView", "exit"); };
 $("ncmHomeShareTopBtn").onclick = function(){
   $("ncmActShare").click();
 };
+$("ncmTogetherPill").onclick = function(e){
+  e.stopPropagation();
+  if(DB.musicData && DB.musicData.togetherChatId){
+    ncmTgOriginTab = "home";
+    ncmTgMinimized = false;
+    ncmSwitchSubTab("home", {keepState: true});
+    ncmUpdateUI();
+  }
+};
 
 document.querySelectorAll(".ncm-tab[data-ncm-tab]").forEach(function(btn){
   btn.onclick = function(){
@@ -14478,6 +14595,10 @@ document.querySelectorAll(".ncm-tab[data-ncm-tab]").forEach(function(btn){
 
 /* 点击歌曲图片切换歌词 (p1 <-> p3) */
 $("ncmStageArea").onclick = function(){
+  if($("ncmTgKbBar") && $("ncmTgKbBar").classList.contains("on")){
+    $("ncmTgKbBar").classList.remove("on");
+    return;
+  }
   var mv = $("musicView");
   var toLyric = !mv.classList.contains("lyric-mode");
   mv.classList.toggle("lyric-mode", toLyric);
@@ -14487,6 +14608,13 @@ $("ncmStageArea").onclick = function(){
 
 $("ncmMeMiniBar").onclick = function(e){
   if(e.target && e.target.closest && (e.target.closest("#ncmMiniPlayBtn") || e.target.closest("#ncmMiniListBtn"))) return;
+  if(DB.musicData && DB.musicData.togetherChatId){
+    ncmTgOriginTab = "me";
+    ncmTgMinimized = false;
+    ncmSwitchSubTab("home", {keepState: true});
+    ncmUpdateUI();
+    return;
+  }
   ncmSwitchSubTab("home");
   ncmSetP4PlayerMode(true);
 };
@@ -14667,8 +14795,52 @@ function ncmTgInfo(){
 
 function ncmTgIsViewing(chat){
   var m = DB.musicData;
-  return !!(chat && m && m.togetherChatId === chat.id && ncmTgChatMode &&
+  return !!(chat && m && m.togetherChatId === chat.id && !ncmTgMinimized &&
     $("musicView") && $("musicView").classList.contains("active"));
+}
+
+function ncmTgUpdateHeadBubbles(chat){
+  var row = $("ncmTgBubbleRow");
+  var meBub = $("ncmTgMeBub");
+  var chBub = $("ncmTgCharBub");
+  if(!row || !meBub || !chBub) return;
+  if(!chat || ncmTgMinimized){
+    row.classList.remove("has-msg");
+    return;
+  }
+  var start = DB.musicData.togetherStart || 0;
+  var items = (chat.msgs || []).filter(function(m){
+    return m && !m.recalled && m.who !== "sys" && typeof m.time === "number" && m.time >= start && m.wxType !== "listenInvite";
+  });
+  var lastMe = "", lastChar = "";
+  for(var i = items.length - 1; i >= 0; i--){
+    var txt = ncmTgMsgPlain(items[i]);
+    if(!txt) continue;
+    if(items[i].who === "me" && !lastMe) lastMe = txt;
+    else if(items[i].who !== "me" && !lastChar) lastChar = txt;
+    if(lastMe && lastChar) break;
+  }
+  if(!lastMe && !lastChar){
+    row.classList.remove("has-msg");
+    meBub.classList.add("empty");
+    chBub.classList.add("empty");
+    return;
+  }
+  row.classList.add("has-msg");
+  if(lastMe){
+    meBub.textContent = lastMe;
+    meBub.classList.remove("empty");
+  }else{
+    meBub.textContent = "";
+    meBub.classList.add("empty");
+  }
+  if(lastChar){
+    chBub.textContent = lastChar;
+    chBub.classList.remove("empty");
+  }else{
+    chBub.textContent = "";
+    chBub.classList.add("empty");
+  }
 }
 
 function ncmTgSetAv(el, url, name){
@@ -14829,18 +15001,98 @@ function ncmTgRenderChat(force){
   if(atBottom) list.scrollTop = list.scrollHeight;
 }
 
+var ncmTgDebounceTimer = null;
+var ncmTgPendingMsgs = [];
+var ncmTgPendingChatId = "";
+
+function clearNcmTgDebounce(){
+  if(ncmTgDebounceTimer){
+    clearTimeout(ncmTgDebounceTimer);
+    ncmTgDebounceTimer = null;
+  }
+  ncmTgPendingMsgs = [];
+  ncmTgPendingChatId = "";
+}
+
+function flushNcmTgBatch(){
+  if(ncmTgDebounceTimer){
+    clearTimeout(ncmTgDebounceTimer);
+    ncmTgDebounceTimer = null;
+  }
+  var batch = ncmTgPendingMsgs.slice();
+  var cid = ncmTgPendingChatId;
+  ncmTgPendingMsgs = [];
+  ncmTgPendingChatId = "";
+  if(!batch.length) return;
+  var chat = DB.chats.find(function(c){ return c && c.id === cid; });
+  if(!chat || chat.isSelf || chat.blocked) return;
+  if(inflight[chat.id]){
+    ncmTgPendingMsgs = batch.concat(ncmTgPendingMsgs);
+    ncmTgPendingChatId = cid;
+    scheduleNcmTgDebounce(chat);
+    return;
+  }
+  chat.roundCount = (chat.roundCount || 0) + 1;
+  runReply(chat, batch.join("\n"));
+}
+
+function scheduleNcmTgDebounce(chat){
+  if(ncmTgDebounceTimer){
+    clearTimeout(ncmTgDebounceTimer);
+    ncmTgDebounceTimer = null;
+  }
+  if(!ncmTgPendingMsgs.length) return;
+  ncmTgDebounceTimer = setTimeout(function(){
+    ncmTgDebounceTimer = null;
+    flushNcmTgBatch();
+  }, 3000);
+}
+
+function ncmTgOnInputActivity(){
+  if(!ncmTgPendingMsgs.length) return;
+  var info = ncmTgInfo();
+  if(info) scheduleNcmTgDebounce(info.chat);
+}
+
+function ncmTgSendText(rawText, inputEl){
+  var t = String(rawText || "").trim();
+  if(!t) return;
+  var info = ncmTgInfo();
+  if(!info) return;
+  var chat = info.chat;
+  if(inputEl) inputEl.value = "";
+
+  if(ncmTgPendingChatId && ncmTgPendingChatId !== chat.id){
+    flushNcmTgBatch();
+  }
+
+  var msgObj = {who: "me", text: t, aiText: t, time: Date.now()};
+  add(msgObj, chat);
+  ncmTgUpdateHeadBubbles(chat);
+
+  if(chat.isSelf) return;
+  if(chat.blocked){
+    add({who: "sys", recalled: true, text: "消息已发出，但被对方拒收了", time: Date.now()}, chat);
+    return;
+  }
+
+  ncmTgPendingChatId = chat.id;
+  ncmTgPendingMsgs.push(t);
+  scheduleNcmTgDebounce(chat);
+}
+
 function ncmTgOnChatChanged(chat){
+  var info = ncmTgInfo();
+  if(info && info.chat.id === chat.id){
+    ncmTgUpdateHeadBubbles(chat);
+  }
   if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
 }
 
 function ncmTgSend(){
   var inp = $("ncmTgInput");
-  var t = ((inp && inp.value) || "").trim();
-  if(!t) return;
-  var info = ncmTgInfo();
-  if(!info) return;
-  inp.value = "";
-  queueUserMessageForAI({who: "me", text: t, time: Date.now()}, t, info.chat);
+  if(!inp) return;
+  ncmTgSendText(inp.value, inp);
 }
 
 /* 结束一起听 */
@@ -15053,6 +15305,9 @@ $("ncmActTogether").onclick = function(){
       m.togetherState = "waiting";
       m.togetherStart = Date.now();
       ncmTgChatMode = false;
+      ncmTgOriginTab = $("ncmMeSub").classList.contains("active") ? "me" : "home";
+      ncmTgMinimized = false;
+      clearNcmTgDebounce();
       queueUserMessageForAI({
         who: "me",
         wxType: "listenInvite",
@@ -15086,14 +15341,47 @@ $("ncmTgExitItem").onclick = function(){
   $("ncmTgMenuMask").classList.remove("on");
   ncmTgExit();
 };
-$("ncmTgChatBack").onclick = function(){ showView("mainView", "exit"); };
+$("ncmTgChatBack").onclick = function(){
+  ncmTgMinimized = true;
+  ncmTgChatMode = false;
+  if(ncmTgOriginTab === "me"){
+    ncmSwitchSubTab("me", {keepState: true});
+  }else{
+    ncmSwitchSubTab("home", {keepState: true});
+    ncmUpdateUI();
+  }
+};
 $("ncmTgLikeBtn").onclick = function(){ $("ncmLikeBtn").click(); };
 $("ncmTgListBtn").onclick = function(){ ncmOpenQueueSheet(); };
 $("ncmTgSendBtn").onclick = ncmTgSend;
+$("ncmTgInput").addEventListener("input", ncmTgOnInputActivity);
 $("ncmTgInput").addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.isComposing){
     e.preventDefault();
     ncmTgSend();
+  }
+});
+
+$("ncmTgDiscChatBtn").onclick = function(e){
+  e.stopPropagation();
+  var bar = $("ncmTgKbBar");
+  var inp = $("ncmTgKbInput");
+  if(!bar) return;
+  var willShow = !bar.classList.contains("on");
+  bar.classList.toggle("on", willShow);
+  if(willShow && inp){
+    setTimeout(function(){ inp.focus(); }, 40);
+  }
+};
+$("ncmTgKbSendBtn").onclick = function(){
+  var inp = $("ncmTgKbInput");
+  if(inp) ncmTgSendText(inp.value, inp);
+};
+$("ncmTgKbInput").addEventListener("input", ncmTgOnInputActivity);
+$("ncmTgKbInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.isComposing){
+    e.preventDefault();
+    ncmTgSendText(this.value, this);
   }
 });
 
