@@ -1,0 +1,8 @@
+{
+  "name": "qq-music-vercel-api",
+  "version": "1.0.0",
+  "description": "Lightweight Vercel Serverless QQ Music API with WeChat/QQ VIP Cookie support and new musicu.fcg search",
+  "engines": {
+    "node": ">=18"
+  }
+}
