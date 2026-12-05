@@ -1868,44 +1868,45 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
   box-shadow:0 16px 40px rgba(0,0,0,.68),inset 0 0 0 6px rgba(255,255,255,.05)
 }
 #musicView.tg-minimized #ncmTgBubbleRow{display:none!important}
+#musicView.tg-minimized #ncmHomeMiniBar{display:flex}
 
-/* 收起一起听回到音乐首页时的底部悬浮条 (p2 / p3) */
+/* 首页底部“在一起听: 歌名”悬浮条 (p2 & p3) */
 .ncm-home-tg-bar{
-  display:none;margin:0 12px 6px;height:48px;border-radius:24px;
-  background:rgba(255,255,255,.11);backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.08);
-  padding:0 14px 0 8px;align-items:center;gap:10px;
-  cursor:pointer;flex:none
+  display:none;margin:0 14px 8px;height:48px;border-radius:24px;
+  background:rgba(255,255,255,.1);backdrop-filter:blur(10px);
+  padding:0 12px 0 8px;align-items:center;gap:10px;
+  cursor:pointer;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.35)
 }
-#musicView.together.tg-minimized .ncm-home-tg-bar{display:flex;animation:ncmFadeIn .22s ease}
 .ncm-home-tg-avs{display:flex;align-items:center;flex:none}
 .ncm-home-tg-av{
-  width:30px;height:30px;border-radius:50%;background:#3a3a3e center/cover no-repeat;
-  border:1.5px solid rgba(20,20,22,.85);display:flex;align-items:center;justify-content:center;
-  font-size:12px;color:#fff;font-weight:600;flex:none
+  width:32px;height:32px;border-radius:50%;background:#3a3a3e center/cover no-repeat;
+  border:1.5px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:#fff;overflow:hidden
 }
-.ncm-home-tg-av + .ncm-home-tg-av{margin-left:-8px}
+.ncm-home-tg-av + .ncm-home-tg-av{margin-left:-9px}
 .ncm-home-tg-text{
-  flex:1;min-width:0;font-size:13.5px;color:#f2f2f4;
+  flex:1;min-width:0;font-size:14.5px;color:#fff;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
-.ncm-home-tg-text span{color:rgba(255,255,255,.55)}
+.ncm-home-tg-text span{color:rgba(255,255,255,.6);font-size:13.5px}
 
-/* 一起听唱片页头像下方双气泡：完整展示文字、自动换行、左右分栏互不重叠 */
+/* 一起听唱片页头像下方双气泡（完整展示、绝不省略、绝不重叠） */
 .ncm-tg-bubbles{
   display:none;align-items:flex-start;justify-content:center;gap:10px;
-  padding:4px 14px 4px;width:100%;max-width:100%;flex:none
+  padding:4px 14px 4px;width:100%;max-width:100%;flex:none;box-sizing:border-box
 }
 #musicView.together:not(.tg-minimized) .ncm-tg-bubbles.has-msg{display:flex}
 .ncm-tg-sbub{
-  position:relative;flex:0 1 47%;max-width:47%;min-width:0;
+  position:relative;flex:1 1 0;min-width:0;max-width:48%;
   padding:7px 12px;border-radius:15px;
   background:rgba(255,255,255,.15);backdrop-filter:blur(6px);
-  color:#fff;font-size:12.5px;line-height:1.4;
-  white-space:normal;word-break:break-word;overflow-wrap:anywhere;
-  max-height:74px;overflow-y:auto;text-align:left;
+  color:#fff;font-size:13px;line-height:1.4;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  max-height:84px;overflow-y:auto;scrollbar-width:none;
+  text-align:left;box-sizing:border-box;
   animation:ncmFadeIn .22s ease
 }
+.ncm-tg-sbub::-webkit-scrollbar{display:none}
 .ncm-tg-sbub.empty{visibility:hidden;pointer-events:none}
 
 /* 歌曲名旁的聊天图标与底部键盘输入条 (p4) */
@@ -3811,6 +3812,21 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
         <input type="text" class="ncm-tg-kb-in" id="ncmTgKbInput" placeholder="请输入消息内容" autocomplete="off">
         <button type="button" class="ncm-tg-kb-send" id="ncmTgKbSendBtn">发送</button>
       </div>
+
+      <!-- 一起听最小化后在首页显示的底部栏 (p2 & p3) -->
+      <div class="ncm-home-tg-bar" id="ncmHomeMiniBar">
+        <div class="ncm-home-tg-avs">
+          <div class="ncm-home-tg-av" id="ncmHomeTgAvMe"></div>
+          <div class="ncm-home-tg-av" id="ncmHomeTgAvChar"></div>
+        </div>
+        <div class="ncm-home-tg-text" id="ncmHomeMiniTitle"><span>在一起听: </span>心动推荐</div>
+        <button type="button" class="ncm-mini-play" id="ncmHomeMiniPlayBtn" aria-label="播放/暂停">
+          <svg id="ncmHomeMiniPlaySvg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button type="button" class="ncm-mini-list" id="ncmHomeMiniListBtn" aria-label="播放列表">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+      </div>
     </div>
 
     <!-- 一起听：对话模式 -->
@@ -3928,21 +3944,6 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
           <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         </button>
       </div>
-    </div>
-
-    <!-- 一起听最小化时音乐首页底部提示条 (p2 / p3) -->
-    <div class="ncm-home-tg-bar" id="ncmHomeTgBar">
-      <div class="ncm-home-tg-avs">
-        <div class="ncm-home-tg-av" id="ncmHomeTgAvMe"></div>
-        <div class="ncm-home-tg-av" id="ncmHomeTgAvChar"></div>
-      </div>
-      <div class="ncm-home-tg-text" id="ncmHomeTgText"><span>在一起听:</span> 心动推荐</div>
-      <button type="button" class="ncm-mini-play" id="ncmHomeTgPlayBtn" aria-label="播放/暂停">
-        <svg id="ncmHomeTgPlaySvg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      </button>
-      <button type="button" class="ncm-mini-list" id="ncmHomeTgListBtn" aria-label="播放列表">
-        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-      </button>
     </div>
 
     <!-- 底部只有「首页」和「我的」 -->
@@ -9855,11 +9856,10 @@ function buildSystemPrompt(chat){
         );
       }else{
         ctxLines.push(
-          "【正在一起听歌（音乐软件内对话）】用户「" + userNetName + "」正在网易云音乐里和你一起听歌，你们当前正在同步收听：《" +
+          "【正在一起听歌】用户「" + userNetName + "」邀请了你一起听歌，你们当前正在同步收听：《" +
           mSong.name + "》 - " + (mSong.artist || "未知歌手") +
           (mSong.curLyric ? ("（当前播放到的歌词：" + mSong.curLyric + "）") : "") +
-          "。
-【音乐内聊天铁律】当前对话发生在音乐软件的一起听界面中：严禁发送任何「表情包」格式（即绝对不要用中文直角引号「」包裹表情包备注名），但可以自然使用普通 emoji 表情符号（如 😊、🎵、✨）或颜文字（如 (｡•̀ᴗ-)✧、(>_<)、(´▽｀)）。"
+          "（注：在音乐一起听聊天中不可发送「表情包」，可发送 Emoji 表情符号或颜文字）"
         );
       }
     }
@@ -10330,10 +10330,7 @@ function requestChatReply(chat, userText, opts){
   if(!model) return Promise.reject(new Error("请先在「我 -> 设置」中拉取或填写模型名称"));
 
   var sys = buildSystemPrompt(chat);
-  var baseMsgs = (chat._musicTogetherReply && DB.musicData && Array.isArray(DB.musicData.togetherMsgs))
-    ? chat.msgs.slice(-10).concat(DB.musicData.togetherMsgs.slice(-20))
-    : chat.msgs.slice(-24);
-  var history = baseMsgs.filter(inHistory);
+  var history = chat.msgs.slice(-24).filter(inHistory);
   if(!history.length || history[history.length - 1].who !== "me"){
     history.push({who: "me", text: userText});
   }
@@ -10529,30 +10526,22 @@ function makeBotItem(line, chat){
   var mQ = s.match(/^【([^】]+)】\s*([\s\S]+)$/);
   if(mQ && mQ[2].trim()){ quote = findQuote(chat, mQ[1].trim()); s = mQ[2].trim(); }
 
-  var isInMusicTogether = !!(DB.musicData && DB.musicData.togetherChatId === chat.id && chat._musicTogetherReply);
-  if(isInMusicTogether){
-    var mMusicSt = s.match(/^[「『]([^」』]+)[」』]$/);
-    if(mMusicSt && findStickerLoose(mMusicSt[1].trim())){
-      return null;
-    }
-  }else{
-    var stAfterQ = normalizeStickerVariant(s);
-    if(stAfterQ) s = stAfterQ;
-    var mSt = s.match(/^[「『]([^」』]+)[」』]$/);
-    if(mSt && mSt[1].trim()){
-      var stObj = findStickerLoose(mSt[1].trim());
-      if(stObj){
-        return {
-          who: "bot",
-          wxType: "sticker",
-          img: stObj.url,
-          stickerRemark: stObj.remark,
-          text: "「" + stObj.remark + "」",
-          time: Date.now(),
-          _recall: recall,
-          _botPat: botPatTriggered
-        };
-      }
+  var stAfterQ = normalizeStickerVariant(s);
+  if(stAfterQ) s = stAfterQ;
+  var mSt = s.match(/^[「『]([^」』]+)[」』]$/);
+  if(mSt && mSt[1].trim()){
+    var stObj = findStickerLoose(mSt[1].trim());
+    if(stObj){
+      return {
+        who: "bot",
+        wxType: "sticker",
+        img: stObj.url,
+        stickerRemark: stObj.remark,
+        text: "「" + stObj.remark + "」",
+        time: Date.now(),
+        _recall: recall,
+        _botPat: botPatTriggered
+      };
     }
   }
 
@@ -10662,10 +10651,6 @@ function addBot(item, chatArg){
     item.text = contactDisplayName(chat) + (tgAcc2 ? "接受了你的一起听邀请" : "拒绝了你的一起听邀请");
     add(item, chat);
     ncmOnTogetherReply(chat, tgAcc2);
-    return;
-  }
-  if(chat._musicTogetherReply && DB.musicData && DB.musicData.togetherChatId === chat.id){
-    ncmTgAddMessage(item, chat);
     return;
   }
   add(item, chat);
@@ -10925,10 +10910,7 @@ function setTyping(on){
 
 function buildGeminiBody(chat, userText){
   var sys = buildSystemPrompt(chat);
-  var baseMsgs = (chat._musicTogetherReply && DB.musicData && Array.isArray(DB.musicData.togetherMsgs))
-    ? chat.msgs.slice(-10).concat(DB.musicData.togetherMsgs.slice(-20))
-    : chat.msgs.slice(-24);
-  var history = baseMsgs.filter(inHistory);
+  var history = chat.msgs.slice(-24).filter(inHistory);
   if(!history.length || history[history.length - 1].who !== "me"){
     history.push({who: "me", text: userText});
   }
@@ -11128,12 +11110,9 @@ function runReply(chat, t, opts){
       add({who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败"), time: Date.now()}, chat);
     }
   }).finally(function(){
-    var wasMusicTg = !!chat._musicTogetherReply;
-    chat._musicTogetherReply = false;
     if(inflight[chat.id] === st) delete inflight[chat.id];
     setTyping(false);
-    if(typeof ncmTgOnChatChanged === "function") ncmTgOnChatChanged(chat);
-    if(!wasMusicTg && (chat.roundCount || 0) >= SUM_EVERY && !sumBusy){
+    if((chat.roundCount || 0) >= SUM_EVERY && !sumBusy){
       summarizeChat(chat).catch(function(){});
     }
   });
@@ -14296,8 +14275,8 @@ function ncmUpdateUI(){
   if(playSvg) playSvg.innerHTML = iconHtml;
   var miniPlaySvg = $("ncmMiniPlaySvg");
   if(miniPlaySvg) miniPlaySvg.innerHTML = iconHtml;
-  var homeTgPlaySvg = $("ncmHomeTgPlaySvg");
-  if(homeTgPlaySvg) homeTgPlaySvg.innerHTML = iconHtml;
+  var homeMiniPlaySvg = $("ncmHomeMiniPlaySvg");
+  if(homeMiniPlaySvg) homeMiniPlaySvg.innerHTML = iconHtml;
 
   if(song){
     $("ncmSongTitle").textContent = song.name || "未知歌曲";
@@ -14325,6 +14304,11 @@ function ncmUpdateUI(){
       miniTitle.innerHTML = escapeHtml(song.name || "未知歌曲") +
         (song.artist ? (' <span>- ' + escapeHtml(song.artist) + '</span>') : '');
     }
+    var homeMiniTitle = $("ncmHomeMiniTitle");
+    if(homeMiniTitle){
+      homeMiniTitle.innerHTML = '<span>在一起听: </span>' + escapeHtml(song.name || "未知歌曲") +
+        (song.artist ? (' <span>- ' + escapeHtml(song.artist) + '</span>') : '');
+    }
     var liked = ncmIsSongLiked(song);
     $("ncmLikeBtn").classList.toggle("liked", liked);
     if($("ncmTgLikeBtn")) $("ncmTgLikeBtn").classList.toggle("liked", liked);
@@ -14348,10 +14332,6 @@ function ncmUpdateUI(){
     pill.classList.add("on");
     $("ncmTogetherLabel").textContent = "与 " + contactDisplayName(tChat) + " 一起听";
     if(miniTg) miniTg.classList.add("on");
-    if($("ncmHomeTgText") && song){
-      $("ncmHomeTgText").innerHTML = '<span>在一起听:</span> ' + escapeHtml(song.name || "心动推荐") +
-        (song.artist ? (' <span>- ' + escapeHtml(song.artist) + '</span>') : '');
-    }
     mvEl.classList.add("together");
     mvEl.classList.toggle("tg-minimized", !!ncmTgMinimized);
     mvEl.classList.toggle("tg-joined", tJoined);
@@ -14466,7 +14446,7 @@ function ncmPlayIndex(index, autoPlay){
   });
 }
 
-/* 仅在播放列表内部随机切换，绝不自动往播放列表乱加新歌 */
+/* 首页随机切换歌曲：仅在用户于首页主动点击上一首/下一首时随机切换，不擅自往播放列表追加无关歌曲 */
 function ncmPlayRandomFromCloud(){
   ensureMusicDefaults();
   var pl = DB.musicData.playlist;
@@ -14636,35 +14616,9 @@ $("ncmTogetherPill").onclick = function(e){
 
 document.querySelectorAll(".ncm-tab[data-ncm-tab]").forEach(function(btn){
   btn.onclick = function(){
-    var targetTab = this.getAttribute("data-ncm-tab");
-    if(targetTab === "home" && DB.musicData && DB.musicData.togetherChatId && !ncmTgMinimized){
-      ncmTgMinimized = true;
-      ncmTgChatMode = false;
-      ncmSwitchSubTab("home", {keepState: true});
-      ncmUpdateUI();
-      return;
-    }
-    ncmSwitchSubTab(targetTab);
+    ncmSwitchSubTab(this.getAttribute("data-ncm-tab"));
   };
 });
-
-$("ncmHomeTgBar").onclick = function(e){
-  if(e.target && e.target.closest && (e.target.closest("#ncmHomeTgPlayBtn") || e.target.closest("#ncmHomeTgListBtn"))) return;
-  if(DB.musicData && DB.musicData.togetherChatId){
-    ncmTgOriginTab = "home";
-    ncmTgMinimized = false;
-    ncmSwitchSubTab("home", {keepState: true});
-    ncmUpdateUI();
-  }
-};
-$("ncmHomeTgPlayBtn").onclick = function(e){
-  e.stopPropagation();
-  $("ncmPlayPauseBtn").click();
-};
-$("ncmHomeTgListBtn").onclick = function(e){
-  e.stopPropagation();
-  ncmOpenQueueSheet();
-};
 
 /* 点击歌曲图片切换歌词 (p1 <-> p3) */
 $("ncmStageArea").onclick = function(){
@@ -14677,6 +14631,24 @@ $("ncmStageArea").onclick = function(){
   mv.classList.toggle("lyric-mode", toLyric);
   mv.classList.toggle("lyric-bg", toLyric);
   if(toLyric) ncmRenderLyrics();
+};
+
+$("ncmHomeMiniBar").onclick = function(e){
+  if(e.target && e.target.closest && (e.target.closest("#ncmHomeMiniPlayBtn") || e.target.closest("#ncmHomeMiniListBtn"))) return;
+  if(DB.musicData && DB.musicData.togetherChatId){
+    ncmTgOriginTab = "home";
+    ncmTgMinimized = false;
+    ncmSwitchSubTab("home", {keepState: true});
+    ncmUpdateUI();
+  }
+};
+$("ncmHomeMiniPlayBtn").onclick = function(e){
+  e.stopPropagation();
+  $("ncmPlayPauseBtn").click();
+};
+$("ncmHomeMiniListBtn").onclick = function(e){
+  e.stopPropagation();
+  ncmOpenQueueSheet();
 };
 
 $("ncmMeMiniBar").onclick = function(e){
@@ -14872,12 +14844,22 @@ function ncmTgIsViewing(chat){
     $("musicView") && $("musicView").classList.contains("active"));
 }
 
-function ncmTgAddMessage(m, chat){
+function ncmTgGetMsgs(chat){
   ensureMusicDefaults();
+  if(!chat) return [];
+  return (DB.musicData.togetherMsgs || []).filter(function(m){
+    return m && m.chatId === chat.id;
+  });
+}
+
+function ncmTgAddMsg(chat, m){
+  ensureMusicDefaults();
+  if(!chat || !m) return;
+  m.chatId = chat.id;
   if(typeof m.time !== "number") m.time = Date.now();
   DB.musicData.togetherMsgs.push(m);
   saveDB();
-  if(chat) ncmTgUpdateHeadBubbles(chat);
+  ncmTgUpdateHeadBubbles(chat);
   if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
 }
 
@@ -14890,7 +14872,7 @@ function ncmTgUpdateHeadBubbles(chat){
     row.classList.remove("has-msg");
     return;
   }
-  var items = (DB.musicData && Array.isArray(DB.musicData.togetherMsgs) ? DB.musicData.togetherMsgs : []).filter(function(m){
+  var items = ncmTgGetMsgs(chat).filter(function(m){
     return m && !m.recalled && m.who !== "sys";
   });
   var lastMe = "", lastChar = "";
@@ -14941,11 +14923,13 @@ function ncmTgFillHeads(chat, joined){
   var myName = (m.nickName || "").trim() || DB.myName || "我";
   var chAv = chat.avatar || "";
   var chName = contactDisplayName(chat);
-  [["ncmTgAvMe", "ncmTgAvChar", "ncmTgStatus"], ["ncmTgAvMe2", "ncmTgAvChar2", "ncmTgStatus2"], ["ncmHomeTgAvMe", "ncmHomeTgAvChar", ""]].forEach(function(ids){
+  [["ncmTgAvMe", "ncmTgAvChar", "ncmTgStatus"], ["ncmTgAvMe2", "ncmTgAvChar2", "ncmTgStatus2"]].forEach(function(ids){
     ncmTgSetAv($(ids[0]), myAv, myName);
     ncmTgSetAv($(ids[1]), chAv, chName);
-    if(ids[2] && $(ids[2])) $(ids[2]).textContent = joined ? "听友加入和你一起听啦!" : "等待好友加入中...";
+    if($(ids[2])) $(ids[2]).textContent = joined ? "听友加入和你一起听啦!" : "等待好友加入中...";
   });
+  ncmTgSetAv($("ncmHomeTgAvMe"), myAv, myName);
+  ncmTgSetAv($("ncmHomeTgAvChar"), chAv, chName);
 }
 
 function ncmTgShowTip(){
@@ -15010,6 +14994,8 @@ function ncmTgMsgPlain(m){
   return m.text || "";
 }
 
+var ncmTgInflight = {};
+
 function ncmTgRenderChat(force){
   var list = $("ncmTgMsgs");
   if(!list) return;
@@ -15020,10 +15006,8 @@ function ncmTgRenderChat(force){
     return;
   }
   var chat = info.chat;
-  var typing = !!(inflight[chat.id] && chat._musicTogetherReply);
-  var items = (DB.musicData && Array.isArray(DB.musicData.togetherMsgs) ? DB.musicData.togetherMsgs : []).filter(function(m){
-    return m && m.wxType !== "listenInvite";
-  });
+  var typing = !!(ncmTgInflight[chat.id] || inflight[chat.id]);
+  var items = ncmTgGetMsgs(chat);
   var last = items.length ? items[items.length - 1] : null;
   var sig = chat.id + "|" + items.length + "|" + (last ? (last.time + ":" + String(last.text || "").length + ":" + (last.recalled ? 1 : 0)) : "") + "|" + typing + "|" + (chat.avatar ? 1 : 0);
   if(!force && sig === ncmTgLastSig) return;
@@ -15053,16 +15037,9 @@ function ncmTgRenderChat(force){
     row.className = "ncm-tg-row" + (isMe ? " me" : "");
     var bub = document.createElement("div");
     bub.className = "ncm-tg-bub";
-    if(m.img){
-      bub.classList.add("img");
-      var im = document.createElement("img");
-      im.src = m.img;
-      bub.appendChild(im);
-    }else{
-      var txt = ncmTgMsgPlain(m);
-      if(!txt) return;
-      bub.textContent = txt;
-    }
+    var txt = ncmTgMsgPlain(m);
+    if(!txt) return;
+    bub.textContent = txt;
     if(!isMe) row.appendChild(charAv());
     row.appendChild(bub);
     list.appendChild(row);
@@ -15094,6 +15071,116 @@ function clearNcmTgDebounce(){
   ncmTgPendingChatId = "";
 }
 
+function ncmTgSanitizeReplyLine(rawLine, chat){
+  var s = String(rawLine || "").trim();
+  if(!s) return "";
+  if(/^<\/?(?:修改资料|联系其他联系人)>$/.test(s)) return "";
+  if(/^[\s*>\-·]*(名字|性别|地区|ID|个性签名|签名|拍一拍后缀|拍一拍)\s*[：:]/i.test(s)) return "";
+  if(/^\s*是否设置(?:个性)?(?:ID|id|签名)/.test(s)) return "";
+
+  /* 音乐内一起听对话中：char 不可发送「表情包」，移除「...」包裹的贴图格式并还原为纯文字或剥离 */
+  s = s.replace(/[\[【（(「『]?\s*表情(?:包)?\s*[:：]\s*([^\]】）)」』]+?)\s*[\]】）)」』]?/g, "$1");
+  s = s.replace(/[「『]([^」』]+)[」』]/g, function(_, inner){
+    var clean = String(inner || "").trim();
+    /* 若 matched 是表情包备注，则直接过滤不发送表情包；若是普通短语则去掉直角引号 */
+    if(findStickerLoose(clean)) return "";
+    return clean;
+  });
+
+  s = s.replace(/\{\{\s*留空\s*\}\}/g, "")
+       .replace(/\{\{\s*拍一拍\s*\}\}/g, "")
+       .replace(/\[\s*留空\s*\]/g, "")
+       .replace(/\{\{([^{}]+?)\}\}/g, "$1")
+       .replace(/\[\s*[^\[\]]+?\s*\]/g, "")
+       .replace(/^【([^】]+)】\s*/, "")
+       .replace(/\s*[【\[]\s*撤回\s*[】\]]\s*$/, "")
+       .trim();
+  return s;
+}
+
+function runTogetherMusicReply(chat, batchText){
+  if(!chat || chat.isSelf || ncmTgInflight[chat.id]) return Promise.resolve();
+  var base = normalizeBase(DB.apiUrl);
+  var apiKey = (DB.apiKey || "").trim();
+  var model = (DB.apiModel || "").trim().replace(/^models\//, "");
+  if(!base || !model){
+    ncmTgAddMsg(chat, {who: "bot", text: "请先在「我 -> 设置」中配置 API 链接和模型", time: Date.now()});
+    return Promise.resolve();
+  }
+
+  var botName = chat.name || "对方";
+  var userNetName = (DB.myName || "用户").trim() || "用户";
+  var myPersonaStr = getBoundUserPersonaText(chat);
+  var song = ncmCurrentSong();
+  var songDesc = song ? ("《" + song.name + "》 - " + (song.artist || "未知歌手") + (song.curLyric ? ("（当前歌词：" + song.curLyric + "）") : "")) : "正在听歌";
+
+  var sysParts = [
+    "你现在扮演「" + botName + "」，正在网易云音乐的「一起听」房间内与「" + userNetName + "」边听歌边聊天。",
+    chat.charPersona ? ("【" + botName + "的人设】\n" + chat.charPersona.trim()) : "",
+    chat.worldView ? ("【世界观设定】\n" + chat.worldView.trim()) : "",
+    myPersonaStr ? ("【" + userNetName + "的人设】\n" + myPersonaStr) : "",
+    chat.summary ? ("【你们之前的聊天记忆总结】\n" + chat.summary.trim().slice(-4000)) : "",
+    "【当前一起听状态】你们正在音乐软件内一起收听：" + songDesc,
+    "【音乐内一起听聊天铁律】\n" +
+    "1. 这是音乐软件内的「一起听」气泡聊天，不是微信聊天框。\n" +
+    "2. 严禁发送任何表情包（绝对不要输出「表情包名称」或任何中文直角引号「」格式的表情包），但可以自然地发送自带 Emoji 表情符号（如 😊、🎵、✨）或颜文字（如 (｡･ω･｡)、(´▽｀)）。\n" +
+    "3. 回复简短自然、贴合当前听歌氛围，每换一行代表发一条独立短气泡；回复前可先用 <think>...</think> 思考，</think> 后另起一行输出正文。"
+  ].filter(Boolean).join("\n\n");
+
+  var tgHist = ncmTgGetMsgs(chat).filter(function(m){
+    return m && !m.recalled && m.who !== "sys" && m.text;
+  }).slice(-20);
+
+  var contents = tgHist.map(function(m){
+    return {
+      role: m.who === "me" ? "user" : "model",
+      parts: [{text: m.text}]
+    };
+  });
+  if(!contents.length || contents[contents.length - 1].role !== "user"){
+    contents.push({role: "user", parts: [{text: batchText}]});
+  }
+
+  var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
+  var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
+
+  ncmTgInflight[chat.id] = true;
+  if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
+
+  return fetchWithTimeout(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      contents: contents,
+      systemInstruction: {parts: [{text: sysParts}]}
+    })
+  }, 45000).then(function(res){
+    return res.text().then(function(txt){
+      if(!res.ok) throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
+      return JSON.parse(txt);
+    });
+  }).then(function(data){
+    var extracted = extractReplyPayload(data);
+    var parsed = parseThinkAndLines(extracted, chat, true);
+    var sent = 0;
+    parsed.lines.forEach(function(line){
+      var clean = ncmTgSanitizeReplyLine(line, chat);
+      if(clean){
+        ncmTgAddMsg(chat, {who: "bot", text: clean, time: Date.now()});
+        sent++;
+      }
+    });
+    if(!sent){
+      ncmTgAddMsg(chat, {who: "bot", text: "♪ 正在认真听歌~", time: Date.now()});
+    }
+  }).catch(function(err){
+    ncmTgAddMsg(chat, {who: "bot", text: "错误：" + (err && err.message ? err.message : "请求失败"), time: Date.now()});
+  }).finally(function(){
+    delete ncmTgInflight[chat.id];
+    if(ncmTgIsViewing(chat)) ncmTgRenderChat(true);
+  });
+}
+
 function flushNcmTgBatch(){
   if(ncmTgDebounceTimer){
     clearTimeout(ncmTgDebounceTimer);
@@ -15106,14 +15193,13 @@ function flushNcmTgBatch(){
   if(!batch.length) return;
   var chat = DB.chats.find(function(c){ return c && c.id === cid; });
   if(!chat || chat.isSelf || chat.blocked) return;
-  if(inflight[chat.id]){
+  if(ncmTgInflight[chat.id]){
     ncmTgPendingMsgs = batch.concat(ncmTgPendingMsgs);
     ncmTgPendingChatId = cid;
     scheduleNcmTgDebounce(chat);
     return;
   }
-  chat._musicTogetherReply = true;
-  runReply(chat, batch.join("\n"));
+  runTogetherMusicReply(chat, batch.join("\n"));
 }
 
 function scheduleNcmTgDebounce(chat){
@@ -15146,12 +15232,12 @@ function ncmTgSendText(rawText, inputEl){
     flushNcmTgBatch();
   }
 
-  var msgObj = {who: "me", text: t, aiText: t, time: Date.now()};
-  ncmTgAddMessage(msgObj, chat);
+  /* 仅在音乐内一起听界面记录对话，不写入微信主聊天框 */
+  ncmTgAddMsg(chat, {who: "me", text: t, time: Date.now()});
 
   if(chat.isSelf) return;
   if(chat.blocked){
-    ncmTgAddMessage({who: "sys", recalled: true, text: "消息已发出，但被对方拒收了", time: Date.now()}, chat);
+    ncmTgAddMsg(chat, {who: "sys", recalled: true, text: "消息已发出，但被对方拒收了", time: Date.now()});
     return;
   }
 
@@ -15174,10 +15260,11 @@ function ncmTgSend(){
   ncmTgSendText(inp.value, inp);
 }
 
-function summarizeTogetherListenWithSubApi(chat, tgMsgs){
+/* 使用副 API 总结音乐一起听内的聊天内容并写入角色前情总结 */
+function summarizeTogetherMusicChat(chat, tgMsgs){
   if(!chat || !Array.isArray(tgMsgs) || !tgMsgs.length) return Promise.resolve();
-  var valid = tgMsgs.filter(function(m){ return m && !m.recalled && m.who !== "sys" && (m.aiText || m.text); });
-  if(!valid.length) return Promise.resolve();
+  var validMsgs = tgMsgs.filter(function(m){ return m && !m.recalled && m.who !== "sys" && m.text; });
+  if(!validMsgs.length) return Promise.resolve();
 
   var useSub = !!(normalizeBase(DB.api2Url) && (DB.api2Model || "").trim());
   var base = normalizeBase(useSub ? DB.api2Url : DB.apiUrl);
@@ -15188,25 +15275,26 @@ function summarizeTogetherListenWithSubApi(chat, tgMsgs){
   var botName = chat.name || "对方";
   var userName = (DB.myName || "用户").trim() || "用户";
   var song = ncmCurrentSong();
-  var songInfo = song && song.name ? ("《" + song.name + "》 - " + (song.artist || "未知歌手")) : "音乐";
-  var lines = valid.map(function(m){
-    return (m.who === "me" ? userName : botName) + "：" + (m.aiText || m.text || "");
+  var songTitle = song ? ("《" + song.name + "》") : "音乐";
+  var lines = validMsgs.map(function(m){
+    return (m.who === "me" ? userName : botName) + "：" + m.text;
   });
 
   var first = DB.sumMode === "first";
   var prompt = first ? DB.sumPrompt1 : DB.sumPrompt3;
-  var sys = "你是一个只负责总结聊天记录的助手。只输出总结正文，不要输出思维链、<think> 标签或多余解释。";
+  var sys = "你是一个负责总结一起听歌期间聊天记录的助手。只输出总结正文，不要输出思维链、<think> 标签或多余解释。";
   if(first){
     sys += "\n你现在扮演聊天里的“" + botName + "”。";
     if(chat.charPersona && chat.charPersona.trim()) sys += "\n【" + botName + "的人设】\n" + chat.charPersona.trim();
   }
   var content = "当前真实时间：" + new Date().toLocaleString("zh-CN") +
-    "\n场景：两人在网易云音乐「一起听」边听" + songInfo + "边聊天" +
-    "\n\n【以下是音乐内一起听聊天记录】\n" + lines.join("\n") +
+    "\n场景：在网易云音乐「一起听」（收听" + songTitle + "）期间的对话记录。" +
+    "\n\n【以下是本次一起听聊天记录】\n" + lines.join("\n") +
     "\n\n【总结要求】\n" + prompt;
 
   var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
   var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
+
   return fetchWithTimeout(url, {
     method: "POST",
     headers: {"Content-Type": "application/json"},
@@ -15225,38 +15313,45 @@ function summarizeTogetherListenWithSubApi(chat, tgMsgs){
     if(!text) return;
     var d = new Date();
     var stamp = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-    var entry = "【一起听总结 · " + (first ? "第一人称" : "第三人称") + " " + stamp + "】\n" + text;
+    var entry = "【一起听总结 " + stamp + "】\n" + text;
     chat.summary = (chat.summary && chat.summary.trim() ? chat.summary.trim() + "\n\n" : "") + entry;
     saveDB();
     if(curChat() === chat && $("pSummaryText")) $("pSummaryText").value = chat.summary;
+    showMiniToast("一起听聊天已用副API总结");
   }).catch(function(){});
 }
 
-/* 结束一起听：用副 API 总结音乐内聊天记录并写入前情总结 */
+/* 结束一起听：清空音乐内一起听聊天并使用副 API 总结 */
 function ncmTgExit(){
+  if(ncmTgPendingMsgs.length) flushNcmTgBatch();
   clearNcmTgDebounce();
   var info = ncmTgInfo();
   var m = DB.musicData;
   var wasWaiting = m.togetherState === "waiting";
-  var tgSnapshot = Array.isArray(m.togetherMsgs) ? m.togetherMsgs.slice() : [];
-  if(info){
-    var inv = ncmTgFindPendingInvite(info.chat);
+  var chatToSum = info ? info.chat : null;
+  var msgsToSum = chatToSum ? ncmTgGetMsgs(chatToSum).slice() : [];
+
+  if(chatToSum){
+    var inv = ncmTgFindPendingInvite(chatToSum);
     if(inv) inv.inviteStatus = "cancelled";
-    add({who: "sys", recalled: true, text: wasWaiting ? "你取消了一起听邀请" : "你结束了一起听", time: Date.now()}, info.chat);
-    if(tgSnapshot.length){
-      summarizeTogetherListenWithSubApi(info.chat, tgSnapshot);
-    }
+    add({who: "sys", recalled: true, text: wasWaiting ? "你取消了一起听邀请" : "你结束了一起听", time: Date.now()}, chatToSum);
+    DB.musicData.togetherMsgs = (DB.musicData.togetherMsgs || []).filter(function(x){
+      return x && x.chatId !== chatToSum.id;
+    });
   }
   m.togetherChatId = "";
   m.togetherState = "";
   m.togetherStart = 0;
-  m.togetherMsgs = [];
   ncmTgChatMode = false;
   ncmTgMinimized = false;
   saveDB();
   ncmSwitchSubTab("home", {keepState: true});
   ncmUpdateUI();
   showMiniToast(wasWaiting ? "已取消一起听邀请" : "已退出一起听");
+
+  if(chatToSum && msgsToSum.length){
+    summarizeTogetherMusicChat(chatToSum, msgsToSum);
+  }
 }
 
 function ncmTgFindPendingInvite(chat){
@@ -15276,10 +15371,12 @@ function ncmOnTogetherReply(chat, accept){
   if(accept){
     m.togetherState = "joined";
   }else{
+    m.togetherMsgs = (m.togetherMsgs || []).filter(function(x){ return x && x.chatId !== chat.id; });
     m.togetherChatId = "";
     m.togetherState = "";
     m.togetherStart = 0;
     ncmTgChatMode = false;
+    ncmTgMinimized = false;
   }
   saveDB();
   ncmSwitchSubTab("home", {keepState: true});
@@ -15448,7 +15545,7 @@ $("ncmActTogether").onclick = function(){
       m.togetherChatId = c.id;
       m.togetherState = "waiting";
       m.togetherStart = Date.now();
-      m.togetherMsgs = [];
+      m.togetherMsgs = (m.togetherMsgs || []).filter(function(x){ return x && x.chatId !== c.id; });
       ncmTgChatMode = false;
       ncmTgOriginTab = $("ncmMeSub").classList.contains("active") ? "me" : "home";
       ncmTgMinimized = false;
