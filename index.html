@@ -1494,12 +1494,33 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
 .ncm-subpage.active{display:flex}
 
 /* 首页黑胶唱片与歌词切换 */
+@keyframes ncmFadeIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes ncmSheetUp{
+  from{transform:translateY(100%);opacity:.6}
+  to{transform:translateY(0);opacity:1}
+}
+@keyframes ncmSheetDown{
+  from{transform:translateY(0);opacity:1}
+  to{transform:translateY(100%);opacity:.4}
+}
+@keyframes ncmMaskIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes ncmMaskOut{
+  from{opacity:1}
+  to{opacity:0}
+}
 .ncm-stage{
   flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   position:relative;overflow:hidden;padding:8px 18px;cursor:pointer
 }
 .ncm-disc-stage{
-  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
+  animation:ncmFadeIn .32s ease
 }
 .ncm-needle-pivot{
   position:absolute;top:4px;left:50%;transform:translateX(-10px);z-index:4;pointer-events:none
@@ -1542,7 +1563,8 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
 /* 歌词视图 (p3) */
 .ncm-lyric-stage{
   display:none;width:100%;height:100%;flex-direction:column;align-items:center;
-  overflow-y:auto;padding:34px 16px;text-align:center;scrollbar-width:none
+  overflow-y:auto;padding:34px 16px;text-align:center;scrollbar-width:none;
+  animation:ncmFadeIn .36s cubic-bezier(.22,.61,.36,1)
 }
 .ncm-lyric-stage::-webkit-scrollbar{display:none}
 #musicView.lyric-mode .ncm-disc-stage{display:none}
@@ -1647,7 +1669,10 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
   font-size:18px;font-weight:600;color:#fff;position:relative;z-index:2;text-align:center
 }
 .ncm-me-sub{
-  font-size:12px;color:rgba(255,255,255,.65);position:relative;z-index:2;text-align:center
+  display:inline-block;max-width:86%;padding-bottom:6px;
+  border-bottom:1px solid rgba(255,255,255,.32);
+  font-size:12px;color:rgba(255,255,255,.72);position:relative;z-index:2;text-align:center;
+  word-break:break-word
 }
 .ncm-me-section-bar{
   padding:12px 18px 6px;border-bottom:1px solid #222226;background:#141416;
@@ -1727,13 +1752,95 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
   position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.62);display:none;
   align-items:flex-end;justify-content:center
 }
-.ncm-sheet-mask.on{display:flex}
+.ncm-sheet-mask.on{display:flex;animation:ncmMaskIn .22s ease forwards}
+.ncm-sheet-mask.closing{display:flex;animation:ncmMaskOut .22s ease forwards}
 .ncm-sheet{
   width:100%;max-width:440px;background:#1e1e20;
   border-top-left-radius:16px;border-top-right-radius:16px;
   padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));
   display:flex;flex-direction:column;gap:14px;max-height:76vh;overflow-y:auto
 }
+.ncm-sheet-mask.on .ncm-sheet{animation:ncmSheetUp .26s cubic-bezier(.22,.61,.36,1) forwards}
+.ncm-sheet-mask.closing .ncm-sheet{animation:ncmSheetDown .22s cubic-bezier(.32,0,.67,.35) forwards}
+
+/* 「我的」页面底部迷你播放条 (p3 样式) */
+.ncm-mini-bar{
+  margin:0 12px 8px;height:52px;border-radius:26px;
+  background:#222226;border:1px solid rgba(255,255,255,.06);
+  padding:0 14px 0 6px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;flex:none
+}
+.ncm-mini-disc{
+  width:42px;height:42px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at center,#141416 0%,#26262a 66%,#111113 100%);
+  display:flex;align-items:center;justify-content:center;
+  animation:ncmSpin 22s linear infinite;animation-play-state:paused
+}
+#musicView.playing .ncm-mini-disc{animation-play-state:running}
+.ncm-mini-cover{
+  width:28px;height:28px;border-radius:50%;background:#323238 center/cover;
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:600
+}
+.ncm-mini-title{
+  flex:1;min-width:0;font-size:14.5px;color:#f2f2f4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.ncm-mini-title span{color:#8a8a92;font-size:13px}
+.ncm-mini-play{
+  width:30px;height:30px;border-radius:50%;border:1.8px solid rgba(255,255,255,.78);
+  background:none;color:#fff;display:flex;align-items:center;justify-content:center;
+  padding:0;cursor:pointer;flex:none
+}
+.ncm-mini-play svg{width:14px;height:14px;fill:currentColor}
+.ncm-mini-list{
+  background:none;border:0;color:#e5e5ea;padding:4px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none
+}
+.ncm-mini-list svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* 播放列表弹窗 (p2 样式) */
+.ncm-q-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ncm-q-tabs{display:flex;align-items:baseline;gap:16px}
+.ncm-q-tab{font-size:16px;font-weight:600;color:#fff;position:relative}
+.ncm-q-tab sup{font-size:11px;color:#9a9aa2;margin-left:2px;font-weight:500}
+.ncm-q-sub{font-size:12.5px;color:#8a8a92;margin-top:-6px}
+.ncm-q-row{
+  display:flex;align-items:center;gap:10px;padding:11px 2px;
+  border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer
+}
+.ncm-q-row:active{background:rgba(255,255,255,.04)}
+.ncm-q-row.active .ncm-q-name,.ncm-q-row.active .ncm-q-ar{color:#fe3a3b}
+.ncm-q-wave{display:inline-flex;align-items:flex-end;gap:2px;height:13px;margin-right:4px;flex:none}
+.ncm-q-wave i{display:block;width:2px;background:#fe3a3b;border-radius:1px}
+.ncm-q-wave i:nth-child(1){height:6px}
+.ncm-q-wave i:nth-child(2){height:12px}
+.ncm-q-wave i:nth-child(3){height:8px}
+.ncm-q-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.ncm-q-name{color:#f2f2f4}
+.ncm-q-ar{color:#82828a;font-size:12.5px}
+.ncm-q-del{
+  background:none;border:0;color:#6e6e76;padding:4px 6px;font-size:16px;line-height:1;cursor:pointer;flex:none
+}
+.ncm-q-del:active{color:#fff}
+.ncm-q-foot{
+  padding-top:6px;display:flex;flex-direction:column;align-items:center;gap:12px
+}
+.ncm-q-hint{font-size:12px;color:#6e6e76;letter-spacing:.5px}
+.ncm-q-mode-pill{
+  width:100%;height:42px;border-radius:21px;background:#2a2a2e;border:0;
+  color:#f2f2f4;font-size:14.5px;font-weight:500;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer
+}
+.ncm-q-mode-pill:active{background:#34343a}
+.ncm-q-mode-pill svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* p4 从「我的」迷你栏点开的专属播放页模式 */
+#musicView.p4-player-mode .ncm-top-tabs{display:none}
+#musicView.p4-player-mode .ncm-tabbar{display:none}
+#musicView.p4-player-mode #ncmHomeSearchBtn{display:none}
+#musicView.p4-player-mode #ncmHomeShareTopBtn{display:flex}
+#musicView.p4-player-mode #ncmDotsBtn{display:none}
+#musicView.p4-player-mode #ncmBackBtnSvg{transform:rotate(-90deg)}
 .ncm-sheet-grab{width:36px;height:4px;border-radius:2px;background:#44444a;align-self:center;flex:none}
 .ncm-p2-head{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid #2b2b30}
 .ncm-p2-cover{width:46px;height:46px;border-radius:7px;background:#2c2c30 center/cover;flex:none}
@@ -3370,8 +3477,8 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
     <!-- 首页：心动播放页 (p1 & p3) -->
     <div id="ncmHomeSub" class="ncm-subpage active">
       <div class="ncm-top-bar">
-        <button type="button" class="ncm-back-btn" id="ncmExitBtn" aria-label="返回发现">
-          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        <button type="button" class="ncm-back-btn" id="ncmExitBtn" aria-label="返回">
+          <svg id="ncmBackBtnSvg" style="transition:transform .22s ease" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <div class="ncm-top-tabs">
           <div class="ncm-top-tab">心动</div>
@@ -3379,6 +3486,9 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
         <div class="ncm-top-right">
           <button type="button" class="ncm-sm-btn" id="ncmHomeSearchBtn" aria-label="搜索歌曲">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+          <button type="button" class="ncm-sm-btn" id="ncmHomeShareTopBtn" style="display:none;background:none" aria-label="分享">
+            <svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
           </button>
         </div>
       </div>
@@ -3488,6 +3598,20 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
           <span class="wx-arrow">›</span>
         </div>
       </div>
+
+      <!-- p3 样式底部迷你播放条 -->
+      <div class="ncm-mini-bar" id="ncmMeMiniBar">
+        <div class="ncm-mini-disc">
+          <div class="ncm-mini-cover" id="ncmMiniCover">♪</div>
+        </div>
+        <div class="ncm-mini-title" id="ncmMiniTitle">心动推荐</div>
+        <button type="button" class="ncm-mini-play" id="ncmMiniPlayBtn" aria-label="播放/暂停">
+          <svg id="ncmMiniPlaySvg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button type="button" class="ncm-mini-list" id="ncmMiniListBtn" aria-label="播放列表">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+      </div>
     </div>
 
     <!-- 底部只有「首页」和「我的」 -->
@@ -3574,15 +3698,24 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
     </div>
   </div>
 
-  <!-- 播放列表弹窗 -->
+  <!-- 播放列表弹窗 (p2 样式) -->
   <div id="ncmQueueMask" class="ncm-sheet-mask">
     <div class="ncm-sheet">
       <div class="ncm-sheet-grab"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <span style="font-size:16px;font-weight:600;color:#fff" id="ncmQueueTitle">当前播放列表</span>
-        <button type="button" class="btn xs sec" id="ncmQueueModeSwitch">顺序播放</button>
+      <div class="ncm-q-head">
+        <div class="ncm-q-tabs">
+          <div class="ncm-q-tab">当前播放<sup id="ncmQueueSup">0</sup></div>
+        </div>
       </div>
-      <div id="ncmQueueList" style="display:flex;flex-direction:column"></div>
+      <div class="ncm-q-sub">来自：心动</div>
+      <div id="ncmQueueList" style="display:flex;flex-direction:column;max-height:46vh;overflow-y:auto"></div>
+      <div class="ncm-q-foot">
+        <div class="ncm-q-hint">— 一边听边推荐，越听越精准 —</div>
+        <button type="button" class="ncm-q-mode-pill" id="ncmQueueModeSwitch">
+          <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span id="ncmQueueModeLabel">顺序播放</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -13736,12 +13869,13 @@ function ncmUpdateUI(){
   var isPlaying = audio && !audio.paused && !audio.ended;
   $("musicView").classList.toggle("playing", !!isPlaying);
 
+  var iconHtml = isPlaying
+    ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+    : '<path d="M8 5v14l11-7z"/>';
   var playSvg = $("ncmPlayPauseSvg");
-  if(playSvg){
-    playSvg.innerHTML = isPlaying
-      ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
-      : '<path d="M8 5v14l11-7z"/>';
-  }
+  if(playSvg) playSvg.innerHTML = iconHtml;
+  var miniPlaySvg = $("ncmMiniPlaySvg");
+  if(miniPlaySvg) miniPlaySvg.innerHTML = iconHtml;
 
   if(song){
     $("ncmSongTitle").textContent = song.name || "未知歌曲";
@@ -13754,6 +13888,21 @@ function ncmUpdateUI(){
       disc.style.backgroundImage = "none";
       disc.textContent = (song.name || "♪").charAt(0);
     }
+    var miniCov = $("ncmMiniCover");
+    if(miniCov){
+      if(song.pic){
+        miniCov.style.backgroundImage = "url(" + song.pic + ")";
+        miniCov.textContent = "";
+      }else{
+        miniCov.style.backgroundImage = "none";
+        miniCov.textContent = (song.name || "♪").charAt(0);
+      }
+    }
+    var miniTitle = $("ncmMiniTitle");
+    if(miniTitle){
+      miniTitle.innerHTML = escapeHtml(song.name || "未知歌曲") +
+        (song.artist ? (' <span>- ' + escapeHtml(song.artist) + '</span>') : '');
+    }
     var liked = ncmIsSongLiked(song);
     $("ncmLikeBtn").classList.toggle("liked", liked);
   }
@@ -13761,7 +13910,7 @@ function ncmUpdateUI(){
   var isSingle = DB.musicData.playMode === "single";
   $("ncmModeBadge").style.display = isSingle ? "inline" : "none";
   if($("ncmP2ModePill")) $("ncmP2ModePill").textContent = isSingle ? "单曲循环" : "顺序";
-  if($("ncmQueueModeSwitch")) $("ncmQueueModeSwitch").textContent = isSingle ? "单曲循环" : "顺序播放";
+  if($("ncmQueueModeLabel")) $("ncmQueueModeLabel").textContent = isSingle ? "单曲循环" : "顺序播放";
 
   var tId = DB.musicData.togetherChatId;
   var tChat = tId ? DB.chats.find(function(c){ return c && c.id === tId; }) : null;
@@ -13919,13 +14068,43 @@ function ncmPlayNextByMode(isManualHomeSwitch){
   }
 }
 
+function ncmCloseSheet(maskEl){
+  if(!maskEl || !maskEl.classList.contains("on")) return;
+  maskEl.classList.remove("on");
+  maskEl.classList.add("closing");
+  setTimeout(function(){
+    maskEl.classList.remove("closing");
+  }, 220);
+}
+
+var ncmOpenedFromMeMini = false;
+function ncmSetP4PlayerMode(on){
+  ncmOpenedFromMeMini = !!on;
+  $("musicView").classList.toggle("p4-player-mode", ncmOpenedFromMeMini);
+}
+
 function ncmSwitchSubTab(tab){
+  ncmSetP4PlayerMode(false);
   document.querySelectorAll(".ncm-tab[data-ncm-tab]").forEach(function(b){
     b.classList.toggle("active", b.getAttribute("data-ncm-tab") === tab);
   });
   $("ncmHomeSub").classList.toggle("active", tab === "home");
   $("ncmMeSub").classList.toggle("active", tab === "me");
-  if(tab === "me") ncmRenderMePage();
+  if(tab === "me"){
+    ncmRenderMePage();
+    ncmUpdateUI();
+    var audio = $("ncmAudio");
+    var song = ncmCurrentSong();
+    if(song && (!audio.src || audio.paused)){
+      if(!audio.src){
+        ncmPlayIndex(DB.musicData.curIndex, true);
+      }else{
+        audio.play().then(ncmUpdateUI).catch(function(){
+          ncmPlayIndex(DB.musicData.curIndex, true);
+        });
+      }
+    }
+  }
 }
 
 function ncmRenderMePage(){
@@ -13937,7 +14116,7 @@ function ncmRenderMePage(){
 
   $("ncmMeName").textContent = name;
   $("ncmMeBio").textContent = bio;
-  $("ncmMeBio").style.display = bio ? "block" : "none";
+  $("ncmMeBio").style.display = bio ? "inline-block" : "none";
 
   var avEl = $("ncmMeAv");
   if(av){
@@ -13987,8 +14166,17 @@ function openMusicView(){
 }
 
 $("musicEntry").onclick = openMusicView;
-$("ncmExitBtn").onclick = function(){ showView("mainView", "exit"); };
+$("ncmExitBtn").onclick = function(){
+  if(ncmOpenedFromMeMini){
+    ncmSwitchSubTab("me");
+    return;
+  }
+  showView("mainView", "exit");
+};
 $("ncmMeBackBtn").onclick = function(){ showView("mainView", "exit"); };
+$("ncmHomeShareTopBtn").onclick = function(){
+  $("ncmActShare").click();
+};
 
 document.querySelectorAll(".ncm-tab[data-ncm-tab]").forEach(function(btn){
   btn.onclick = function(){
@@ -14003,6 +14191,20 @@ $("ncmStageArea").onclick = function(){
   mv.classList.toggle("lyric-mode", toLyric);
   mv.classList.toggle("lyric-bg", toLyric);
   if(toLyric) ncmRenderLyrics();
+};
+
+$("ncmMeMiniBar").onclick = function(e){
+  if(e.target && e.target.closest && (e.target.closest("#ncmMiniPlayBtn") || e.target.closest("#ncmMiniListBtn"))) return;
+  ncmSwitchSubTab("home");
+  ncmSetP4PlayerMode(true);
+};
+$("ncmMiniPlayBtn").onclick = function(e){
+  e.stopPropagation();
+  $("ncmPlayPauseBtn").click();
+};
+$("ncmMiniListBtn").onclick = function(e){
+  e.stopPropagation();
+  ncmOpenQueueSheet();
 };
 
 $("ncmPlayPauseBtn").onclick = function(){
@@ -14100,7 +14302,7 @@ $("ncmDotsBtn").onclick = function(){
   $("ncmP2Mask").classList.add("on");
 };
 $("ncmP2Mask").onclick = function(e){
-  if(e.target === $("ncmP2Mask")) $("ncmP2Mask").classList.remove("on");
+  if(e.target === $("ncmP2Mask")) ncmCloseSheet($("ncmP2Mask"));
 };
 
 /* 下载 */
@@ -14203,37 +14405,55 @@ $("ncmActTogether").onclick = function(){
   $("ncmTogetherMask").classList.add("on");
 };
 $("ncmTogetherMask").onclick = function(e){
-  if(e.target === $("ncmTogetherMask")) $("ncmTogetherMask").classList.remove("on");
+  if(e.target === $("ncmTogetherMask")) ncmCloseSheet($("ncmTogetherMask"));
 };
 
-/* 播放列表弹窗 */
+/* 播放列表弹窗 (p2 样式) */
 function ncmOpenQueueSheet(){
   var listEl = $("ncmQueueList");
   listEl.innerHTML = "";
   var pl = DB.musicData.playlist || [];
-  $("ncmQueueTitle").textContent = "当前播放列表 (" + pl.length + ")";
+  if($("ncmQueueSup")) $("ncmQueueSup").textContent = String(pl.length);
+  ncmUpdateUI();
   pl.forEach(function(s, idx){
+    var isCur = (idx === DB.musicData.curIndex);
     var row = document.createElement("div");
-    row.className = "ncm-song-row" + (idx === DB.musicData.curIndex ? " active" : "");
-    row.innerHTML = '<div class="ncm-sr-idx">' + (idx + 1) + '</div>' +
-      '<div class="ncm-sr-main"><div class="ncm-sr-title">' +
-      (s.fee === 1 ? '<span class="ncm-vip-tag">VIP</span>' : '') +
-      escapeHtml(s.name) + '</div><div class="ncm-sr-sub">' + escapeHtml(s.artist || "") + '</div></div>';
-    row.onclick = function(){
-      $("ncmQueueMask").classList.remove("on");
+    row.className = "ncm-q-row" + (isCur ? " active" : "");
+    row.innerHTML = (isCur ? '<span class="ncm-q-wave"><i></i><i></i><i></i></span>' : '') +
+      '<div class="ncm-q-text"><span class="ncm-q-name">' + escapeHtml(s.name || "未知歌曲") + '</span>' +
+      (s.artist ? ('<span class="ncm-q-ar"> · ' + escapeHtml(s.artist) + '</span>') : '') +
+      '</div><button type="button" class="ncm-q-del" aria-label="移除">✕</button>';
+    row.onclick = function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest(".ncm-q-del")) return;
+      ncmCloseSheet($("ncmQueueMask"));
       ncmPlayIndex(idx, true);
     };
+    var delBtn = row.querySelector(".ncm-q-del");
+    if(delBtn){
+      delBtn.onclick = function(ev){
+        ev.stopPropagation();
+        if(pl.length <= 1){
+          showMiniToast("至少保留一首歌曲");
+          return;
+        }
+        pl.splice(idx, 1);
+        if(DB.musicData.curIndex >= pl.length) DB.musicData.curIndex = 0;
+        saveDB();
+        ncmOpenQueueSheet();
+        ncmUpdateUI();
+      };
+    }
     listEl.appendChild(row);
   });
   $("ncmQueueMask").classList.add("on");
 }
 $("ncmP2PlaylistBtn").onclick = function(){
-  $("ncmP2Mask").classList.remove("on");
+  ncmCloseSheet($("ncmP2Mask"));
   ncmOpenQueueSheet();
 };
 $("ncmPlaylistOpenBtn").onclick = ncmOpenQueueSheet;
 $("ncmQueueMask").onclick = function(e){
-  if(e.target === $("ncmQueueMask")) $("ncmQueueMask").classList.remove("on");
+  if(e.target === $("ncmQueueMask")) ncmCloseSheet($("ncmQueueMask"));
 };
 $("ncmQueueModeSwitch").onclick = function(){
   $("ncmModeBtn").click();
@@ -14244,7 +14464,7 @@ $("ncmMeDotsBtn").onclick = function(){
   $("ncmMeMoreMask").classList.add("on");
 };
 $("ncmMeMoreMask").onclick = function(e){
-  if(e.target === $("ncmMeMoreMask")) $("ncmMeMoreMask").classList.remove("on");
+  if(e.target === $("ncmMeMoreMask")) ncmCloseSheet($("ncmMeMoreMask"));
 };
 $("ncmMeEditProfileBtn").onclick = function(){
   $("ncmMeMoreMask").classList.remove("on");
@@ -14290,7 +14510,7 @@ $("ncmMeApiConfigBtn").onclick = function(){
   $("ncmApiConfigMask").classList.add("on");
 };
 $("ncmApiConfigMask").onclick = function(e){
-  if(e.target === $("ncmApiConfigMask")) $("ncmApiConfigMask").classList.remove("on");
+  if(e.target === $("ncmApiConfigMask")) ncmCloseSheet($("ncmApiConfigMask"));
 };
 $("ncmApiConfigResetBtn").onclick = function(){
   DB.musicData.customBases = [];
