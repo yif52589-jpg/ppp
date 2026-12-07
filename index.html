@@ -9878,73 +9878,10 @@ function renderThinkRow(m){
     trow.appendChild(tb);
     box.appendChild(trow);
   }
-  if(m.who !== "me" && m.webSearch && (m.webSearch.count > 0 || (m.webSearch.queries && m.webSearch.queries.length) || m.webSearch.summary)){
-    var ws = m.webSearch;
-    var wrow = document.createElement("div");
-    wrow.className = "ws-pill-row";
-
-    var wp = document.createElement("div");
-    wp.className = "ws-pill";
-
-    var whd = document.createElement("div");
-    whd.className = "ws-pill-hd";
-    var wtitle = document.createElement("span");
-    var srcCount = (ws.sources && ws.sources.length) || ws.count || 0;
-    wtitle.textContent = srcCount > 0 ? ("🌐 已搜索 " + srcCount + " 个网页") : "🌐 已联网搜索";
-    var warrow = document.createElement("span");
-    warrow.className = "ws-pill-arrow";
-    warrow.textContent = "▶";
-    whd.appendChild(wtitle);
-    whd.appendChild(warrow);
-
-    var wbody = document.createElement("div");
-    wbody.className = "ws-pill-body";
-    if(ws.queries && ws.queries.length){
-      var qDiv = document.createElement("div");
-      qDiv.className = "ws-pill-q";
-      qDiv.textContent = "搜索词：" + ws.queries.join(" / ");
-      wbody.appendChild(qDiv);
-    }
-    if(ws.sources && ws.sources.length){
-      ws.sources.forEach(function(src, idx){
-        if(!src) return;
-        if(src.url && /^https?:\/\//i.test(src.url)){
-          var a = document.createElement("a");
-          a.className = "ws-pill-src";
-          a.href = src.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = (idx + 1) + ". " + (src.title || src.url);
-          a.onclick = function(ev){ ev.stopPropagation(); };
-          wbody.appendChild(a);
-        }else if(src.title){
-          var d = document.createElement("div");
-          d.className = "ws-pill-src";
-          d.textContent = (idx + 1) + ". " + src.title;
-          wbody.appendChild(d);
-        }
-      });
-    }else if(ws.summary){
-      var sDiv = document.createElement("div");
-      sDiv.textContent = String(ws.summary).slice(0, 320);
-      wbody.appendChild(sDiv);
-    }
-
-    wp.appendChild(whd);
-    wp.appendChild(wbody);
-    wp.onclick = function(ev){
-      if(multiMode) return;
-      ev.stopPropagation();
-      wp.classList.toggle("open");
-    };
-    wrow.appendChild(wp);
-    box.appendChild(wrow);
-  }
 }
 
 function hasVisibleThink(m){
-  var hasWs = !!(m && m.who !== "me" && m.webSearch && (m.webSearch.count > 0 || (m.webSearch.queries && m.webSearch.queries.length) || m.webSearch.summary));
-  return hasWs || !!(DB.showCot && m && m.who !== "me" && m.think && m.think.trim());
+  return !!(DB.showCot && m && m.who !== "me" && m.think && m.think.trim());
 }
 
 function shouldShowTimeDivider(chat, index){
@@ -10607,19 +10544,10 @@ function extractGeminiGrounding(json){
   };
 }
 
-function hasExplicitSearchIntent(text){
-  var s = String(text || "").trim();
-  if(!s) return false;
-  return /(搜一下|搜一搜|搜搜|查一下|查一查|查查|帮我搜|帮我查|去搜|去查|上网搜|百度一下|谷歌一下|联网|最新|热搜|热度榜|排行榜|热榜|榜单|新闻|热点|今天天气|明天天气|天气预报|股价|汇率|比分|赛程|多少钱|价格|售价|什么时候出|什么时候上映|发布时间|发售|攻略|官网|教程|真的吗|是真的吗|发生了什么|2025年|2026年|26年)/.test(s);
-}
-
 function decideIfNeedWebSearch(chat, userText){
   var q = String(userText || "").trim();
   if(!q || q.length < 2 || /^\[图片\]$/.test(q)){
     return Promise.resolve({need: false, query: ""});
-  }
-  if(hasExplicitSearchIntent(q)){
-    return Promise.resolve({need: true, query: q.slice(0, 80)});
   }
   var base = normalizeBase(DB.api2Url || DB.apiUrl);
   var apiKey = ((DB.api2Url ? DB.api2Key : DB.apiKey) || "").trim();
@@ -10628,35 +10556,35 @@ function decideIfNeedWebSearch(chat, userText){
     return Promise.resolve({need: false, query: ""});
   }
 
+  var charName = (chat && chat.name) ? chat.name : "对方";
+  var personaSnippet = (chat && chat.persona) ? ("角色人设摘要：" + String(chat.persona).trim().slice(0, 160) + "\n") : "";
   var recentCtx = "";
   if(chat && Array.isArray(chat.msgs) && chat.msgs.length){
-    var tail = chat.msgs.slice(-4).filter(inHistory).map(function(m){
-      return (m.who === "me" ? "用户：" : "对方：") + historyText(m).slice(0, 80);
+    var tail = chat.msgs.slice(-6).filter(inHistory).map(function(m){
+      return (m.who === "me" ? "用户：" : (charName + "：")) + historyText(m).slice(0, 90);
     });
-    if(tail.length) recentCtx = "最近对话参考：\n" + tail.join("\n") + "\n\n";
+    if(tail.length) recentCtx = "最近聊天记录：\n" + tail.join("\n") + "\n\n";
   }
 
   var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
   var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
   var nowStr = new Date().toLocaleDateString("zh-CN");
   var judgePrompt =
-    "你是联网搜索判断器。当前日期：" + nowStr + "。\n" +
-    "请积极判断用户最新消息是否适合联网搜索。凡是涉及以下任意一项，都必须返回 need:true：\n" +
-    "1. 用户要求查/搜/看看某事，或对某个事实/消息表达好奇或求证；\n" +
-    "2. 涉及新闻、热搜、榜单、天气、日期事件、体育比赛、金融价格、商品评测、旅游攻略；\n" +
-    "3. 涉及具体歌曲、歌手、电影、剧集、游戏、动漫、人物、品牌、软件、梗、流行词或具体知识问答；\n" +
-    "4. 任何不确定或可能有时效性的信息（宁可多搜，不要漏搜）。\n" +
-    "只有纯日常寒暄/情感互动（例如“早安”“晚安”“在干嘛”“吃饭了吗”“抱抱”“想你了”）才返回 need:false。\n" +
-    "只输出纯 JSON，不要任何多余文字：{\"need\":true或false,\"query\":\"适合搜索引擎的精简中文关键词\"}\n\n" +
+    "你是正在和用户聊天的角色「" + charName + "」。当前日期：" + nowStr + "。\n" +
+    personaSnippet +
+    "你现在拥有自主上网搜索的能力。请完全由你自己决定：结合当前聊天氛围和你自己的好奇心/需要，在回复用户之前，你是否想自己去网上搜点什么？\n" +
+    "- 不需要等用户命令你搜索；只要你自己想查证、想找推荐、想了解某个话题/歌/电影/梗/新闻/天气/攻略/冷知识，或者想更有料地接话，都可以自主决定去搜，并自己拟定简短自然的搜索词。\n" +
+    "- 如果你觉得当前完全不需要上网，直接聊就好，就返回 need:false。\n" +
+    "只输出纯 JSON，不要任何多余文字：{\"need\":true或false,\"query\":\"你自己决定搜索的简短关键词\"}\n\n" +
     recentCtx +
-    "用户最新消息：" + q.slice(0, 300);
+    "用户刚刚说：" + q.slice(0, 300);
 
   return fetchWithTimeout(url, {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({
       contents: [{role: "user", parts: [{text: judgePrompt}]}],
-      generationConfig: {temperature: 0, maxOutputTokens: 120}
+      generationConfig: {temperature: 0.3, maxOutputTokens: 120}
     })
   }, 8000).then(function(res){
     if(!res.ok) return {need: false, query: ""};
@@ -10668,9 +10596,10 @@ function decideIfNeedWebSearch(chat, userText){
         var m = raw.match(/\{[\s\S]*\}/);
         if(!m) return {need: false, query: ""};
         var obj = JSON.parse(m[0]);
+        var chosenQuery = String(obj.query || "").trim();
         return {
-          need: !!obj.need,
-          query: String(obj.query || q).trim()
+          need: !!(obj.need && chosenQuery),
+          query: chosenQuery
         };
       }catch(e){
         return {need: false, query: ""};
@@ -10700,11 +10629,11 @@ function performWebSearch(query, overrideCfg){
       : (normalizeBase(url || "https://api.deepseek.com") + "/responses");
     if(!apiKey) return Promise.reject(new Error("请先填写 DeepSeek API Key"));
     var dsModel = model || "deepseek-chat";
-    var autoMode = !!cfg.autonomous && !hasExplicitSearchIntent(q);
+    var autoMode = !!cfg.autonomous;
     var nowDsStr = new Date().toLocaleDateString("zh-CN");
     var dsPrompt = autoMode
-      ? ("当前日期：" + nowDsStr + "。请积极判断是否需要联网检索。凡是涉及新闻、榜单、热搜、天气、歌曲/影视/游戏/人物/商品/攻略/百科事实、最新动态、或用户让你查一查/搜一搜的内容，请务必优先调用 deepseek_web_search 工具检索真实最新信息，并输出简洁客观的中文要点摘要（最多" + count + "条，宁可主动搜索也不要凭记忆猜测）。只有纯日常寒暄/情感闲聊（如早安、晚安、吃饭了吗、抱抱）才直接只回复 NO_SEARCH 且不调用搜索工具：\n" + q)
-      : ("当前日期：" + nowDsStr + "。请务必调用 deepseek_web_search 工具联网检索以下问题的最新实时信息，并输出简洁客观的中文要点摘要（最多" + count + "条，保留关键事实与时间）：\n" + q);
+      ? ("当前日期：" + nowDsStr + "。请完全自主决定：面对下面这段对话，你是否想自己去网上搜点什么资料、新闻、榜单、作品、梗或知识点来让回复更准确有趣？如果你想搜，请自主拟定搜索词并调用 deepseek_web_search 工具，然后输出简洁客观的中文要点摘要（最多" + count + "条）；如果你觉得完全没必要搜，请直接只回复 NO_SEARCH 且不要调用搜索工具：\n" + q)
+      : ("当前日期：" + nowDsStr + "。请使用 deepseek_web_search 工具联网检索以下内容，并输出简洁客观的中文要点摘要（最多" + count + "条，保留关键事实与时间）：\n" + q);
     return fetchWithTimeout(dsRespUrl, {
       method: "POST",
       headers: {
@@ -12471,8 +12400,8 @@ function buildGeminiBody(chat, userText, webSearchContext){
   }else if(DB.webSearchEnabled && DB.webSearchMode === "native"){
     var todayStr = new Date().toLocaleDateString("zh-CN");
     sys = (sys ? (sys + "\n\n") : "") +
-      "【实时联网搜索指令（当前日期：" + todayStr + "）】\n" +
-      "你已开启实时联网搜索工具（google_search）。凡是用户提到最新新闻、热搜、榜单、天气、价格、歌曲/影视/游戏/人物/攻略/百科事实、近期事件，或明确让你“搜一下/查一下/看看”时，必须优先调用联网搜索工具获取真实最新资料后再结合人设自然回复，严禁凭旧记忆瞎猜或编造！只有纯日常寒暄闲聊时才无需搜索。";
+      "【自主联网搜索能力（当前日期：" + todayStr + "）】\n" +
+      "你已开启实时联网搜索工具（google_search）。你可以完全自主决定什么时候去上网、以及搜索什么内容——不需要等用户命令，只要你对聊到的话题、作品、歌曲、新闻、榜单、天气、梗、攻略或任何事实感兴趣或不确定，就可以自己主动调用搜索工具获取真实最新资料，再结合人设自然聊天；觉得没必要时就直接正常聊。";
   }
 
   var history = chat.msgs.slice(-24).filter(inHistory);
@@ -12665,7 +12594,7 @@ function emitSearchStartTip(chat, query, st){
   add({
     who: "sys",
     recalled: true,
-    text: who + "开始搜索［" + q + "］",
+    text: who + "搜索了［" + q + "］",
     time: Date.now()
   }, chat);
 }
@@ -12748,10 +12677,6 @@ function runReply(chat, t, opts){
           count: res.count || 0,
           summary: res.summary
         };
-        if(!st.stopped && isViewingChat(chat)){
-          var n = (res.sources && res.sources.length) || res.count || 0;
-          showMiniToast(n > 0 ? ("🌐 已联网搜索 " + n + " 个网页") : "🌐 已完成联网搜索");
-        }
       }
     }
 
