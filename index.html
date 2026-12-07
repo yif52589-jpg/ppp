@@ -2252,6 +2252,222 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
   font-size:11.5px;color:#a0a0a8;background:#2b2b30;border-radius:11px;padding:2px 9px
 }
 
+/* ==================== 日间模式（跟随系统自动切换） ==================== */
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f2f2f7;--bar:#f7f7f7;--card:#ffffff;--pinned:#ededf0;--line:#e5e5ea;
+    --wx-green:#07c160;--blue:#007aff;--bot:#e9e9eb;
+    --text:#111111;--sub:#6e6e73;--danger:#e53935;--accent-slate:#576b95;
+  }
+  html,body,#app,.view,.tab-page{background:var(--bg);color:var(--text)}
+  body.app-wechat{--link:#576b95;--blue:#07c160}
+  body.app-wechat #chatView:not(.theme-wechat){--blue:#007aff}
+  body.app-its{--link:#576b95;--wx-green:#007aff;--blue:#007aff}
+  body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
+  body.app-talkmaker{--link:#576b95;--wx-green:#e0b400;--blue:#e0b400;--bar:#f7f7f7;--line:#e5e5ea}
+  body.app-talkmaker .btn:not(.sec):not(.danger){background:#ffe135;color:#111}
+  body.app-talkmaker .circle-chk.on{background:#ffe135;border-color:#e0b400;color:#111}
+
+  /* 通用顶栏 / 底栏 / 列表 / 卡片 / 搜索框 */
+  .wx-header-outer,.wx-header,.wx-tabbar{background:var(--bar);border-color:var(--line);color:var(--text)}
+  .wx-header h1,.wx-icon-btn,.wx-cell-title,.wx-chat-name,.me-name{color:var(--text)}
+  .wx-tab{color:#6e6e73}
+  .wx-chat-row:active,.wx-cell:active,.wx-contact-row:active{background:#f0f0f5}
+  .wx-chat-time,.wx-arrow{color:#9a9aa0}
+  .wx-av,.wx-contact-av,.me-av,.wx-cell-av-sm{background-color:#e5e5ea;color:#444}
+  .wx-switch{background:#d1d1d6}
+  .wx-search-wrap{background:var(--bar);border-bottom-color:var(--line)}
+  .wx-search-input{background:#e9e9ee;color:#111}
+  .wx-search-input::placeholder{color:#8e8e93}
+  .ib.back-btn{color:#111}
+  .cx-letter{background:#f2f2f7;color:#6e6e73}
+
+  /* 顶部横幅与弹窗菜单 */
+  #inAppBanner{background:rgba(255,255,255,.95);border-color:#e0e0e5;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  .banner-title{color:#111}
+  .banner-sub{color:#555}
+  .wx-pop-mask{background:rgba(0,0,0,.18)}
+  .wx-pop-menu{background:#ffffff;border-color:#e5e5ea;box-shadow:0 10px 28px rgba(0,0,0,.15)}
+  .wx-pop-menu button{color:#111}
+  .wx-pop-menu button:active{background:#f2f2f7}
+  #msgMenu,#ncmTgMsgMenu{background:#ffffff;border-color:#e0e0e5;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+  #msgMenu button,#ncmTgMsgMenu button{color:#111}
+  #msgMenu button:active,#ncmTgMsgMenu button:active{background:#f2f2f7}
+
+  /* 设置页 / 折叠卡片 / 表单 / 弹窗 */
+  .fold-entry-card,.p-card{background:#ffffff;border-color:#e5e5ea;color:#111}
+  .fold-entry-card:active{background:#f2f2f7}
+  .fold-entry-title,.toggle-row,.setting-inline-row{color:#111}
+  .p-card input[type=text],.p-card input[type=url],.p-card input[type=password],
+  .p-card input[type=number],.p-card select,.p-card textarea,
+  .sec-num-input{background:#f5f5f7;border-color:#dcdce0;color:#111}
+  .p-card input::placeholder,.p-card textarea::placeholder{color:#8e8e93}
+  .btn.sec{background:#e9e9ee;color:#111}
+  .modal-card,.modal-sheet,.sheet-card,.wx-sheet{background:#ffffff;border-color:#e5e5ea;color:#111}
+  .modal-card h2,.modal-card h3,.modal-hd,.sheet-hd{color:#111}
+  .modal-card input,.modal-card textarea,.modal-card select{background:#f5f5f7;border-color:#dcdce0;color:#111}
+  .wx-sheet-btn,.sheet-btn{background:#ffffff;color:#111;border-color:#ebebef}
+  .wx-sheet-btn:active,.sheet-btn:active{background:#f2f2f7}
+  .theme-opt{background:#f5f5f7;border-color:#e5e5ea;color:#111}
+  .theme-opt-name{color:#111}
+  .theme-opt-desc{color:#6e6e73}
+  .tp-chip{background:#ededf0;color:#222}
+  .st-batch-row{background:#f5f5f7;border-color:#e5e5ea}
+  .st-batch-row input{background:#fff;border-color:#dcdce0;color:#111}
+  #quoteBar{background:#f7f7f7;border-top-color:#e5e5ea}
+  #quoteTxt{color:#555}
+  .think-bubble{background:rgba(255,255,255,.88);border-color:#dcdce2}
+  .think-bubble:active{background:rgba(240,240,245,.95)}
+  .think-hd{color:#6e6e73}
+  .think-body{color:#333;border-top-color:rgba(0,0,0,.08)}
+  .time-divider,.recalled-tip{background:rgba(0,0,0,.08);color:#666}
+  .sub-box{background:rgba(0,0,0,.06);color:#555}
+  .sub-box.quote{border-left-color:#b8b8be}
+
+  /* 收藏 / 朋友圈 / 记录 / 对方视角 */
+  .fav2-search{background:#ffffff;border:1px solid #e5e5ea;color:#6e6e73}
+  .fav2-search input{color:#111}
+  .fav2-card{background:#ffffff;border-bottom:1px solid #ececf0}
+  .fav2-card:active{background:#f5f5f7}
+  .fav2-card.sel{background:#eaf2ff}
+  .fav2-title{color:#111}
+  .fav2-more{background:#e9e9ee;color:#555}
+  .fav2-bar{background:#f7f7f7;border-top-color:#e5e5ea}
+  .fav2-bar button{color:#222}
+  .wx-rec-card{background:#ffffff;color:#111;border:1px solid #e5e5ea}
+  .rec-line{border-bottom-color:#e5e5ea}
+  .rec-line span{color:#111}
+  .mom-post,.mom-card,.md-body,.md-cmt-box{background:#ffffff;color:#111;border-color:#e5e5ea}
+  .mom-text,.md-text,.md-cmt-item{color:#111}
+  .mom-likes-box,.mom-cmts-box{background:#f5f5f7}
+  .his-readonly-banner{background:#f2f2f7;border-bottom-color:#e5e5ea;color:#555}
+  .his-chat-msgs{background:#ededed}
+  .wx-loc-card{background:#ffffff;border-color:#e0e0e5}
+  .wx-loc-title{color:#111}
+  .wx-voice-trans-box{background:#ffffff;color:#111;border:1px solid #e5e5ea}
+
+  /* ==================== p2: iTextStories 日间 ==================== */
+  #chatView:not(.theme-wechat):not(.theme-talkmaker){background-color:#ffffff;color:#111111}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) header{
+    background:rgba(248,248,250,.95);border-bottom:1px solid #e5e5ea;color:#111111
+  }
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) header h1{color:#111111}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .ib{color:#007aff}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .ib.back-btn{color:#007aff}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .me .b{background:#007aff;color:#ffffff}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .bot .b{background:#e9e9eb;color:#111111}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .me .b.tail::before{background:#007aff}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .me .b.tail::after{background:#ffffff}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .bot .b.tail::before{background:#e9e9eb}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .bot .b.tail::after{background:#ffffff}
+  #chatView:not(.theme-wechat):not(.theme-talkmaker) .sender-name{color:#8e8e93}
+  #footerBar{background:#ffffff;border-top-color:#e5e5ea}
+  #footerBar #in{background:#f2f2f7;border-color:#dcdce2;color:#111111}
+  #footerBar #in::placeholder{color:#8e8e93}
+
+  /* ==================== p1: WeChat 日间 ==================== */
+  #chatView.theme-wechat:not(.theme-talkmaker),.his-chat-mode{background-color:#ededed}
+  #chatView.theme-wechat:not(.theme-talkmaker) header,.his-chat-mode header{
+    background:#ededed;border-bottom-color:#dfdfdf;color:#111111
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker).has-bg header{
+    background:rgba(237,237,237,.84);backdrop-filter:blur(10px)
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) header h1,
+  #chatView.theme-wechat:not(.theme-talkmaker) .ib.back-btn,
+  #chatView.theme-wechat:not(.theme-talkmaker) #openChatInfoBtn,
+  .his-chat-mode header h1,.his-chat-mode .ib.back-btn,#hisChatDetailView.theme-wechat #hisOpenChatInfoBtn{
+    color:#111111
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) .me .b,.his-chat-mode .me .b{
+    background:#95ec69;color:#111111
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) .me .b::after,.his-chat-mode .me .b::after{
+    border-color:transparent transparent transparent #95ec69
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) .bot .b,.his-chat-mode .bot .b{
+    background:#ffffff;color:#111111
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) .bot .b::after,.his-chat-mode .bot .b::after{
+    border-color:transparent #ffffff transparent transparent
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) #wxFooterWrap{
+    background:#f7f7f7;border-top-color:#e5e5e5
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-input-bar{background:#f7f7f7}
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-bar-circle-btn{
+    color:#191919;border-color:#191919
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-text-box,
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-hold-talk-btn{
+    background:#ffffff;color:#111111
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-text-box input{color:#111111}
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-drawer-panel{
+    background:#f7f7f7;border-top-color:#e5e5e5
+  }
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-plus-tile{background:#ffffff;color:#222}
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-tabs{border-bottom-color:#e5e5e5}
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-tab.active{background:#e5e5ea;color:#111}
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-cell-inner{background:#ffffff;border-color:#e5e5ea}
+
+  /* ==================== p3: Talkmaker 日间 ==================== */
+  #chatView.theme-talkmaker{
+    background-color:#b2c7d9;
+    --tm-yellow:#ffe812;--tm-peach:#ffc5ab;--tm-bot:#ffffff;--tm-bg:#b2c7d9
+  }
+  #chatView.theme-talkmaker header{background:#b2c7d9;color:#1a1a1a}
+  #chatView.theme-talkmaker.has-bg header{background:rgba(178,199,217,.82);backdrop-filter:blur(10px)}
+  #chatView.theme-talkmaker header h1,
+  #chatView.theme-talkmaker .ib.back-btn,
+  #chatView.theme-talkmaker #openChatInfoBtn,
+  #chatView.theme-talkmaker #tmSearchBtn{color:#1a1a1a}
+  #chatView.theme-talkmaker #msgs{background:#b2c7d9}
+  #chatView.theme-talkmaker.has-bg #msgs{background:transparent}
+  #chatView.theme-talkmaker .sender-name{color:#3f4c57}
+  #chatView.theme-talkmaker .tm-time{color:#566573}
+  #chatView.theme-talkmaker .tm-date,
+  #chatView.theme-talkmaker .recalled-tip{background:rgba(0,0,0,.22);color:#ffffff}
+  #chatView.theme-talkmaker .me .b{background:#ffe812;color:#1a1a1a}
+  #chatView.theme-talkmaker .bot .b{background:#ffffff;color:#1a1a1a}
+  #chatView.theme-talkmaker .me .b::after{
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M0 2Q5 2 9 0Q6.2 4.5 5 11L0 11Z' fill='%23ffe812'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%
+  }
+  #chatView.theme-talkmaker .bot .b::after{
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M0 2Q5 2 9 0Q6.2 4.5 5 11L0 11Z' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%
+  }
+  #chatView.theme-talkmaker #wxFooterWrap,
+  #chatView.theme-talkmaker .wx-input-bar,
+  #chatView.theme-talkmaker .tm-chip-row{background:#ffffff}
+  #chatView.theme-talkmaker.has-bg #wxFooterWrap,
+  #chatView.theme-talkmaker.has-bg .wx-input-bar,
+  #chatView.theme-talkmaker.has-bg .tm-chip-row{background:rgba(255,255,255,.9);backdrop-filter:blur(10px)}
+  #chatView.theme-talkmaker #wxPlusPanelBtn,
+  #chatView.theme-talkmaker #wxEmojiPanelBtn,
+  #chatView.theme-talkmaker #wxVoiceModeBtn{color:#666666}
+  #chatView.theme-talkmaker .wx-text-box,
+  #chatView.theme-talkmaker .wx-hold-talk-btn{
+    background:#f5f5f5;border:1px solid #e5e5e5;color:#1a1a1a
+  }
+  #chatView.theme-talkmaker .wx-text-box input{color:#1a1a1a}
+  #chatView.theme-talkmaker .tm-chip{background:#ebebed;color:#333333}
+  #chatView.theme-talkmaker .tm-chip.on{background:#222222;color:#ffffff}
+  #chatView.theme-talkmaker .wx-drawer-panel,
+  #chatView.theme-talkmaker #wxTmDrawer{background:#f8f8f8;border-top:1px solid #e8e8ec}
+  #chatView.theme-talkmaker .tm-item span{color:#444444}
+  #chatView.theme-talkmaker .tm-dots i{background:#d0d0d5}
+  #chatView.theme-talkmaker .tm-dots i.on{background:#666666}
+
+  /* 音乐搜索与弹窗浅色适配 */
+  .ncm-search-page{background:#f5f5f7;color:#111}
+  .ncm-search-box{background:#e9e9ee}
+  .ncm-search-box input{color:#111}
+  .ncm-p2-sheet,.ncm-sheet{background:#ffffff;color:#111;border-top-color:#e5e5ea}
+  .ncm-p2-title,.ncm-p2-row,.ncm-p2-act{color:#111;border-top-color:#e5e5ea}
+  .ncm-p2-ico{background:#f0f0f5;color:#222}
+  .ncm-p2-pill{background:#ededf0;color:#555}
+}
+
 </style>
 </head>
 <body>
@@ -19206,6 +19422,18 @@ function applyAppTheme(){
   if(currentTab === "chats") $("mainHeaderTitle").textContent = appThemeName();
 }
 applyAppTheme();
+
+(function(){
+  if(typeof window.matchMedia !== "function") return;
+  var mq = window.matchMedia("(prefers-color-scheme: light)");
+  function syncThemeColor(){
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute("content", mq.matches ? "#f7f7f7" : "#111111");
+  }
+  syncThemeColor();
+  if(mq.addEventListener) mq.addEventListener("change", syncThemeColor);
+  else if(mq.addListener) mq.addListener(syncThemeColor);
+})();
 
 bindFoldCards();
 resetFoldCards(false);
