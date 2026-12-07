@@ -12391,12 +12391,39 @@ function setTyping(on){
   refreshStopButtons();
 }
 
+function extractSearchCommand(line){
+  var s = String(line || "").trim();
+  var m = s.match(/^搜索\s*[\[［【]\s*([^\]］】]{1,80}?)\s*[\]］】]\s*$/);
+  return m ? m[1].trim() : "";
+}
+
+function splitInlineSearchCmd(line){
+  var s = String(line || "").trim();
+  if(!s) return {text: "", query: ""};
+  var exact = extractSearchCommand(s);
+  if(exact) return {text: "", query: exact};
+  var m = s.match(/搜索\s*[\[［【]\s*([^\]］】]{1,80}?)\s*[\]］】]/);
+  if(!m) return {text: s, query: ""};
+  var clean = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).trim();
+  return {text: clean, query: m[1].trim()};
+}
+
 function buildGeminiBody(chat, userText, webSearchContext){
   var sys = buildSystemPrompt(chat);
   if(webSearchContext){
     sys = (sys ? (sys + "\n\n") : "") +
-      "【实时联网搜索参考信息】\n以下是系统为你自动检索到的最新网页摘要，请结合人设自然参考作答，不要生硬照搬链接或暴露“系统检索”字样：\n" +
+      "【实时联网搜索结果】\n你刚刚已经完成了联网搜索，以下是真实检索到的最新网页摘要。请结合人设自然回复用户（本轮不要再输出 搜索［...］，也不要生硬照搬链接）：\n" +
       webSearchContext;
+  }else if(DB.webSearchEnabled && DB.webSearchMode === "api" && (DB.webSearchTrigger || "auto") === "auto"){
+    var todayApiStr = new Date().toLocaleDateString("zh-CN");
+    sys = (sys ? (sys + "\n\n") : "") +
+      "【自主联网搜索指令（当前日期：" + todayApiStr + "）】\n" +
+      "你拥有随时上网搜索的能力，完全由你自己决定什么时候搜、搜什么内容（不需要等用户让你搜）。\n" +
+      "- 当你想自己去查证事实、新闻、榜单、天气、歌曲、影视、游戏、攻略、价格或任何你不确定的信息时，只需单独另起一行输出：\n" +
+      "搜索［你想搜的关键词］\n" +
+      "- 输出 搜索［关键词］ 后请立即结束本轮回复，不要自己编造搜索结果；系统会自动联网检索真实网页，然后把结果交给你继续回复。\n" +
+      "- 可以先自然说一句（如“我去搜一下”），再换行输出 搜索［关键词］；也可以直接单独一行输出 搜索［关键词］。\n" +
+      "- 日常闲聊不需要上网时，正常聊天即可，不要输出 搜索［...］。";
   }else if(DB.webSearchEnabled && DB.webSearchMode === "native"){
     var todayStr = new Date().toLocaleDateString("zh-CN");
     sys = (sys ? (sys + "\n\n") : "") +
@@ -12467,7 +12494,7 @@ function requestChatReplyStream(chat, userText, onLine, opts){
   bump();
 
   var rawText = "", rawThought = "", emitted = 0, thinkSent = false, gotAny = false, lastFinish = "";
-  var streamGrounding = null, firstEmittedItem = null;
+  var streamGrounding = null, firstEmittedItem = null, detectedSearchQuery = "";
   var finalThink = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
 
   function flush(isEnd){
@@ -12475,7 +12502,14 @@ function requestChatReplyStream(chat, userText, onLine, opts){
     var lines = parsed.lines;
     var ready = isEnd ? lines.length : Math.max(0, lines.length - 1);
     for(; emitted < ready; emitted++){
-      var item = makeBotItem(lines[emitted], chat);
+      var rawLine = lines[emitted];
+      var splitRes = splitInlineSearchCmd(rawLine);
+      if(splitRes.query && DB.webSearchEnabled && !opts._searchDone){
+        if(!detectedSearchQuery) detectedSearchQuery = splitRes.query;
+        rawLine = splitRes.text;
+        if(!rawLine) continue;
+      }
+      var item = makeBotItem(rawLine, chat);
       if(item){
         if(!thinkSent){
           item.think = parsed.think || finalThink;
@@ -12563,6 +12597,12 @@ function requestChatReplyStream(chat, userText, onLine, opts){
     clearTimeout(idle);
     if(!gotAny) throw new Error("接口返回为空，请检查模型名或反代日志");
     var parsed = flush(true);
+    if(detectedSearchQuery && !opts._searchDone){
+      var ms = new Error("MODEL_SEARCH");
+      ms.code = "MODEL_SEARCH";
+      ms.query = detectedSearchQuery;
+      throw ms;
+    }
     if(!parsed.lines.length){
       var nb = new Error("NO_BODY");
       nb.code = "NO_BODY";
@@ -12572,6 +12612,7 @@ function requestChatReplyStream(chat, userText, onLine, opts){
     }
   }).catch(function(err){
     clearTimeout(idle);
+    if(err && err.code === "MODEL_SEARCH") throw err;
     if(chatStopped(chat)){
       var se = new Error("已停止生成");
       se.code = "STOPPED";
@@ -12637,7 +12678,14 @@ function runReply(chat, t, opts){
         if(!silent && wsMeta && !st.searchTipSent){
           emitSearchStartTip(chat, (wsMeta.queries && wsMeta.queries[0]) || t, st);
         }
+        var modelSearchQuery = "";
         parsed.lines.forEach(function(line){
+          var splitRes = splitInlineSearchCmd(line);
+          if(splitRes.query && DB.webSearchEnabled && !opts._searchDone){
+            if(!modelSearchQuery) modelSearchQuery = splitRes.query;
+            line = splitRes.text;
+            if(!line) return;
+          }
           var msgItem = makeBotItem(line, chat);
           if(msgItem && !silent){
             if(sentCount === 0){
@@ -12648,9 +12696,38 @@ function runReply(chat, t, opts){
             sentCount++;
           }
         });
+        if(modelSearchQuery && !opts._searchDone){
+          var ms = new Error("MODEL_SEARCH");
+          ms.code = "MODEL_SEARCH";
+          ms.query = modelSearchQuery;
+          throw ms;
+        }
       });
     }
     return job.catch(function(err){
+      if(!silent && !st.stopped && err && err.code === "MODEL_SEARCH" && !opts._searchDone){
+        opts._searchDone = true;
+        var sq = err.query || t;
+        emitSearchStartTip(chat, sq, st);
+        st.searchingText = "正在联网搜索...";
+        updateTitleText();
+        return performWebSearch(sq, {autonomous: false}).then(function(res){
+          opts.webSearchContext = (res && res.summary) ? res.summary : "（未检索到相关网页结果，请直接自然回复用户）";
+        }).catch(function(){
+          if(!st.stopped) showMiniToast("联网搜索失败，已降级离线回复");
+          opts.webSearchContext = "（本次联网搜索失败，请直接自然回复用户，不要再次输出搜索指令）";
+        }).finally(function(){
+          st.searchingText = "";
+          updateTitleText();
+        }).then(function(){
+          if(st.stopped){
+            var se = new Error("已停止生成");
+            se.code = "STOPPED";
+            throw se;
+          }
+          return once();
+        });
+      }
       if(!silent && !st.stopped && err && err.code === "NO_BODY" && attempt < 2){
         attempt++;
         st.retryHint = "【注意】你上一次回复只输出了思维链，没有输出正文。这一次必须在 </think> 之后另起一行，输出至少一条正式聊天消息，不能只输出思维链。";
@@ -12661,59 +12738,21 @@ function runReply(chat, t, opts){
   }
 
   var preStep = Promise.resolve();
-  if(!silent && DB.webSearchEnabled && DB.webSearchMode === "api" && t && !/^\[图片\]$/.test(String(t).trim())){
-    var triggerMode = DB.webSearchTrigger || "auto";
-    var prov = DB.webSearchProvider || "deepseek_responses";
-
-    function applySearchResult(res){
+  if(!silent && DB.webSearchEnabled && DB.webSearchMode === "api" && (DB.webSearchTrigger || "auto") === "always" && t && !/^\[图片\]$/.test(String(t).trim())){
+    opts._searchDone = true;
+    emitSearchStartTip(chat, t, st);
+    st.searchingText = "正在联网搜索...";
+    updateTitleText();
+    preStep = performWebSearch(t, {autonomous: false}).then(function(res){
       if(res && res.searched && res.summary){
-        if(!st.stopped && !st.searchTipSent){
-          emitSearchStartTip(chat, (res.queries && res.queries[0]) || t, st);
-        }
         opts.webSearchContext = res.summary;
-        opts.webSearchMeta = {
-          queries: res.queries || [],
-          sources: res.sources || [],
-          count: res.count || 0,
-          summary: res.summary
-        };
       }
-    }
-
-    if(triggerMode === "auto" && prov === "deepseek_responses"){
-      st.searchingText = "正在思考是否联网...";
+    }).catch(function(){
+      if(!st.stopped) showMiniToast("联网搜索失败，已降级离线回复");
+    }).finally(function(){
+      st.searchingText = "";
       updateTitleText();
-      preStep = performWebSearch(t, {autonomous: true}).then(applySearchResult).catch(function(){
-        if(!st.stopped) showMiniToast("联网搜索失败，已降级离线回复");
-      }).finally(function(){
-        st.searchingText = "";
-        updateTitleText();
-      });
-    }else if(triggerMode === "auto"){
-      preStep = decideIfNeedWebSearch(chat, t).then(function(dec){
-        if(st.stopped || !dec || !dec.need) return;
-        var sq = dec.query || t;
-        emitSearchStartTip(chat, sq, st);
-        st.searchingText = "正在联网搜索...";
-        updateTitleText();
-        return performWebSearch(sq, {autonomous: false}).then(applySearchResult);
-      }).catch(function(){
-        if(!st.stopped) showMiniToast("联网搜索失败，已降级离线回复");
-      }).finally(function(){
-        st.searchingText = "";
-        updateTitleText();
-      });
-    }else{
-      emitSearchStartTip(chat, t, st);
-      st.searchingText = "正在联网搜索...";
-      updateTitleText();
-      preStep = performWebSearch(t, {autonomous: false}).then(applySearchResult).catch(function(){
-        if(!st.stopped) showMiniToast("联网搜索失败，已降级离线回复");
-      }).finally(function(){
-        st.searchingText = "";
-        updateTitleText();
-      });
-    }
+    });
   }
 
   return preStep.then(function(){
