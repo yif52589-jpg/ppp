@@ -10519,6 +10519,21 @@ function findStickerLoose(raw){
     .replace(/^[「『【\[（("“]+/, "")
     .replace(/[」』】\]）)"”。.!！?？~～\s]+$/, "")
     .trim();
+  /* 修复：备注本身是纯标点（如「?」「？」「!」「~」）时，上面的去标点会把它删空，导致匹配不到。
+     这里先保留标点做一次精确匹配，并把全角/半角标点视为相同 */
+  var _pn = function(t){
+    return (t || "").trim().toLowerCase()
+      .replace(/？/g, "?").replace(/！/g, "!").replace(/～/g, "~")
+      .replace(/。/g, ".").replace(/，/g, ",").replace(/\s+/g, "");
+  };
+  var _qRaw = _pn((raw || "")
+    .replace(/^[「『【\[（(\"“]+/, "")
+    .replace(/[」』】\]）)\"”]+$/, "")
+    .replace(/^表情(?:包)?\s*[:：]\s*/, ""));
+  if(_qRaw){
+    var _hit = DB.stickers.find(function(x){ return x && x.url && _pn(x.remark) === _qRaw; });
+    if(_hit) return _hit;
+  }
   if(!q) return null;
   var exact = findStickerByRemark(q);
   if(exact) return exact;
@@ -17809,6 +17824,21 @@ function findStickerLoose(raw){
     .replace(/^[「『【\[（("“]+/, "")
     .replace(/[」』】\]）)"”。.!！?？~～\s]+$/, "")
     .trim();
+  /* 修复：备注本身是纯标点（如「?」「？」「!」「~」）时，上面的去标点会把它删空，导致匹配不到。
+     这里先保留标点做一次精确匹配，并把全角/半角标点视为相同 */
+  var _pn = function(t){
+    return (t || "").trim().toLowerCase()
+      .replace(/？/g, "?").replace(/！/g, "!").replace(/～/g, "~")
+      .replace(/。/g, ".").replace(/，/g, ",").replace(/\s+/g, "");
+  };
+  var _qRaw = _pn((raw || "")
+    .replace(/^[「『【\[（(\"“]+/, "")
+    .replace(/[」』】\]）)\"”]+$/, "")
+    .replace(/^表情(?:包)?\s*[:：]\s*/, ""));
+  if(_qRaw){
+    var _hit = DB.stickers.find(function(x){ return x && x.url && _pn(x.remark) === _qRaw; });
+    if(_hit) return _hit;
+  }
   if(!q) return null;
   var exact = findStickerByRemark(q);
   if(exact) return exact;
