@@ -10607,10 +10607,19 @@ function extractGeminiGrounding(json){
   };
 }
 
+function hasExplicitSearchIntent(text){
+  var s = String(text || "").trim();
+  if(!s) return false;
+  return /(搜一下|搜一搜|搜搜|查一下|查一查|查查|帮我搜|帮我查|去搜|去查|上网搜|百度一下|谷歌一下|联网|最新|热搜|热度榜|排行榜|热榜|榜单|新闻|热点|今天天气|明天天气|天气预报|股价|汇率|比分|赛程|多少钱|价格|售价|什么时候出|什么时候上映|发布时间|发售|攻略|官网|教程|真的吗|是真的吗|发生了什么|2025年|2026年|26年)/.test(s);
+}
+
 function decideIfNeedWebSearch(chat, userText){
   var q = String(userText || "").trim();
   if(!q || q.length < 2 || /^\[图片\]$/.test(q)){
     return Promise.resolve({need: false, query: ""});
+  }
+  if(hasExplicitSearchIntent(q)){
+    return Promise.resolve({need: true, query: q.slice(0, 80)});
   }
   var base = normalizeBase(DB.api2Url || DB.apiUrl);
   var apiKey = ((DB.api2Url ? DB.api2Key : DB.apiKey) || "").trim();
@@ -10619,15 +10628,28 @@ function decideIfNeedWebSearch(chat, userText){
     return Promise.resolve({need: false, query: ""});
   }
 
+  var recentCtx = "";
+  if(chat && Array.isArray(chat.msgs) && chat.msgs.length){
+    var tail = chat.msgs.slice(-4).filter(inHistory).map(function(m){
+      return (m.who === "me" ? "用户：" : "对方：") + historyText(m).slice(0, 80);
+    });
+    if(tail.length) recentCtx = "最近对话参考：\n" + tail.join("\n") + "\n\n";
+  }
+
   var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
   var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
   var nowStr = new Date().toLocaleDateString("zh-CN");
   var judgePrompt =
     "你是联网搜索判断器。当前日期：" + nowStr + "。\n" +
-    "判断用户下面这句话是否需要联网查询实时/最新信息、新闻、天气、股价、比赛、百科事实或具体资料。\n" +
-    "如果是日常闲聊、情感对话、角色扮演互动、问候或不需要外部实时事实的内容，一律返回 need:false。\n" +
-    "只输出纯 JSON，不要任何多余文字：{\"need\":true或false,\"query\":\"需要搜索时的精简中文关键词\"}\n" +
-    "用户消息：" + q.slice(0, 300);
+    "请积极判断用户最新消息是否适合联网搜索。凡是涉及以下任意一项，都必须返回 need:true：\n" +
+    "1. 用户要求查/搜/看看某事，或对某个事实/消息表达好奇或求证；\n" +
+    "2. 涉及新闻、热搜、榜单、天气、日期事件、体育比赛、金融价格、商品评测、旅游攻略；\n" +
+    "3. 涉及具体歌曲、歌手、电影、剧集、游戏、动漫、人物、品牌、软件、梗、流行词或具体知识问答；\n" +
+    "4. 任何不确定或可能有时效性的信息（宁可多搜，不要漏搜）。\n" +
+    "只有纯日常寒暄/情感互动（例如“早安”“晚安”“在干嘛”“吃饭了吗”“抱抱”“想你了”）才返回 need:false。\n" +
+    "只输出纯 JSON，不要任何多余文字：{\"need\":true或false,\"query\":\"适合搜索引擎的精简中文关键词\"}\n\n" +
+    recentCtx +
+    "用户最新消息：" + q.slice(0, 300);
 
   return fetchWithTimeout(url, {
     method: "POST",
@@ -10678,10 +10700,11 @@ function performWebSearch(query, overrideCfg){
       : (normalizeBase(url || "https://api.deepseek.com") + "/responses");
     if(!apiKey) return Promise.reject(new Error("请先填写 DeepSeek API Key"));
     var dsModel = model || "deepseek-chat";
-    var autoMode = !!cfg.autonomous;
+    var autoMode = !!cfg.autonomous && !hasExplicitSearchIntent(q);
+    var nowDsStr = new Date().toLocaleDateString("zh-CN");
     var dsPrompt = autoMode
-      ? ("请判断以下用户消息是否需要联网查询实时或客观事实信息。如果只是日常闲聊/寒暄/角色扮演互动而不需要联网，请直接只回复 NO_SEARCH 且不要调用搜索工具；如果需要联网，请调用 deepseek_web_search 工具检索并输出简洁客观的中文要点摘要（最多" + count + "条）：\n" + q)
-      : ("请务必使用 deepseek_web_search 工具联网检索以下问题的最新实时信息，并输出简洁客观的中文要点摘要（最多" + count + "条，保留关键事实与时间）：\n" + q);
+      ? ("当前日期：" + nowDsStr + "。请积极判断是否需要联网检索。凡是涉及新闻、榜单、热搜、天气、歌曲/影视/游戏/人物/商品/攻略/百科事实、最新动态、或用户让你查一查/搜一搜的内容，请务必优先调用 deepseek_web_search 工具检索真实最新信息，并输出简洁客观的中文要点摘要（最多" + count + "条，宁可主动搜索也不要凭记忆猜测）。只有纯日常寒暄/情感闲聊（如早安、晚安、吃饭了吗、抱抱）才直接只回复 NO_SEARCH 且不调用搜索工具：\n" + q)
+      : ("当前日期：" + nowDsStr + "。请务必调用 deepseek_web_search 工具联网检索以下问题的最新实时信息，并输出简洁客观的中文要点摘要（最多" + count + "条，保留关键事实与时间）：\n" + q);
     return fetchWithTimeout(dsRespUrl, {
       method: "POST",
       headers: {
@@ -12445,6 +12468,11 @@ function buildGeminiBody(chat, userText, webSearchContext){
     sys = (sys ? (sys + "\n\n") : "") +
       "【实时联网搜索参考信息】\n以下是系统为你自动检索到的最新网页摘要，请结合人设自然参考作答，不要生硬照搬链接或暴露“系统检索”字样：\n" +
       webSearchContext;
+  }else if(DB.webSearchEnabled && DB.webSearchMode === "native"){
+    var todayStr = new Date().toLocaleDateString("zh-CN");
+    sys = (sys ? (sys + "\n\n") : "") +
+      "【实时联网搜索指令（当前日期：" + todayStr + "）】\n" +
+      "你已开启实时联网搜索工具（google_search）。凡是用户提到最新新闻、热搜、榜单、天气、价格、歌曲/影视/游戏/人物/攻略/百科事实、近期事件，或明确让你“搜一下/查一下/看看”时，必须优先调用联网搜索工具获取真实最新资料后再结合人设自然回复，严禁凭旧记忆瞎猜或编造！只有纯日常寒暄闲聊时才无需搜索。";
   }
 
   var history = chat.msgs.slice(-24).filter(inHistory);
