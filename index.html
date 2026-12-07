@@ -1547,6 +1547,11 @@ body.app-wechat{--link:#7C90A9;--blue:#07c160}
 body.app-wechat #chatView:not(.theme-wechat){--blue:#0a84ff}
 body.app-its{--link:#7C90A9;--wx-green:#0a84ff}
 body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
+body.app-talkmaker{--link:#7C90A9;--wx-green:#ffe135;--blue:#ffe135;--bar:#202020;--line:#2d2d30}
+body.app-talkmaker .btn:not(.sec):not(.danger),
+body.app-talkmaker .circle-chk.on{color:#111}
+body.app-talkmaker #chatView.theme-wechat:not(.theme-talkmaker){--wx-green:#07c160;--blue:#07c160}
+body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a84ff}
 .prof-hist-meta,.md-author,.md-loc,.md-cmt-item strong,.cp-act,.cp-act span,.cp-act svg,.mom-likes-line,.mom-cmt-line strong,.prof-footer-link,.fm-hint{color:#7C90A9 !important}
 .tg-link{color:var(--link,#7c9ac4)}
 
@@ -4780,7 +4785,7 @@ function makeChat(title, name){
     name: name || "对方",
     avatar: "",
     bgImg: "",
-    theme: (typeof DB !== "undefined" && DB.appTheme === "iTextStories") ? "iTextStories" : "WeChat",
+    theme: (typeof DB !== "undefined" && (DB.appTheme === "iTextStories" || DB.appTheme === "talkmaker")) ? DB.appTheme : "WeChat",
     pinned: false,
     unread: false,
     unreadCount: 0,
@@ -5004,7 +5009,7 @@ function ensureSumDefaults(){
   if(!DB.sumPrompt3 || !DB.sumPrompt3.trim() || DB.sumPrompt3.trim() === OLD_SUM3) DB.sumPrompt3 = DEFAULT_SUM3;
   if(DB.sumPrompt1 && DB.sumPrompt1.trim() === OLD_SUM1) DB.sumPrompt1 = DEFAULT_SUM1;
   if(!Array.isArray(DB.tags)) DB.tags = [];
-  if(DB.appTheme !== "iTextStories" && DB.appTheme !== "WeChat") DB.appTheme = "WeChat";
+  if(DB.appTheme !== "iTextStories" && DB.appTheme !== "WeChat" && DB.appTheme !== "talkmaker") DB.appTheme = "WeChat";
   if(!DB.sumPrompt1 || !DB.sumPrompt1.trim()) DB.sumPrompt1 = DEFAULT_SUM1;
   if(typeof DB.sendDelay !== "number" || isNaN(DB.sendDelay) || DB.sendDelay < 0) DB.sendDelay = 5;
   if(typeof DB.sendRealTime !== "boolean") DB.sendRealTime = true;
@@ -6778,7 +6783,7 @@ function renderThemeOptions(){
     opt.appendChild(info);
     opt.onclick = function(){
       chat.theme = t.id;
-      DB.appTheme = (t.id === "talkmaker") ? "WeChat" : t.id;
+      DB.appTheme = t.id;
       applyAppTheme();
       saveDB();
       refreshChatInfo();
@@ -19124,11 +19129,17 @@ $("ncmSearchInput").addEventListener("keydown", function(e){
   }
 });
 
-function appThemeName(){ return DB.appTheme === "iTextStories" ? "iTextStories" : "WeChat"; }
+function appThemeName(){
+  if(DB.appTheme === "iTextStories") return "iTextStories";
+  if(DB.appTheme === "talkmaker") return "talkmaker";
+  return "WeChat";
+}
 function applyAppTheme(){
-  var wx = DB.appTheme !== "iTextStories";
-  document.body.classList.toggle("app-wechat", wx);
-  document.body.classList.toggle("app-its", !wx);
+  var isIts = DB.appTheme === "iTextStories";
+  var isTm = DB.appTheme === "talkmaker";
+  document.body.classList.toggle("app-wechat", !isIts && !isTm);
+  document.body.classList.toggle("app-its", isIts);
+  document.body.classList.toggle("app-talkmaker", isTm);
   var lab = $("tabChatLabel"); if(lab) lab.textContent = appThemeName();
   if(currentTab === "chats") $("mainHeaderTitle").textContent = appThemeName();
 }
