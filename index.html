@@ -11409,10 +11409,16 @@ function buildSystemPrompt(chat){
     });
     if(stickerRemarks.length){
       otherLines.push(
-        "[表情包规则] 表情包的统一格式是「表情包备注」（用中文直角引号「」包裹备注名，单独占一行，不加任何前缀或标点）。\n" +
-        "当前可用的表情包列表（只能从以下原词中精确选择，严禁自造）：\n" +
+        "[表情包铁律（必须严格遵守）]\n" +
+        "1. 发送表情包时，必须用中文直角引号「」包裹备注名，并且【严格单独占一行】，前后不能有任何文字、标点或空格。\n" +
+        "2. 【严禁】把「表情包备注」接在普通文字句尾或夹在句子中间！想先说话再发表情包，必须先换行再单独输出「备注」。\n" +
+        "3. 只能从以下可用列表中精确选择原词，严禁自造备注：\n" +
         stickerRemarks.map(function(r){ return "「" + r + "」"; }).join("、") + "\n" +
-        "示例：单独一行直接输出 「" + stickerRemarks[0] + "」 即可发送对应表情包图片。"
+        "✅ 正确示例（文字和表情包必须分两行）：\n" +
+        "笑死我了\n" +
+        "「" + stickerRemarks[0] + "」\n" +
+        "❌ 错误示例（绝对禁止这样接在后面）：\n" +
+        "笑死我了「" + stickerRemarks[0] + "」"
       );
     }
     otherLines.push(
@@ -11790,6 +11796,40 @@ function parseThinkAndLines(rawObj, chat, dry){
       if(/^(否|无)[。.!！]?$/.test(s)) return false;
       return true;
     });
+
+  if(isWeChatTheme(chat) && Array.isArray(DB.stickers) && DB.stickers.length){
+    var splitLines = [];
+    lines.forEach(function(line){
+      if(!line || line.indexOf("「") === -1 || line.indexOf("」") === -1){
+        splitLines.push(line);
+        return;
+      }
+      if(/^「[^「」]+」$/.test(line) || /^(?:\d+\s*秒\s*语音消息|文字图|位置|红包|转账)\s*[：:]/.test(line)){
+        splitLines.push(line);
+        return;
+      }
+      var re = /「([^「」]{1,40})」/g;
+      var lastIdx = 0;
+      var matchedAny = false;
+      var m;
+      while((m = re.exec(line)) !== null){
+        var stHit = findStickerLoose(m[1]);
+        if(!stHit) continue;
+        matchedAny = true;
+        var before = line.slice(lastIdx, m.index).trim();
+        if(before) splitLines.push(before);
+        splitLines.push("「" + (stHit.remark || m[1]).trim() + "」");
+        lastIdx = m.index + m[0].length;
+      }
+      if(!matchedAny){
+        splitLines.push(line);
+      }else{
+        var after = line.slice(lastIdx).trim();
+        if(after) splitLines.push(after);
+      }
+    });
+    lines = splitLines;
+  }
 
   return {
     think: collectedThinks.join("\n\n"),
@@ -12503,6 +12543,10 @@ function requestChatReplyStream(chat, userText, onLine, opts){
     var gm = extractGeminiGrounding(json);
     if(gm){
       streamGrounding = gm;
+      var curSt = inflight[chat.id];
+      if(curSt && !curSt.searchTipSent){
+        emitSearchStartTip(chat, (gm.queries && gm.queries[0]) || userText, curSt);
+      }
       if(firstEmittedItem && !firstEmittedItem.webSearch){
         firstEmittedItem.webSearch = gm;
         saveDB();
@@ -12581,12 +12625,29 @@ function requestChatReplyStream(chat, userText, onLine, opts){
   });
 }
 
+function emitSearchStartTip(chat, query, st){
+  if(!chat) return;
+  if(st){
+    if(st.searchTipSent) return;
+    st.searchTipSent = true;
+  }
+  var who = (chat.name || "对方").trim() || "对方";
+  var q = String(query || "").trim().replace(/\s+/g, " ").slice(0, 60);
+  if(!q) return;
+  add({
+    who: "sys",
+    recalled: true,
+    text: who + "开始搜索［" + q + "］",
+    time: Date.now()
+  }, chat);
+}
+
 function runReply(chat, t, opts){
   if(chat && chat.isSelf) return;
   opts = Object.assign({}, opts || {});
   var silent = !!opts.silentUserMsg;
   if(inflight[chat.id]) return Promise.resolve();
-  var st = {abort: null, stopped: false, retryHint: "", searchingText: ""};
+  var st = {abort: null, stopped: false, retryHint: "", searchingText: "", searchTipSent: false};
   inflight[chat.id] = st;
   setTyping(true);
   var attempt = 0;
@@ -12616,6 +12677,9 @@ function runReply(chat, t, opts){
         }
         var sentCount = 0;
         var wsMeta = opts.webSearchMeta || (rawObj && rawObj.webSearch) || null;
+        if(!silent && wsMeta && !st.searchTipSent){
+          emitSearchStartTip(chat, (wsMeta.queries && wsMeta.queries[0]) || t, st);
+        }
         parsed.lines.forEach(function(line){
           var msgItem = makeBotItem(line, chat);
           if(msgItem && !silent){
@@ -12646,6 +12710,9 @@ function runReply(chat, t, opts){
 
     function applySearchResult(res){
       if(res && res.searched && res.summary){
+        if(!st.stopped && !st.searchTipSent){
+          emitSearchStartTip(chat, (res.queries && res.queries[0]) || t, st);
+        }
         opts.webSearchContext = res.summary;
         opts.webSearchMeta = {
           queries: res.queries || [],
@@ -12672,9 +12739,11 @@ function runReply(chat, t, opts){
     }else if(triggerMode === "auto"){
       preStep = decideIfNeedWebSearch(chat, t).then(function(dec){
         if(st.stopped || !dec || !dec.need) return;
+        var sq = dec.query || t;
+        emitSearchStartTip(chat, sq, st);
         st.searchingText = "正在联网搜索...";
         updateTitleText();
-        return performWebSearch(dec.query || t, {autonomous: false}).then(applySearchResult);
+        return performWebSearch(sq, {autonomous: false}).then(applySearchResult);
       }).catch(function(){
         if(!st.stopped) showMiniToast("联网搜索失败，已降级离线回复");
       }).finally(function(){
@@ -12682,6 +12751,7 @@ function runReply(chat, t, opts){
         updateTitleText();
       });
     }else{
+      emitSearchStartTip(chat, t, st);
       st.searchingText = "正在联网搜索...";
       updateTitleText();
       preStep = performWebSearch(t, {autonomous: false}).then(applySearchResult).catch(function(){
