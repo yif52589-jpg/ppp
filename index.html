@@ -2950,6 +2950,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
                     <option value="tavily">Tavily（推荐，支持前端直连）</option>
                     <option value="bocha">博查 Bocha（中文搜索）</option>
                     <option value="serper">Serper（Google 搜索）</option>
+                    <option value="llm">联网模型 API（OpenAI / Gemini 兼容，如 Perplexity）</option>
                     <option value="custom">自定义中转 / Worker 搜索 API</option>
                   </select>
                 </label>
@@ -2960,6 +2961,15 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
                 <label>
                   <span>搜索 API Key</span>
                   <input type="password" id="sWebSearchKey" placeholder="填入对应搜索服务的 API Key">
+                </label>
+                <label id="webSearchModelRow">
+                  <span>选择 / 填写联网模型（联网模型模式必填，其他可选）</span>
+                  <div class="inline-row">
+                    <select id="sWebSearchModelSelect" style="display:none"></select>
+                    <input type="text" id="sWebSearchModel" placeholder="例如 sonar / gemini-2.5-flash">
+                    <button type="button" class="btn sm" id="fetchWebSearchModelsBtn">拉取模型</button>
+                  </div>
+                  <div class="status-tip" id="webSearchModelStatus"></div>
                 </label>
                 <div class="setting-inline-row">
                   <span>每次参考结果数</span>
@@ -2973,6 +2983,60 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
                 </div>
                 <div class="status-tip" id="webSearchStatus"></div>
               </div>
+            </div>
+          </div>
+
+          <div class="p-card">
+            <div class="p-card-hd"><span>语音 API（TTS 朗读与语音消息播放）</span></div>
+            <div class="toggle-row" id="ttsEnabledToggle" role="checkbox" aria-checked="false" tabindex="0">
+              <span>开启语音 API</span>
+              <div class="circle-chk" id="ttsEnabledChk"></div>
+            </div>
+            <div id="ttsConfigWrap" style="display:none">
+              <label>
+                <span>语音接口格式</span>
+                <select id="sTtsFormat">
+                  <option value="openai">OpenAI 兼容 TTS（/v1/audio/speech）</option>
+                  <option value="minimax">MiniMax 语音（/v1/t2a_v2）</option>
+                  <option value="custom">自定义 TTS 链接（返回音频或 audio_url）</option>
+                </select>
+              </label>
+              <label>
+                <span>语音 API 链接</span>
+                <input type="url" id="sTtsUrl" placeholder="例如 https://api.openai.com 或中转地址">
+              </label>
+              <label>
+                <span>语音 API Key</span>
+                <input type="password" id="sTtsKey" placeholder="填入语音服务的 API Key">
+              </label>
+              <label>
+                <span>选择 / 填写语音模型</span>
+                <div class="inline-row">
+                  <select id="sTtsModelSelect" style="display:none"></select>
+                  <input type="text" id="sTtsModel" placeholder="例如 tts-1 / speech-02-turbo / CosyVoice2-0.5B">
+                  <button type="button" class="btn sm" id="fetchTtsModelsBtn">拉取模型</button>
+                </div>
+                <div class="status-tip" id="ttsModelStatus"></div>
+              </label>
+              <label>
+                <span>音色 / Voice ID</span>
+                <input type="text" id="sTtsVoice" placeholder="例如 alloy / nova / female-shaonv">
+              </label>
+              <div class="setting-inline-row">
+                <span>语速倍率</span>
+                <div class="sec-edit-wrap">
+                  <input type="number" class="sec-num-input" id="sTtsSpeed" min="0.5" max="2" step="0.1" value="1">
+                  <span>x</span>
+                </div>
+              </div>
+              <div class="toggle-row" id="ttsAutoPlayToggle" role="checkbox" aria-checked="false" tabindex="0">
+                <span>自动播放对方发来的语音消息</span>
+                <div class="circle-chk" id="ttsAutoPlayChk"></div>
+              </div>
+              <div class="inline-row" style="margin-top:8px">
+                <button type="button" class="btn sm sec" id="testTtsBtn">试听测试</button>
+              </div>
+              <div class="status-tip" id="ttsStatus"></div>
             </div>
           </div>
         </div>
@@ -4516,6 +4580,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
 <!-- 聊天内消息长按操作菜单 -->
 <div id="msgMenuMask">
   <div id="msgMenu">
+    <button type="button" id="actSpeak">朗读</button>
     <button type="button" id="actQuote">引用</button>
     <button type="button" id="actFav">收藏</button>
     <button type="button" id="actRegen">重生</button>
@@ -4775,7 +4840,18 @@ var DB = {
   webSearchProvider: "tavily",
   webSearchUrl: "",
   webSearchKey: "",
+  webSearchModel: "",
+  webSearchModels: [],
   webSearchCount: 5,
+  ttsEnabled: false,
+  ttsFormat: "openai",
+  ttsUrl: "",
+  ttsKey: "",
+  ttsModel: "tts-1",
+  ttsModels: [],
+  ttsVoice: "alloy",
+  ttsSpeed: 1,
+  ttsAutoPlay: false,
   sumMode: "third",
   sumPrompt3: DEFAULT_SUM3,
   sumPrompt1: DEFAULT_SUM1,
@@ -4863,12 +4939,23 @@ function ensureSumDefaults(){
   }
   if(typeof DB.webSearchEnabled !== "boolean") DB.webSearchEnabled = false;
   if(DB.webSearchMode !== "native" && DB.webSearchMode !== "api") DB.webSearchMode = "native";
-  if(["tavily", "bocha", "serper", "custom"].indexOf(DB.webSearchProvider) === -1) DB.webSearchProvider = "tavily";
+  if(["tavily", "bocha", "serper", "llm", "custom"].indexOf(DB.webSearchProvider) === -1) DB.webSearchProvider = "tavily";
   if(typeof DB.webSearchUrl !== "string") DB.webSearchUrl = "";
   if(typeof DB.webSearchKey !== "string") DB.webSearchKey = "";
+  if(typeof DB.webSearchModel !== "string") DB.webSearchModel = "";
+  if(!Array.isArray(DB.webSearchModels)) DB.webSearchModels = [];
   if(typeof DB.webSearchCount !== "number" || isNaN(DB.webSearchCount) || DB.webSearchCount < 1){
     DB.webSearchCount = 5;
   }
+  if(typeof DB.ttsEnabled !== "boolean") DB.ttsEnabled = false;
+  if(["openai", "minimax", "custom"].indexOf(DB.ttsFormat) === -1) DB.ttsFormat = "openai";
+  if(typeof DB.ttsUrl !== "string") DB.ttsUrl = "";
+  if(typeof DB.ttsKey !== "string") DB.ttsKey = "";
+  if(typeof DB.ttsModel !== "string") DB.ttsModel = "tts-1";
+  if(!Array.isArray(DB.ttsModels)) DB.ttsModels = [];
+  if(typeof DB.ttsVoice !== "string") DB.ttsVoice = "alloy";
+  if(typeof DB.ttsSpeed !== "number" || isNaN(DB.ttsSpeed) || DB.ttsSpeed < 0.5 || DB.ttsSpeed > 2) DB.ttsSpeed = 1;
+  if(typeof DB.ttsAutoPlay !== "boolean") DB.ttsAutoPlay = false;
   if(DB.sumMode !== "first") DB.sumMode = "third";
   if(!DB.sumPrompt3 || !DB.sumPrompt3.trim() || DB.sumPrompt3.trim() === OLD_SUM3) DB.sumPrompt3 = DEFAULT_SUM3;
   if(DB.sumPrompt1 && DB.sumPrompt1.trim() === OLD_SUM1) DB.sumPrompt1 = DEFAULT_SUM1;
@@ -8659,6 +8746,10 @@ function openMsgMenu(index, bubbleEl){
   if(!m || m.recalled) return;
   activeMenuIndex = index;
 
+  var speakText = (m.voiceText || m.text || m.textImg || "").trim();
+  if($("actSpeak")){
+    $("actSpeak").style.display = (DB.ttsEnabled && speakText && !m.img) ? "inline-block" : "none";
+  }
   $("actEdit").style.display = (m.img || m.wxType) ? "none" : "inline-block";
   var canRegen = !sending && sendWaitLeft <= 0 && !sendWaitPaused && !!getRegenPlan(chat, index);
   $("actRegen").style.display = canRegen ? "inline-block" : "none";
@@ -8683,6 +8774,17 @@ function openMsgMenu(index, bubbleEl){
 function closeMsgMenu(){
   $("msgMenuMask").classList.remove("on");
   activeMenuIndex = -1;
+}
+
+if($("actSpeak")){
+  $("actSpeak").onclick = function(){
+    var idx = activeMenuIndex;
+    closeMsgMenu();
+    var chat = curChat();
+    var m = chat && chat.msgs && chat.msgs[idx];
+    if(!m) return;
+    playTtsForMessage(m);
+  };
 }
 
 $("msgMenuMask").onclick = function(e){
@@ -9766,6 +9868,9 @@ function buildWeChatSpecialBubble(b, m, chat){
     bar.onclick = function(ev){
       if(multiMode) return;
       ev.stopPropagation();
+      if(DB.ttsEnabled && (m.voiceText || m.text)){
+        playTtsForMessage(m);
+      }
       m.showVoiceText = !m.showVoiceText;
       saveDB();
       redrawKeepScroll();
@@ -10351,7 +10456,62 @@ function performWebSearch(query, overrideCfg){
   var provider = cfg.provider || DB.webSearchProvider || "tavily";
   var url = (cfg.url !== undefined ? cfg.url : DB.webSearchUrl || "").trim() || getDefaultWebSearchUrl(provider);
   var apiKey = (cfg.key !== undefined ? cfg.key : DB.webSearchKey || "").trim();
+  var model = (cfg.model !== undefined ? cfg.model : DB.webSearchModel || "").trim().replace(/^models\//, "");
   var count = Math.min(10, Math.max(1, parseInt(cfg.count !== undefined ? cfg.count : DB.webSearchCount, 10) || 5));
+
+  if(provider === "llm"){
+    var llmRawUrl = url || (DB.apiUrl || "").trim();
+    var llmKey = apiKey || (url ? "" : (DB.apiKey || "").trim());
+    var llmModel = model || (DB.apiModel || "").trim().replace(/^models\//, "");
+    if(!llmRawUrl) return Promise.reject(new Error("请先填写联网搜索 API 链接"));
+    if(!llmModel) return Promise.reject(new Error("请先拉取或填写联网模型名称"));
+    var searchPrompt = "请联网检索以下问题的最新实时信息，并输出简洁客观的中文要点摘要（最多" + count + "条，保留关键事实与时间）：\n" + q;
+    var fmt = detectVisionApiFormat(llmRawUrl, "auto");
+    if(fmt === "openai"){
+      var oaUrl = /\/chat\/completions$/i.test(llmRawUrl)
+        ? llmRawUrl
+        : (normalizeBase(llmRawUrl) + "/v1/chat/completions");
+      var oaHeaders = {"Content-Type": "application/json"};
+      if(llmKey) oaHeaders["Authorization"] = "Bearer " + llmKey;
+      return fetchWithTimeout(oaUrl, {
+        method: "POST",
+        headers: oaHeaders,
+        body: JSON.stringify({
+          model: llmModel,
+          messages: [{role: "user", content: searchPrompt}],
+          temperature: 0.2
+        })
+      }, 25000).then(function(res){
+        return res.text().then(function(txt){
+          if(!res.ok) throw new Error("联网模型 HTTP " + res.status + "：" + txt.slice(0, 120));
+          var json = JSON.parse(txt);
+          var c = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+          if(Array.isArray(c)) c = c.map(function(x){ return (x && x.text) || ""; }).join("");
+          var out = String(c || "").trim();
+          return {summary: out, count: out ? 1 : 0};
+        });
+      });
+    }
+    var gmBase = normalizeBase(llmRawUrl);
+    var gmKeyPart = llmKey ? ("?key=" + encodeURIComponent(llmKey)) : "";
+    var gmUrl = gmBase + "/v1beta/models/" + encodeURIComponent(llmModel) + ":generateContent" + gmKeyPart;
+    return fetchWithTimeout(gmUrl, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        contents: [{role: "user", parts: [{text: searchPrompt}]}],
+        tools: [{google_search: {}}]
+      })
+    }, 25000).then(function(res){
+      return res.text().then(function(txt){
+        if(!res.ok) throw new Error("联网模型 HTTP " + res.status + "：" + txt.slice(0, 120));
+        var json = JSON.parse(txt);
+        var ex = extractReplyPayload(json);
+        var out = (ex && ex.text ? ex.text : "").trim();
+        return {summary: out, count: out ? 1 : 0};
+      });
+    });
+  }
 
   if(!url) return Promise.reject(new Error("请先填写联网搜索 API 链接"));
   if(!apiKey && provider !== "custom") return Promise.reject(new Error("请先填写联网搜索 API Key"));
@@ -10384,6 +10544,7 @@ function performWebSearch(query, overrideCfg){
   }else{
     if(apiKey) headers["Authorization"] = "Bearer " + apiKey;
     bodyObj = {query: q, q: q, count: count, max_results: count};
+    if(model) bodyObj.model = model;
   }
 
   return fetchWithTimeout(url, {
@@ -10486,6 +10647,163 @@ function sendUserImageMessage(dataUrl){
     return;
   }
   queueUserMessageForAI({who: "me", img: dataUrl, time: Date.now()}, "[图片]", chat);
+}
+
+/* ==================== 语音 API（TTS 合成与播放） ==================== */
+var _ttsCurrentAudio = null;
+var _ttsBlobCache = {};
+
+function stopCurrentTts(){
+  if(_ttsCurrentAudio){
+    try{ _ttsCurrentAudio.pause(); }catch(e){}
+    _ttsCurrentAudio = null;
+  }
+}
+
+function hexToUint8Array(hexStr){
+  var clean = String(hexStr || "").replace(/\s+/g, "");
+  var len = Math.floor(clean.length / 2);
+  var out = new Uint8Array(len);
+  for(var i = 0; i < len; i++){
+    out[i] = parseInt(clean.substr(i * 2, 2), 16) || 0;
+  }
+  return out;
+}
+
+function synthesizeSpeech(text, overrideCfg){
+  var cleanText = String(text || "").trim();
+  if(!cleanText) return Promise.reject(new Error("朗读内容为空"));
+
+  var cfg = overrideCfg || {};
+  var fmt = cfg.format || DB.ttsFormat || "openai";
+  var rawUrl = (cfg.url !== undefined ? cfg.url : DB.ttsUrl || "").trim();
+  var apiKey = (cfg.key !== undefined ? cfg.key : DB.ttsKey || "").trim();
+  var model = (cfg.model !== undefined ? cfg.model : DB.ttsModel || "").trim() || "tts-1";
+  var voice = (cfg.voice !== undefined ? cfg.voice : DB.ttsVoice || "").trim() || "alloy";
+  var speed = parseFloat(cfg.speed !== undefined ? cfg.speed : DB.ttsSpeed);
+  if(isNaN(speed) || speed < 0.5 || speed > 2) speed = 1;
+
+  if(!rawUrl) return Promise.reject(new Error("请先填写语音 API 链接"));
+
+  var cacheKey = [fmt, rawUrl, model, voice, speed, cleanText].join("|");
+  if(!overrideCfg && _ttsBlobCache[cacheKey]){
+    return Promise.resolve(_ttsBlobCache[cacheKey]);
+  }
+
+  var headers = {"Content-Type": "application/json"};
+  if(apiKey) headers["Authorization"] = "Bearer " + apiKey;
+
+  var targetUrl = rawUrl;
+  var bodyObj;
+  if(fmt === "openai"){
+    targetUrl = /\/audio\/speech$/i.test(rawUrl)
+      ? rawUrl
+      : (normalizeBase(rawUrl) + "/v1/audio/speech");
+    bodyObj = {
+      model: model,
+      input: cleanText,
+      voice: voice,
+      speed: speed,
+      response_format: "mp3"
+    };
+  }else if(fmt === "minimax"){
+    targetUrl = /\/t2a/i.test(rawUrl)
+      ? rawUrl
+      : (normalizeBase(rawUrl) + "/v1/t2a_v2");
+    bodyObj = {
+      model: model,
+      text: cleanText,
+      stream: false,
+      voice_setting: {
+        voice_id: voice,
+        speed: speed,
+        vol: 1,
+        pitch: 0
+      },
+      audio_setting: {
+        sample_rate: 32000,
+        bitrate: 128000,
+        format: "mp3"
+      }
+    };
+  }else{
+    bodyObj = {
+      model: model,
+      input: cleanText,
+      text: cleanText,
+      voice: voice,
+      speed: speed
+    };
+  }
+
+  return fetchWithTimeout(targetUrl, {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(bodyObj)
+  }, 30000).then(function(res){
+    if(!res.ok){
+      return res.text().then(function(txt){
+        throw new Error("语音 HTTP " + res.status + "：" + txt.slice(0, 120));
+      });
+    }
+    var ct = (res.headers.get("content-type") || "").toLowerCase();
+    if(ct.indexOf("application/json") !== -1){
+      return res.json().then(function(json){
+        if(json && json.base_resp && json.base_resp.status_code && json.base_resp.status_code !== 0){
+          throw new Error("语音接口错误：" + (json.base_resp.status_msg || json.base_resp.status_code));
+        }
+        var audioUrl = json && (json.audio_url || json.url || (json.data && (json.data.audio_url || json.data.url)));
+        if(audioUrl && /^https?:|^data:audio/i.test(audioUrl)){
+          return audioUrl;
+        }
+        var rawAudio = json && (json.audio || (json.data && json.data.audio));
+        if(typeof rawAudio === "string" && rawAudio.trim()){
+          var s = rawAudio.trim();
+          if(/^data:audio/i.test(s)) return s;
+          if(/^[0-9a-fA-F\s]+$/.test(s) && s.length > 64){
+            var blobHex = new Blob([hexToUint8Array(s)], {type: "audio/mpeg"});
+            return URL.createObjectURL(blobHex);
+          }
+          return "data:audio/mpeg;base64," + s;
+        }
+        throw new Error("语音接口未返回可播放音频");
+      });
+    }
+    return res.blob().then(function(blob){
+      if(!blob || !blob.size) throw new Error("语音接口返回空音频");
+      return URL.createObjectURL(blob);
+    });
+  }).then(function(playUrl){
+    if(!overrideCfg) _ttsBlobCache[cacheKey] = playUrl;
+    return playUrl;
+  }).catch(function(err){
+    if(err && err.name === "AbortError") throw new Error("语音合成超时（30秒无响应）");
+    throw err;
+  });
+}
+
+function playTtsText(text, overrideCfg){
+  stopCurrentTts();
+  return synthesizeSpeech(text, overrideCfg).then(function(audioUrl){
+    var audio = new Audio(audioUrl);
+    _ttsCurrentAudio = audio;
+    audio.onended = function(){
+      if(_ttsCurrentAudio === audio) _ttsCurrentAudio = null;
+    };
+    return audio.play().catch(function(){
+      throw new Error("浏览器拦截了自动播放，请点击后重试");
+    });
+  });
+}
+
+function playTtsForMessage(m){
+  if(!m) return;
+  var txt = (m.voiceText || m.text || m.textImg || "").trim();
+  if(!txt) return;
+  showMiniToast("正在合成语音...");
+  playTtsText(txt).catch(function(err){
+    showMiniToast("语音播放失败：" + (err && err.message ? err.message : "请检查语音 API"));
+  });
 }
 
 function buildHisOthersSummaryForPrompt(chat){
@@ -11432,6 +11750,9 @@ function addBot(item, chatArg){
     return;
   }
   add(item, chat);
+  if(DB.ttsEnabled && DB.ttsAutoPlay && item.who === "bot" && item.wxType === "voice" && item.voiceText && isViewingChat(chat)){
+    playTtsText(item.voiceText).catch(function(){});
+  }
   if(alsoBotPat && item.who === "bot"){
     add({
       who: "sys",
@@ -12407,7 +12728,44 @@ function syncWebSearchUI(){
   var prov = $("sWebSearchProvider") ? $("sWebSearchProvider").value : (DB.webSearchProvider || "tavily");
   var defUrl = getDefaultWebSearchUrl(prov);
   if($("sWebSearchUrl")){
-    $("sWebSearchUrl").placeholder = defUrl ? ("留空默认：" + defUrl) : "请填写自定义搜索接口 URL";
+    $("sWebSearchUrl").placeholder = defUrl
+      ? ("留空默认：" + defUrl)
+      : (prov === "llm" ? "例如 https://api.perplexity.ai 或反代地址（留空复用主 API）" : "请填写自定义搜索接口 URL");
+  }
+}
+
+function syncWebSearchModelSelectUI(){
+  var sel = $("sWebSearchModelSelect");
+  var inp = $("sWebSearchModel");
+  if(!sel || !inp) return;
+  if(DB.webSearchModels && DB.webSearchModels.length){
+    sel.innerHTML = "";
+    DB.webSearchModels.forEach(function(m){
+      var opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m;
+      sel.appendChild(opt);
+    });
+    var customOpt = document.createElement("option");
+    customOpt.value = "__custom__";
+    customOpt.textContent = "手动输入模型...";
+    sel.appendChild(customOpt);
+
+    sel.style.display = "block";
+    if(DB.webSearchModel && DB.webSearchModels.indexOf(DB.webSearchModel) !== -1){
+      sel.value = DB.webSearchModel;
+      inp.style.display = "none";
+    }else if(DB.webSearchModel){
+      sel.value = "__custom__";
+      inp.style.display = "block";
+    }else{
+      sel.value = DB.webSearchModels[0];
+      inp.value = DB.webSearchModels[0];
+      inp.style.display = "none";
+    }
+  }else{
+    sel.style.display = "none";
+    inp.style.display = "block";
   }
 }
 
@@ -12426,16 +12784,55 @@ $("sWebSearchProvider").onchange = function(){
   syncWebSearchUI();
   saveDB();
 };
+$("sWebSearchModelSelect").onchange = function(){
+  var v = this.value;
+  if(v === "__custom__"){
+    $("sWebSearchModel").style.display = "block";
+    $("sWebSearchModel").focus();
+  }else{
+    $("sWebSearchModel").value = v;
+    $("sWebSearchModel").style.display = "none";
+  }
+};
+$("fetchWebSearchModelsBtn").onclick = function(){
+  var btn = this;
+  var rawUrl = $("sWebSearchUrl").value.trim() || $("sApiUrl").value.trim();
+  var key = $("sWebSearchKey").value.trim() || ($("sWebSearchUrl").value.trim() ? "" : $("sApiKey").value.trim());
+  var tip = $("webSearchModelStatus");
+  btn.disabled = true;
+  tip.className = "status-tip";
+  tip.textContent = "正在连接并拉取联网模型...";
+  fetchModelsFromServer(rawUrl, key, "auto").then(function(ids){
+    DB.webSearchModels = ids;
+    if(!DB.webSearchModel || ids.indexOf(DB.webSearchModel) === -1){
+      DB.webSearchModel = ids[0];
+      $("sWebSearchModel").value = ids[0];
+    }
+    syncWebSearchModelSelectUI();
+    saveDB();
+    tip.className = "status-tip ok";
+    tip.textContent = "拉取成功，共 " + ids.length + " 个模型";
+  }).catch(function(err){
+    tip.className = "status-tip err";
+    tip.textContent = "拉取失败：" + (err && err.message ? err.message : "请检查链接或 Key");
+  }).finally(function(){
+    btn.disabled = false;
+  });
+};
 $("testWebSearchBtn").onclick = function(){
   var btn = this;
   var tip = $("webSearchStatus");
   btn.disabled = true;
   tip.className = "status-tip";
   tip.textContent = "正在测试联网搜索接口...";
+  var curModel = ($("sWebSearchModelSelect").style.display !== "none" && $("sWebSearchModelSelect").value !== "__custom__")
+    ? $("sWebSearchModelSelect").value
+    : $("sWebSearchModel").value.trim();
   performWebSearch("今天最新科技新闻", {
     provider: $("sWebSearchProvider").value,
     url: $("sWebSearchUrl").value.trim(),
     key: $("sWebSearchKey").value.trim(),
+    model: curModel,
     count: parseInt($("sWebSearchCount").value, 10) || 3
   }).then(function(res){
     tip.className = "status-tip ok";
@@ -12443,6 +12840,150 @@ $("testWebSearchBtn").onclick = function(){
   }).catch(function(err){
     tip.className = "status-tip err";
     tip.textContent = "测试失败：" + (err && err.message ? err.message : "请检查链接、Key 或跨域(CORS)");
+  }).finally(function(){
+    btn.disabled = false;
+  });
+};
+
+/* ==================== 语音 API（TTS）设置交互 ==================== */
+function syncTtsUI(){
+  var chk = $("ttsEnabledChk");
+  var row = $("ttsEnabledToggle");
+  var wrap = $("ttsConfigWrap");
+  if(chk && row){
+    if(DB.ttsEnabled){
+      chk.classList.add("on");
+      chk.textContent = "✓";
+      row.setAttribute("aria-checked", "true");
+      if(wrap) wrap.style.display = "block";
+    }else{
+      chk.classList.remove("on");
+      chk.textContent = "";
+      row.setAttribute("aria-checked", "false");
+      if(wrap) wrap.style.display = "none";
+    }
+  }
+  var apChk = $("ttsAutoPlayChk");
+  var apRow = $("ttsAutoPlayToggle");
+  if(apChk && apRow){
+    if(DB.ttsAutoPlay){
+      apChk.classList.add("on");
+      apChk.textContent = "✓";
+      apRow.setAttribute("aria-checked", "true");
+    }else{
+      apChk.classList.remove("on");
+      apChk.textContent = "";
+      apRow.setAttribute("aria-checked", "false");
+    }
+  }
+}
+
+function syncTtsModelSelectUI(){
+  var sel = $("sTtsModelSelect");
+  var inp = $("sTtsModel");
+  if(!sel || !inp) return;
+  if(DB.ttsModels && DB.ttsModels.length){
+    sel.innerHTML = "";
+    DB.ttsModels.forEach(function(m){
+      var opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m;
+      sel.appendChild(opt);
+    });
+    var customOpt = document.createElement("option");
+    customOpt.value = "__custom__";
+    customOpt.textContent = "手动输入模型...";
+    sel.appendChild(customOpt);
+
+    sel.style.display = "block";
+    if(DB.ttsModel && DB.ttsModels.indexOf(DB.ttsModel) !== -1){
+      sel.value = DB.ttsModel;
+      inp.style.display = "none";
+    }else if(DB.ttsModel){
+      sel.value = "__custom__";
+      inp.style.display = "block";
+    }else{
+      sel.value = DB.ttsModels[0];
+      inp.value = DB.ttsModels[0];
+      inp.style.display = "none";
+    }
+  }else{
+    sel.style.display = "none";
+    inp.style.display = "block";
+  }
+}
+
+$("ttsEnabledToggle").onclick = function(){
+  DB.ttsEnabled = !DB.ttsEnabled;
+  syncTtsUI();
+  saveDB();
+};
+$("ttsAutoPlayToggle").onclick = function(){
+  DB.ttsAutoPlay = !DB.ttsAutoPlay;
+  syncTtsUI();
+  saveDB();
+};
+$("sTtsFormat").onchange = function(){
+  DB.ttsFormat = this.value || "openai";
+  saveDB();
+};
+$("sTtsModelSelect").onchange = function(){
+  var v = this.value;
+  if(v === "__custom__"){
+    $("sTtsModel").style.display = "block";
+    $("sTtsModel").focus();
+  }else{
+    $("sTtsModel").value = v;
+    $("sTtsModel").style.display = "none";
+  }
+};
+$("fetchTtsModelsBtn").onclick = function(){
+  var btn = this;
+  var rawUrl = $("sTtsUrl").value.trim();
+  var key = $("sTtsKey").value.trim();
+  var tip = $("ttsModelStatus");
+  btn.disabled = true;
+  tip.className = "status-tip";
+  tip.textContent = "正在连接并拉取语音模型...";
+  fetchModelsFromServer(rawUrl, key, "auto").then(function(ids){
+    DB.ttsModels = ids;
+    if(!DB.ttsModel || ids.indexOf(DB.ttsModel) === -1){
+      DB.ttsModel = ids[0];
+      $("sTtsModel").value = ids[0];
+    }
+    syncTtsModelSelectUI();
+    saveDB();
+    tip.className = "status-tip ok";
+    tip.textContent = "拉取成功，共 " + ids.length + " 个模型";
+  }).catch(function(err){
+    tip.className = "status-tip err";
+    tip.textContent = "拉取失败：" + (err && err.message ? err.message : "请检查链接或 Key");
+  }).finally(function(){
+    btn.disabled = false;
+  });
+};
+$("testTtsBtn").onclick = function(){
+  var btn = this;
+  var tip = $("ttsStatus");
+  btn.disabled = true;
+  tip.className = "status-tip";
+  tip.textContent = "正在合成试听语音...";
+  var curModel = ($("sTtsModelSelect").style.display !== "none" && $("sTtsModelSelect").value !== "__custom__")
+    ? $("sTtsModelSelect").value
+    : $("sTtsModel").value.trim();
+  playTtsText("你好，这是一条语音接口测试消息。", {
+    format: $("sTtsFormat").value,
+    url: $("sTtsUrl").value.trim(),
+    key: $("sTtsKey").value.trim(),
+    model: curModel || "tts-1",
+    voice: $("sTtsVoice").value.trim() || "alloy",
+    speed: parseFloat($("sTtsSpeed").value) || 1
+  }).then(function(){
+    tip.className = "status-tip ok";
+    tip.textContent = "试听播放成功";
+  }).catch(function(err){
+    tip.className = "status-tip err";
+    tip.textContent = "试听失败：" + (err && err.message ? err.message : "请检查语音 API 配置");
   }).finally(function(){
     btn.disabled = false;
   });
@@ -14377,9 +14918,23 @@ function syncGlobalPanelFromDB(){
   $("sWebSearchProvider").value = DB.webSearchProvider || "tavily";
   $("sWebSearchUrl").value = DB.webSearchUrl || "";
   $("sWebSearchKey").value = DB.webSearchKey || "";
+  $("sWebSearchModel").value = DB.webSearchModel || "";
   $("sWebSearchCount").value = typeof DB.webSearchCount === "number" ? DB.webSearchCount : 5;
+  $("webSearchModelStatus").textContent = "";
+  $("webSearchModelStatus").className = "status-tip";
   $("webSearchStatus").textContent = "";
   $("webSearchStatus").className = "status-tip";
+
+  $("sTtsFormat").value = DB.ttsFormat || "openai";
+  $("sTtsUrl").value = DB.ttsUrl || "";
+  $("sTtsKey").value = DB.ttsKey || "";
+  $("sTtsModel").value = DB.ttsModel || "tts-1";
+  $("sTtsVoice").value = DB.ttsVoice || "alloy";
+  $("sTtsSpeed").value = typeof DB.ttsSpeed === "number" ? DB.ttsSpeed : 1;
+  $("ttsModelStatus").textContent = "";
+  $("ttsModelStatus").className = "status-tip";
+  $("ttsStatus").textContent = "";
+  $("ttsStatus").className = "status-tip";
 
   $("sNotifyPrompt").value = DB.notifyPrompt || "你收到一条新消息";
   $("sNotifySoundUrl").value = DB.notifySoundUrl || "";
@@ -14396,7 +14951,10 @@ function syncGlobalPanelFromDB(){
   syncModel2SelectUI();
   syncVisionModelSelectUI();
   syncVisionUI();
+  syncWebSearchModelSelectUI();
   syncWebSearchUI();
+  syncTtsModelSelectUI();
+  syncTtsUI();
   syncMomentsVisibilityUI();
 }
 
@@ -14433,8 +14991,25 @@ function collectGlobalPanelToDB(){
   DB.webSearchProvider = $("sWebSearchProvider").value || "tavily";
   DB.webSearchUrl = $("sWebSearchUrl").value.trim();
   DB.webSearchKey = $("sWebSearchKey").value.trim();
+  if($("sWebSearchModelSelect").style.display !== "none" && $("sWebSearchModelSelect").value !== "__custom__"){
+    DB.webSearchModel = $("sWebSearchModelSelect").value;
+  }else{
+    DB.webSearchModel = $("sWebSearchModel").value.trim();
+  }
   var rawSearchCount = parseInt($("sWebSearchCount").value, 10);
   DB.webSearchCount = (!isNaN(rawSearchCount) && rawSearchCount >= 1) ? Math.min(10, rawSearchCount) : 5;
+
+  DB.ttsFormat = $("sTtsFormat").value || "openai";
+  DB.ttsUrl = $("sTtsUrl").value.trim();
+  DB.ttsKey = $("sTtsKey").value.trim();
+  if($("sTtsModelSelect").style.display !== "none" && $("sTtsModelSelect").value !== "__custom__"){
+    DB.ttsModel = $("sTtsModelSelect").value;
+  }else{
+    DB.ttsModel = $("sTtsModel").value.trim();
+  }
+  DB.ttsVoice = $("sTtsVoice").value.trim() || "alloy";
+  var rawSpeed = parseFloat($("sTtsSpeed").value);
+  DB.ttsSpeed = (!isNaN(rawSpeed) && rawSpeed >= 0.5 && rawSpeed <= 2) ? rawSpeed : 1;
 
   DB.notifyPrompt = $("sNotifyPrompt").value.trim() || "你收到一条新消息";
   DB.notifySoundUrl = $("sNotifySoundUrl").value.trim();
@@ -14494,7 +15069,8 @@ function applyPartialImport(payload){
     "apiUrl", "apiKey", "apiModel", "models",
     "api2Url", "api2Key", "api2Model", "api2Models",
     "visionEnabled", "visionMode", "visionApiFormat", "visionApiUrl", "visionApiKey", "visionApiModel", "visionModels", "visionPrompt", "visionMaxImages",
-    "webSearchEnabled", "webSearchMode", "webSearchProvider", "webSearchUrl", "webSearchKey", "webSearchCount",
+    "webSearchEnabled", "webSearchMode", "webSearchProvider", "webSearchUrl", "webSearchKey", "webSearchModel", "webSearchModels", "webSearchCount",
+    "ttsEnabled", "ttsFormat", "ttsUrl", "ttsKey", "ttsModel", "ttsModels", "ttsVoice", "ttsSpeed", "ttsAutoPlay",
     "userPersona", "showCot", "sendRealTime", "stream",
     "sendDelay", "sumMode", "sumPrompt3", "sumPrompt1", "cotPrompt"
   ];
