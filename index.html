@@ -677,6 +677,76 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
   border-top-right-radius:50% 34px
 }
 
+
+/* ==================== talkmaker 美化主题 ==================== */
+#chatView.theme-talkmaker{background:#202020;--tm-yellow:#ffe135;--tm-peach:#ffc5ab;--tm-bot:#2f2f31;--tm-bg:#202020}
+#chatView.theme-talkmaker header{background:var(--tm-bg);border-bottom:0;backdrop-filter:none;padding:10px 14px;position:relative}
+#chatView.theme-talkmaker header h1{position:absolute;left:50%;transform:translateX(-50%);flex:none;max-width:48%;font-size:18px;font-weight:500;color:#fff;pointer-events:none}
+#chatView.theme-talkmaker .ib.back-btn,#chatView.theme-talkmaker #openChatInfoBtn{color:#fff}
+#chatView.theme-talkmaker .ib.back-btn svg{width:26px;height:26px;stroke-width:1.9}
+#openChatInfoBtn .ico-menu,#tmSearchBtn{display:none}
+#chatView.theme-talkmaker #openChatInfoBtn .ico-gear{display:none}
+#chatView.theme-talkmaker #openChatInfoBtn .ico-menu{display:block}
+#chatView.theme-talkmaker #tmSearchBtn{display:flex;color:#fff;margin-left:auto}
+#chatView.theme-talkmaker #tmSearchBtn svg,#chatView.theme-talkmaker #openChatInfoBtn .ico-menu{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#chatView.theme-talkmaker #msgs{background:var(--tm-bg);padding:6px 14px 14px;gap:10px}
+#chatView.theme-talkmaker .row{align-items:flex-end;gap:8px}
+#chatView.theme-talkmaker .row.me{justify-content:flex-end}
+#chatView.theme-talkmaker .av-slot{width:32px;height:32px;align-self:flex-start;align-items:flex-start}
+#chatView.theme-talkmaker .av{width:32px;height:32px;border-radius:34%;background-color:#46a8b8;color:#fff;font-size:13px}
+#chatView.theme-talkmaker .av:not([style*="background-image"]){font-size:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Ccircle cx='23' cy='17' r='7' fill='%23a6dfe8'/%3E%3Cpath d='M10 37c1-7 7-10.5 13-10.5S35 30 36 37c0 1-1 2-2 2H12c-1 0-2-1-2-2z' fill='%23a6dfe8'/%3E%3C/svg%3E");background-size:cover}
+#chatView.theme-talkmaker .sender-name{display:block;font-size:11.5px;color:#a8a8a8;margin:0 0 3px 2px}
+#chatView.theme-talkmaker .msg-col{max-width:68%}
+#chatView.theme-talkmaker .b{border-radius:16px;padding:6px 12px;font-size:13px;line-height:1.35;min-height:0}
+#chatView.theme-talkmaker .me .b{background:var(--tm-yellow);color:#1a1a1a}
+#chatView.theme-talkmaker .bot .b{background:var(--tm-bot);color:#f5f5f5}
+#chatView.theme-talkmaker .me .b::after{display:block;content:"";position:absolute;top:1px;left:calc(100% - 6px);right:auto;bottom:auto;width:9px;height:11px;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M0 2Q5 2 9 0Q6.2 4.5 5 11L0 11Z' fill='%23ffe135'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
+#chatView.theme-talkmaker .bot .b::after{display:block;content:"";position:absolute;top:1px;right:calc(100% - 6px);left:auto;bottom:auto;width:9px;height:11px;border:0;border-radius:0;transform:scaleX(-1);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M0 2Q5 2 9 0Q6.2 4.5 5 11L0 11Z' fill='%232f2f31'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
+#chatView.theme-talkmaker .b.pic,#chatView.theme-talkmaker .b.wx-card-bubble{border-radius:0}
+#chatView.theme-talkmaker .b.sticker img{width:124px;height:124px;max-width:124px;max-height:124px}
+#chatView.theme-talkmaker .b.pic img{border-radius:18px}
+.tm-time{font-size:11px;color:#8d8d8d;flex:none;align-self:flex-end;padding-bottom:1px;white-space:nowrap}
+.tm-date{align-self:center;display:inline-flex;align-items:center;gap:6px;background:#2a2a2a;color:#fff;border-radius:15px;padding:4px 11px;font-size:11.5px;margin:6px 0 0;user-select:none}
+.tm-date svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#chatView.theme-talkmaker .recalled-tip{display:inline-flex;align-items:center;gap:9px;background:#2a2a2a;color:#f0f0f0;font-size:13.5px;padding:6px 14px;border-radius:20px}
+.tm-hb-mini{width:17px;height:20px;border-radius:3px;background:#e44c3d;flex:none;position:relative;overflow:hidden}
+.tm-hb-mini::before{content:"";position:absolute;top:-8px;left:-3px;right:-3px;height:15px;border-radius:50%;background:#f05b4c}
+.tm-hb-mini::after{content:"";position:absolute;left:50%;top:9px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#f7d27a}
+#chatView.theme-talkmaker .wx-pay-card,#chatView.theme-talkmaker .wx-pay-card.claimed{background:var(--tm-peach);border-radius:22px;width:246px;overflow:hidden}
+#chatView.theme-talkmaker .row .wx-pay-card::after{display:none}
+#chatView.theme-talkmaker .wx-pay-top{padding:14px 18px 10px;gap:14px}
+#chatView.theme-talkmaker .wx-pay-main{font-size:16.5px;font-weight:500}
+#chatView.theme-talkmaker .wx-pay-sub{font-size:15px;color:rgba(255,255,255,.92)}
+#chatView.theme-talkmaker .wx-pay-foot{margin:0 18px;padding:8px 0 11px;font-size:14px;color:rgba(255,255,255,.92);border-top:1px solid rgba(255,255,255,.35);background:none;border-radius:0}
+#chatView.theme-talkmaker #wxFooterWrap{background:var(--tm-bg);border-top:0}
+#chatView.theme-talkmaker .wx-input-bar{background:var(--tm-bg);padding:8px 12px 10px;gap:10px}
+#chatView.theme-talkmaker #wxPlusPanelBtn{order:-2;border:0;width:36px;height:36px;display:flex!important;color:#f2f2f2}
+#chatView.theme-talkmaker #wxPlusPanelBtn svg{width:30px;height:30px;stroke-width:1.6}
+#chatView.theme-talkmaker #wxVoiceModeBtn{display:none;order:-1;border:0;width:36px;height:36px}
+#chatView.theme-talkmaker #wxFooterWrap.tm-voice #wxVoiceModeBtn{display:flex}
+#chatView.theme-talkmaker .wx-text-box{background:#353536;border-radius:22px;height:44px;padding:0 48px 0 16px}
+#chatView.theme-talkmaker .wx-hold-talk-btn{background:#353536;border-radius:22px;height:44px}
+#chatView.theme-talkmaker #wxEmojiPanelBtn{order:2;margin-left:-48px;color:#f2f2f2;position:relative;z-index:2}
+#chatView.theme-talkmaker .wx-send-green{order:3;background:var(--tm-yellow);color:#111;border-radius:18px;height:36px;padding:0 14px}
+#chatView.theme-talkmaker .wx-drawer-panel{background:var(--tm-bg);border-top:0}
+.tm-chip-row{display:none;gap:12px;padding:8px 16px 4px;background:#202020;overflow-x:auto;scrollbar-width:none;flex:none}
+.tm-chip-row::-webkit-scrollbar{display:none}
+#chatView.theme-talkmaker #wxFooterWrap.tm-plus-open .tm-chip-row{display:flex}
+.tm-chip{height:40px;padding:0 20px;border-radius:20px;background:#333335;color:#fff;font-size:17px;display:inline-flex;align-items:center;white-space:nowrap;flex:none;cursor:pointer;user-select:none}
+.tm-chip.on{background:#fff;color:#111}
+#wxTmDrawer{height:246px;background:#202020;border-top:0}
+.tm-pages{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tm-pages::-webkit-scrollbar{display:none}
+.tm-page{flex:none;width:100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:16px 0;padding:18px 8px 0}
+.tm-item{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;user-select:none;-webkit-user-select:none;min-width:0}
+.tm-circle{width:56px;height:56px;border-radius:50%;background:#f3f3f3;border:1px solid #d9d9d9;display:flex;align-items:center;justify-content:center;color:#4b4b4d}
+.tm-item:active .tm-circle{background:#dcdcdc}
+.tm-circle svg{width:27px;height:27px;fill:currentColor}
+.tm-item span{font-size:13px;color:#e4e4e4;white-space:nowrap}
+.tm-dots{display:flex;justify-content:center;align-items:center;gap:14px;padding:4px 0 14px;flex:none}
+.tm-dots i{width:8px;height:8px;border-radius:50%;background:#e8e8e8;display:block}
+.tm-dots i.on{width:11px;height:11px;background:#9a9a9a}
+
 .think-row{
   display:flex;align-items:center;gap:6px;width:100%;
   justify-content:flex-start;padding-left:0;margin-left:0
@@ -2318,8 +2388,10 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <h1 id="title">新的聊天</h1>
+      <button class="ib" id="tmSearchBtn" aria-label="搜索聊天记录"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
       <button class="ib" id="openChatInfoBtn" aria-label="设置">
-        <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 000-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 00-1.7-1L15 3.3h-4l-.4 2.7a7.4 7.4 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 000 2l-2.1 1.6 2 3.4 2.5-1a7.4 7.4 0 001.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 001.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg>
+        <svg class="ico-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+        <svg class="ico-gear" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 000-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 00-1.7-1L15 3.3h-4l-.4 2.7a7.4 7.4 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 000 2l-2.1 1.6 2 3.4 2.5-1a7.4 7.4 0 001.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 001.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg>
       </button>
     </header>
     <div id="msgs"></div>
@@ -2340,6 +2412,7 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
     </footer>
 
     <div id="wxFooterWrap">
+      <div class="tm-chip-row" id="tmChipRow"></div>
       <div class="wx-input-bar">
         <button type="button" class="wx-bar-circle-btn" id="wxVoiceModeBtn" aria-label="语音">
           <svg id="wxVoiceModeSvg" viewBox="0 0 24 24"><path d="M8.5 9.5a3.5 3.5 0 0 1 0 5M11.5 7a7 7 0 0 1 0 10M14.5 4.5a10.5 10.5 0 0 1 0 15"/></svg>
@@ -2369,6 +2442,14 @@ body.app-its #chatView.theme-wechat{--wx-green:#07c160;--blue:#07c160}
           <span style="font-size:11px;color:#6e6e74">长按表情可删除或移动</span>
         </div>
         <div class="wx-sticker-grid" id="wxStickerGrid"></div>
+      </div>
+
+      <div class="wx-drawer-panel" id="wxTmDrawer">
+        <div class="tm-pages" id="tmPages">
+          <div class="tm-page"><div class="tm-item" data-act="photo"><div class="tm-circle"><svg viewBox="0 0 24 24"><path d="M5 4h14a3 3 0 013 3v10a3 3 0 01-3 3H5a3 3 0 01-3-3V7a3 3 0 013-3z"/><circle cx="8" cy="9" r="1.8" fill="#f3f3f3"/><path d="M3.5 18.5l5-5.5 3.2 3.4 2.8-2.9 5.2 5.2z" fill="#f3f3f3"/></svg></div><span>照片</span></div><div class="tm-item" data-act="acall"><div class="tm-circle"><svg viewBox="0 0 24 24"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2 2.3c.4.5.4 1.2 0 1.7l-1.2 1.4c1 2 2.5 3.6 4.5 4.6l1.5-1.2c.5-.4 1.2-.4 1.7 0l2.3 2c.5.5.5 1.3 0 1.8l-1.3 1.5c-.9 1-2.3 1.4-3.6.9C9.5 17.3 6.7 14.5 4.5 10.3c-.6-1.3-.3-2.7.7-3.6z"/></svg></div><span>语音通话</span></div><div class="tm-item" data-act="vcall"><div class="tm-circle"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="M17.5 10.5l4.5-3v9l-4.5-3z"/></svg></div><span>视频通话</span></div><div class="tm-item" data-act="voice"><div class="tm-circle"><svg viewBox="0 0 24 24"><rect x="8.8" y="2.5" width="6.4" height="12.5" rx="3.2"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><span>语音消息</span></div><div class="tm-item" data-act="date"><div class="tm-circle"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><g fill="#f3f3f3"><rect x="6.2" y="10" width="2.6" height="2.4" rx=".5"/><rect x="10.7" y="10" width="2.6" height="2.4" rx=".5"/><rect x="15.2" y="10" width="2.6" height="2.4" rx=".5"/><rect x="6.2" y="14" width="2.6" height="2.4" rx=".5"/><rect x="10.7" y="14" width="2.6" height="2.4" rx=".5"/><rect x="15.2" y="14" width="2.6" height="2.4" rx=".5"/></g></svg></div><span>添加日期</span></div><div class="tm-item" data-act="sys"><div class="tm-circle"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-6 6v4l-1.8 3.2c-.3.5.1 1.1.7 1.1h14.2c.6 0 1-.6.7-1.1L18 13V9a6 6 0 00-6-6z"/><path d="M9.8 19.5a2.4 2.4 0 004.4 0z"/></svg></div><span>添加系统消息</span></div><div class="tm-item" data-act="deftime"><div class="tm-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.5h4" fill="none" stroke="#f3f3f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>设置默认时间</span></div><div class="tm-item" data-act="redpacket"><div class="tm-circle"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M4 9c4.5 3.2 11.5 3.2 16 0" fill="none" stroke="#f3f3f3" stroke-width="1.6"/><circle cx="12" cy="11.5" r="2.2" fill="#f3f3f3"/></svg></div><span>红包</span></div></div>
+          <div class="tm-page"><div class="tm-item" data-act="transfer"><div class="tm-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 9.5h8.5l-2.5-2.5M16.5 14.5H8l2.5 2.5" stroke="#f3f3f3" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>转账</span></div><div class="tm-item" data-act="location"><div class="tm-circle"><svg viewBox="0 0 24 24"><path d="M12 22s7.5-6.3 7.5-12a7.5 7.5 0 00-15 0c0 5.7 7.5 12 7.5 12z"/><circle cx="12" cy="10" r="2.8" fill="#f3f3f3"/></svg></div><span>位置</span></div><div class="tm-item" data-act="textimg"><div class="tm-circle"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8.5h8M12 8.5V17" stroke="#f3f3f3" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><span>文字图</span></div><div class="tm-item" data-act="shoot"><div class="tm-circle"><svg viewBox="0 0 24 24"><path d="M3 8a2.5 2.5 0 012.5-2.5h2L9 3.5h6l1.5 2h2A2.5 2.5 0 0121 8v10a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 18z"/><circle cx="12" cy="12.5" r="3.8" fill="#f3f3f3"/></svg></div><span>拍摄</span></div></div>
+        </div>
+        <div class="tm-dots" id="tmDots"><i class="on"></i><i></i></div>
       </div>
 
       <div class="wx-drawer-panel" id="wxPlusDrawer">
@@ -4447,7 +4528,8 @@ var STORAGE_KEY = "phone-chat-v8";
 
 var THEME_PRESETS = [
   {id: "iTextStories", name: "iTextStories", desc: "默认经典深色短信息气泡与平滑尾角"},
-  {id: "WeChat", name: "WeChat", desc: "微信深色聊天框、语音消息、表情包、位置、红包与转账"}
+  {id: "WeChat", name: "WeChat", desc: "微信深色聊天框、语音消息、表情包、位置、红包与转账"},
+  {id: "talkmaker", name: "talkmaker", desc: "黄色用户气泡、头像加名字、气泡旁时间、日期胶囊、橙粉红包转账卡片、加号两页扩展面板"}
 ];
 
 var DEFAULT_COT = [
@@ -4593,7 +4675,11 @@ var DB = {
 
 function isWeChatTheme(chat){
   var c = chat || curChat();
-  return !!(c && c.theme === "WeChat");
+  return !!(c && (c.theme === "WeChat" || c.theme === "talkmaker"));
+}
+function isTalkmakerTheme(chat){
+  var c = chat || curChat();
+  return !!(c && c.theme === "talkmaker");
 }
 
 function sanitizePlaceholderFields(){
@@ -5382,6 +5468,8 @@ function applyChatThemeUI(chat){
   var cv = $("chatView");
   var isWx = isWeChatTheme(chat);
   cv.classList.toggle("theme-wechat", isWx);
+  cv.classList.toggle("theme-talkmaker", isTalkmakerTheme(chat));
+  tmSendAs = "me";
   closeWxDrawers();
   if(isWx){
     renderWxStickers();
@@ -6398,7 +6486,7 @@ function renderThemeOptions(){
     opt.appendChild(info);
     opt.onclick = function(){
       chat.theme = t.id;
-      DB.appTheme = t.id;
+      DB.appTheme = (t.id === "talkmaker") ? "WeChat" : t.id;
       applyAppTheme();
       saveDB();
       refreshChatInfo();
@@ -6471,13 +6559,15 @@ function srTextFilter(kw){
   };
 }
 $("infoSearchMsgBtn").onclick = function(){
+  tmSearchFromChat = tmSearchFromChat === "pending";
   $("srInput").value = "";
   $("srResults").innerHTML = "";
   showView("searchRecordView", "enter");
   setTimeout(function(){ $("srInput").focus(); }, 260);
 };
 $("srCancelBtn").onclick = function(){
-  showView("chatInfoView", "exit");
+  showView(tmSearchFromChat ? "chatView" : "chatInfoView", "exit");
+  tmSearchFromChat = false;
 };
 $("srInput").oninput = function(){
   if(!this.value.trim()){ $("srResults").innerHTML = ""; return; }
@@ -8620,6 +8710,8 @@ function closeWxDrawers(){
   wxActiveDrawer = "";
   $("wxStickerDrawer").classList.remove("on");
   $("wxPlusDrawer").classList.remove("on");
+  var _tmd = $("wxTmDrawer"); if(_tmd) _tmd.classList.remove("on");
+  $("wxFooterWrap").classList.remove("tm-plus-open");
 }
 
 function toggleWxDrawer(name){
@@ -8632,13 +8724,18 @@ function toggleWxDrawer(name){
   }
   wxActiveDrawer = name;
   $("wxStickerDrawer").classList.toggle("on", name === "sticker");
-  $("wxPlusDrawer").classList.toggle("on", name === "plus");
+  var tmP = isTalkmakerTheme();
+  $("wxPlusDrawer").classList.toggle("on", name === "plus" && !tmP);
+  $("wxTmDrawer").classList.toggle("on", name === "plus" && tmP);
+  $("wxFooterWrap").classList.toggle("tm-plus-open", name === "plus" && tmP);
+  if(name === "plus" && tmP) tmRenderChips();
   if(name === "sticker") renderWxStickers();
   setTimeout(scrollToBottom, 60);
 }
 
 function setWxVoiceInputMode(on){
   wxVoiceMode = !!on;
+  $("wxFooterWrap").classList.toggle("tm-voice", !!on);
   var svg = $("wxVoiceModeSvg");
   if(wxVoiceMode){
     closeWxDrawers();
@@ -8726,6 +8823,10 @@ function sendWxText(){
   if(!t) return;
   $("wxIn").value = "";
   updateWxSendBtnState();
+  if(isTalkmakerTheme() && tmSendAs === "bot"){
+    add({who: "bot", text: t, time: Date.now()});
+    return;
+  }
   queueUserMessageForAI({who: "me", text: t, time: Date.now()}, t);
 }
 
@@ -9293,6 +9394,146 @@ $("wxActTransfer").onclick = function(){
   });
 };
 
+
+/* ==================== talkmaker 美化：日期/时间/扩展面板 ==================== */
+var tmSendAs = "me";
+var tmSearchFromChat = false;
+var TM_WEEK = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+var TM_CAL_SVG = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01"/></svg>';
+function tmPad(n){ return n < 10 ? "0" + n : "" + n; }
+function tmFmtHM(ts){
+  var d = new Date(ts);
+  if(isNaN(d.getTime())) return "";
+  return tmPad(d.getHours()) + ":" + tmPad(d.getMinutes());
+}
+function tmFmtDate(ts){
+  var d = new Date(ts);
+  return d.getFullYear() + "年" + tmPad(d.getMonth() + 1) + "月" + tmPad(d.getDate()) + "日 " + TM_WEEK[d.getDay()];
+}
+function tmDayKey(ts){
+  var d = new Date(ts);
+  return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+}
+function tmDatePill(text){
+  var d = document.createElement("div");
+  d.className = "tm-date";
+  d.innerHTML = TM_CAL_SVG;
+  var sp = document.createElement("span");
+  sp.textContent = text;
+  d.appendChild(sp);
+  return d;
+}
+function tmSysPill(text, redIcon){
+  var tip = document.createElement("div");
+  tip.className = "recalled-tip tm-sys";
+  if(redIcon){
+    var ic = document.createElement("span");
+    ic.className = "tm-hb-mini";
+    tip.appendChild(ic);
+  }
+  var sp = document.createElement("span");
+  sp.textContent = text;
+  tip.appendChild(sp);
+  return tip;
+}
+function tmAppendDayPill(chat, m, index){
+  if(!m || m.tmDate || typeof m.time !== "number") return;
+  var prev = index > 0 ? chat.msgs[index - 1] : null;
+  if(prev && prev.tmDate) return;
+  var prevT = 0;
+  for(var i = index - 1; i >= 0; i--){
+    var p = chat.msgs[i];
+    if(p && typeof p.time === "number" && !p.tmDate){ prevT = p.time; break; }
+  }
+  if(prevT && tmDayKey(prevT) === tmDayKey(m.time)) return;
+  box.appendChild(tmDatePill(tmFmtDate(m.time)));
+}
+function tmRenderChips(){
+  var row = $("tmChipRow");
+  if(!row) return;
+  var chat = curChat();
+  row.innerHTML = "";
+  [["me", (DB.myName || "用户")], ["bot", (chat.name || "对方")]].forEach(function(p){
+    var c = document.createElement("div");
+    c.className = "tm-chip" + (tmSendAs === p[0] ? " on" : "");
+    c.textContent = p[1];
+    c.onclick = function(){ tmSendAs = p[0]; tmRenderChips(); };
+    row.appendChild(c);
+  });
+}
+$("tmSearchBtn").onclick = function(){
+  tmSearchFromChat = "pending";
+  $("infoSearchMsgBtn").onclick();
+};
+$("tmPages").addEventListener("scroll", function(){
+  var w = this.clientWidth || 1;
+  var idx = Math.round(this.scrollLeft / w);
+  var dots = $("tmDots").children;
+  for(var i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i === idx);
+});
+$("wxTmDrawer").addEventListener("click", function(e){
+  var it = e.target.closest ? e.target.closest(".tm-item") : null;
+  if(!it) return;
+  var act = it.getAttribute("data-act");
+  var chat = curChat();
+  if(act === "photo") return $("wxActAlbum").onclick();
+  if(act === "shoot") return $("wxActShoot").onclick();
+  if(act === "location") return $("wxActLocation").onclick();
+  if(act === "redpacket") return $("wxActRedPacket").onclick();
+  if(act === "transfer") return $("wxActTransfer").onclick();
+  if(act === "acall"){ closeWxDrawers(); alert("语音通话功能暂未开放"); return; }
+  if(act === "vcall"){ closeWxDrawers(); alert("视频通话功能暂未开放"); return; }
+  if(act === "voice"){ closeWxDrawers(); setWxVoiceInputMode(true); return; }
+  if(act === "textimg"){
+    closeWxDrawers();
+    openTextPrompt("发送文字图", "", true, "输入黑色正方形图片里的文字内容...", function(val){
+      var clean = (val || "").trim();
+      if(!clean) return;
+      queueUserMessageForAI({who: "me", wxType: "textimg", textImg: clean, text: "文字图：" + clean, time: Date.now()}, "文字图：" + clean);
+    });
+    return;
+  }
+  if(act === "date"){
+    closeWxDrawers();
+    var now = new Date();
+    openTextPrompt("添加日期", now.getFullYear() + "-" + tmPad(now.getMonth() + 1) + "-" + tmPad(now.getDate()), false, "例如 2026-12-07", function(val){
+      var mm = (val || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+      if(!mm){ if((val || "").trim()) alert("日期格式不对，请写成 2026-12-07 这样"); return; }
+      var dt = new Date(+mm[1], +mm[2] - 1, +mm[3]);
+      if(isNaN(dt.getTime())){ alert("日期格式不对，请写成 2026-12-07 这样"); return; }
+      add({who: "sys", recalled: true, tmDate: true, text: tmFmtDate(dt.getTime()), time: Date.now()}, chat);
+    });
+    return;
+  }
+  if(act === "sys"){
+    closeWxDrawers();
+    openTextPrompt("添加系统消息", "", false, "输入系统消息内容", function(val){
+      var clean = (val || "").trim();
+      if(!clean) return;
+      add({who: "sys", recalled: true, tmSys: true, text: clean, time: Date.now()}, chat);
+    });
+    return;
+  }
+  if(act === "deftime"){
+    closeWxDrawers();
+    openTextPrompt("设置默认时间", chat.tmDefaultTime || "", false, "例如 13:25，留空=恢复实时时间", function(val){
+      var v = (val || "").trim().replace("：", ":");
+      if(!v){
+        chat.tmDefaultTime = "";
+        saveDB();
+        showMiniToast("已恢复实时时间");
+        return;
+      }
+      var tt = v.match(/^(\d{1,2}):(\d{2})$/);
+      if(!tt || +tt[1] > 23 || +tt[2] > 59){ alert("时间格式不对，请写成 13:25 这样"); return; }
+      chat.tmDefaultTime = tmPad(+tt[1]) + ":" + tt[2];
+      saveDB();
+      showMiniToast("之后的消息默认显示 " + chat.tmDefaultTime);
+    });
+    return;
+  }
+});
+
 function renderThinkRow(m){
   if(DB.showCot && m.who !== "me" && m.think && m.think.trim()){
     var trow = document.createElement("div");
@@ -9346,6 +9587,7 @@ function shouldShowTimeDivider(chat, index){
 }
 
 function buildWeChatSpecialBubble(b, m, chat){
+  var tmK = isTalkmakerTheme(chat);
   if(m.wxType === "sticker" && m.img){
     b.classList.add("pic", "sticker");
     var sim = document.createElement("img");
@@ -9503,7 +9745,7 @@ function buildWeChatSpecialBubble(b, m, chat){
     main.textContent = "恭喜发财，大吉大利";
     var sub = document.createElement("div");
     sub.className = "wx-pay-sub";
-    sub.textContent = m.claimed ? ("已领取 ¥" + (m.amount || "")) : "";
+    sub.textContent = m.claimed ? (tmK ? ((m.amount || "") + " 已领取") : ("已领取 ¥" + (m.amount || ""))) : "";
     texts.appendChild(main);
     if(sub.textContent) texts.appendChild(sub);
     top.appendChild(ico);
@@ -9546,11 +9788,11 @@ function buildWeChatSpecialBubble(b, m, chat){
     var main = document.createElement("div");
     main.className = "wx-pay-main";
     var amt = parseFloat(m.amount);
-    main.textContent = "¥" + (!isNaN(amt) ? amt.toFixed(2) : (m.amount || "0.00"));
+    main.textContent = tmK ? (!isNaN(amt) ? String(amt) : (m.amount || "0")) : ("¥" + (!isNaN(amt) ? amt.toFixed(2) : (m.amount || "0.00")));
     var sub = document.createElement("div");
     sub.className = "wx-pay-sub";
     if(m.claimed){
-      sub.textContent = m.who === "me" ? "已被接收" : "已收款";
+      sub.textContent = tmK ? (m.who === "me" ? "已被领取" : "已领取") : (m.who === "me" ? "已被接收" : "已收款");
     }else{
       sub.textContent = m.who === "me" ? "你发起了一笔转账" : "请收款";
     }
@@ -9586,7 +9828,9 @@ function render(m, chat, index){
     var _stFix = findStickerByRemark(m.stickerRemark || ((m.text || "").replace(/^[「『]|[」』]$/g, "")));
     if(_stFix) m.img = _stFix.url;
   }
-  var showTime = shouldShowTimeDivider(chat, index);
+  var tmOn = isTalkmakerTheme(chat);
+  var showTime = tmOn ? false : shouldShowTimeDivider(chat, index);
+  if(tmOn) tmAppendDayPill(chat, m, index);
   if(showTime){
     var timeText = formatWeChatTime(m.time);
     if(timeText){
@@ -9599,6 +9843,7 @@ function render(m, chat, index){
 
   renderThinkRow(m);
   if(m.recalled){
+    if(tmOn && m.tmDate){ box.appendChild(tmDatePill(m.text || "")); return; }
     var tip = document.createElement("div");
     tip.className = "recalled-tip";
     tip.textContent = m.text || "";
@@ -9645,7 +9890,7 @@ function render(m, chat, index){
   var col = document.createElement("div");
   col.className = "msg-col";
 
-  if(m.who !== "me" && isFirstInGroup && chat.name && !isWx){
+  if(m.who !== "me" && isFirstInGroup && chat.name && (!isWx || tmOn)){
     var sname = document.createElement("div");
     sname.className = "sender-name";
     sname.textContent = chat.name;
@@ -9697,7 +9942,14 @@ function render(m, chat, index){
   }
   row.appendChild(col);
 
-  if(isWx && m.who === "me"){
+  if(tmOn){
+    var tmT = document.createElement("div");
+    tmT.className = "tm-time";
+    tmT.textContent = m.tmTime || tmFmtHM(m.time);
+    if(m.who === "me") row.insertBefore(tmT, col); else row.appendChild(tmT);
+  }
+
+  if(isWx && !tmOn && m.who === "me"){
     var myAvSlot = document.createElement("div");
     myAvSlot.className = "av-slot";
     var myAv = document.createElement("div");
@@ -9709,6 +9961,10 @@ function render(m, chat, index){
   }
 
   box.appendChild(row);
+
+  if(tmOn && m.wxType === "redpacket" && m.claimed){
+    box.appendChild(tmSysPill(m.who === "me" ? ((chat.name || "对方") + "领取了你的红包") : ("你领取了" + (chat.name || "对方") + "的红包"), true));
+  }
 }
 
 function redraw(){
@@ -9730,6 +9986,7 @@ function redrawKeepScroll(){
 function add(m, chatArg){
   if(typeof m.time !== "number") m.time = Date.now();
   var chat = chatArg || curChat();
+  if(!m.tmTime && chat && chat.theme === "talkmaker" && chat.tmDefaultTime) m.tmTime = chat.tmDefaultTime;
   chat.hiddenInList = false;
   chat.msgs.push(m);
   var viewing = isViewingChat(chat);
