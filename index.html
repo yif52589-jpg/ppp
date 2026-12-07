@@ -2468,6 +2468,304 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
   .ncm-p2-pill{background:#ededf0;color:#555}
 }
 
+/* =====================================================================
+   日间模式 · 细化补丁 v2（同样跟随系统浅色模式）
+   规则：黑 → 白，白 → 黑，其他颜色（蓝/红/绿/灰等）不动
+   覆盖范围：收藏 / 收藏置顶条 / 音乐界面 / 朋友圈 / 联系人资料页
+   ===================================================================== */
+@media (prefers-color-scheme: light){
+
+  /* ---------- 收藏页 ---------- */
+  #favView{background:#ffffff}
+  #favView .wx-header{background:#ffffff;border-bottom-color:#ececf0;color:#111}
+  #favView .wx-header h1,#favView .fm-hbtn{color:#111}
+  .fav2-search{background:#f3f3f5;border:0;color:#8a8a90}
+  .fav2-search input{color:#111}
+  .fav2-search input::placeholder{color:#8a8a90}
+  .fav2-tab.on{color:#1f5fbf}
+  .fav2-more{background:#ececf0;color:#6b6b72}
+  .fav2-list{background:#ffffff}
+  .fav2-card{background:#ffffff;border-bottom:1px solid #ececf0}
+  .fav2-card:active{background:#f5f5f7}
+  .fav2-card.sel{background:#eaf2ff}
+  .fav2-title{color:#111}
+  .fav2-foot{color:#8e8e93}
+  .fav2-sep{background:#d4d4da}
+  .fav2-thumb{background:#ececf0}
+  .fav2-chk{border-color:#c4c4cc}
+  .fav2-bar{background:#ffffff;border-top-color:#e5e5ea}
+  .fav2-bar button{color:#111}
+  .fav2-bar button.danger{color:#ff6b61}
+  .fav2-pop{background:#ffffff;border:1px solid #e5e5ea;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+  .fav2-pop button{color:#111}
+  .fav-card-row{background:#f5f5f7}
+  .fav-card-row:active{background:#ececf0}
+  .fav-card-row.pinned{background:#ffffff}
+  .fav-card-text{color:#333}
+  .fav-card-thumb{background:#ececf0}
+
+  /* ---------- 收藏之后：聊天列表顶部的置顶条 ---------- */
+  .wx-fav-pin-bar{background:#ffffff;border-bottom-color:#ececf0}
+  .wx-fav-pin-bar:active{background:#f2f2f5}
+  /* 图标与文字的 #929292 灰色保持不变 */
+
+  /* ---------- 朋友圈（动态页 / 个人页 / 对方视角 / 详情 / 发表） ---------- */
+  #momentsFeedView,#momentsProfileView,#momentsTextComposerView,#momentDetailView{background:#ffffff}
+  #hisMomentsView{background:#ffffff!important}
+  #momentDetailView > .wx-header{background:#ffffff!important;border-bottom-color:#ececf0!important}
+  #momentDetailView .wx-header h1,#momentDetailView .wx-icon-btn{color:#111}
+
+  .mom-feed-item{background:#ffffff;border-bottom:1px solid #ececf0}
+  .mom-feed-av,.md-av,.md-like-av{background-color:#e5e5ea;color:#444}
+  .mom-feed-text{color:#111}
+  .mom-text-card,.md-text-card{background:#f5f5f7;border-color:#e5e5ea;color:#333}
+  .mom-feed-img{border-color:#e5e5ea}
+  .mom-feed-meta{color:#8e8e93}
+  .mom-dots-btn{background:#f0f0f3}
+  .mom-pop{background:#ffffff;border:1px solid #e5e5ea;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+  .mom-pop button{color:#111}
+  .mom-pop-sep{background:#dcdce0}
+  .mom-act-btn{background:#f0f0f3;color:#6b7280}
+  .mom-sub-panel{background:#f5f5f7}
+  .mom-cmt-line{color:#222}
+  .mom-hero-av{background-color:#e5e5ea;border-color:#ffffff;color:#333;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .mom-hero-sig{color:#8e8e93}
+  /* 封面上的名字/按钮压在封面图上，保持白字 */
+  .mom-float-header .ib,.mom-float-header .ib.back-btn,.mom-float-header .wx-icon-btn{color:#ffffff}
+
+  /* 个人朋友圈列表 */
+  .prof-hist-row:active{background:rgba(0,0,0,.04)}
+  .prof-hist-date{color:#111}
+  .prof-hist-date .m{color:#555}
+  .prof-hist-text{color:#222}
+  .prof-hist-img{background-color:#ececf0}
+  .prof-hist-tcard{background:#f0f0f3;color:#444}
+  .prof-hist-row.sep{border-top-color:#ececf0}
+  .prof-day-label{color:#111}
+  .prof-action-tile{background:#f2f2f5;color:#8e8e93}
+  .prof-action-tile:active{background:#e8e8ec}
+
+  /* 朋友圈详情 */
+  .md-text{color:#111}
+  .md-meta-bar,.md-del-btn{color:#8a8a90}
+  .md-dots-btn{background:#f0f0f3;color:#6b7280}
+  .md-dots-btn:active{background:#e5e5ea}
+  .md-inter-box{background:#f5f5f7}
+  .md-cmt-list{border-top-color:#e5e5ea}
+  .md-cmt-item{color:#222}
+  .md-footer{background:#f7f7f7;border-top-color:#e5e5ea}
+  .md-input-wrap{background:#ffffff;border:1px solid #e5e5ea}
+  .md-input-wrap input{color:#111}
+  .md-input-wrap input::placeholder{color:#9a9aa0}
+  .md-tool-btn{color:#555}
+  .md-send-btn{background:#e5e5ea;color:#9a9aa0}
+  .md-send-btn.ready{background:var(--wx-green);color:#fff}
+
+  /* 相机底部菜单 */
+  .mom-cam-box{background:#f2f2f7}
+  .mom-cam-item,.mom-cam-cancel{background:#ffffff;color:#111;border-bottom-color:#ececf0}
+  .mom-cam-item:active,.mom-cam-cancel:active{background:#f2f2f5}
+  .mom-cam-item.danger{color:var(--danger)}
+
+  /* 发表朋友圈 */
+  .txt-comp-top{background:#ffffff;border-bottom:1px solid #ececf0}
+  .txt-comp-cancel,.txt-comp-title{color:#111}
+  .txt-comp-area{color:#111}
+  .txt-comp-area::placeholder{color:#a0a0a8}
+  .comp-thumb-wrap,.comp-add-tile{background:#f2f2f5;border-color:#e5e5ea}
+  .comp-add-tile:active{background:#e8e8ec}
+  .txt-comp-opts{background:#ffffff;border-color:#ececf0}
+  .txt-comp-row{border-bottom-color:#ececf0}
+  .txt-comp-row:active{background:#f5f5f7}
+  .txt-comp-row-l{color:#111}
+
+  /* ---------- 联系人资料页（含朋友圈入口）---------- */
+  #contactProfileView{background:#ffffff}
+  #hisContactProfileView{background:#ffffff!important}
+  #cpMoreBtn,#hisCpMoreBtn{color:#111!important}
+  #contactProfileView [style*="#f2f2f2"],#hisContactProfileView [style*="#f2f2f2"]{color:#111!important}
+  .cp-av{background-color:#e5e5ea;color:#444}
+  .cp-name{color:#111}
+  .cp-gap{background:#f2f2f7}
+  .cp-row,.cp-act{background:#ffffff}
+  .cp-row:active,.cp-act:active{background:#f5f5f7}
+  .cp-row-title{color:#111}
+  .cp-thumb{background-color:#ececf0;color:#666}
+  .cp-act{border-top-color:#ececf0}
+
+  /* ---------- 通用表单（收藏/朋友圈里用到）---------- */
+  .fm-hbtn,.fm-title{color:#111}
+  .fm-input{background:#f2f2f5;color:#111}
+  .tg-bar{background:#f7f7f7}
+
+  /* =================================================================
+     音乐界面
+     ================================================================= */
+  #musicView{
+    background:radial-gradient(circle at 50% 34%,#ffffff 0%,#f7f7f9 58%,#eeeef1 100%);
+    color:#111
+  }
+  /* 歌词蓝底、封面取色背景：保留原来的色相，只在上面罩一层白，让它变成浅色调 */
+  #musicView.lyric-bg{
+    background:linear-gradient(rgba(255,255,255,.80),rgba(255,255,255,.80)),
+               linear-gradient(180deg,#1a3b58 0%,#16324b 52%,#112639 100%)
+  }
+  #musicView.has-color #ncmHomeSub,
+  #musicView.has-color #ncmTogetherChat{
+    background:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.78)),
+               linear-gradient(180deg,var(--ncm-c1) 0%,var(--ncm-c2) 52%,var(--ncm-c3) 100%)
+  }
+
+  /* 顶栏 */
+  .ncm-back-btn{color:#222}
+  .ncm-top-tabs{color:#111}
+  .ncm-top-tab::after{background:#111}
+  .ncm-sm-btn{background:rgba(0,0,0,.06);color:#333}
+  .ncm-sm-btn:active{background:rgba(0,0,0,.14)}
+
+  /* 唱针 + 黑胶（黑 → 白） */
+  .ncm-needle-dot{background:#2f2f33;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .ncm-needle-arm path{stroke:#3a3a3e}
+  .ncm-needle-arm rect{fill:#55555b}
+  .ncm-vinyl{
+    background:
+      repeating-radial-gradient(circle at center,rgba(0,0,0,.05) 0px,rgba(0,0,0,.05) 1px,transparent 2px,transparent 5px),
+      radial-gradient(circle at center,#fbfbfc 0%,#f0f0f3 48%,#ffffff 68%,#e4e4e8 70%,#f6f6f8 100%);
+    box-shadow:0 16px 40px rgba(0,0,0,.18),inset 0 0 0 6px rgba(0,0,0,.05)
+  }
+  #musicView.together .ncm-vinyl,#musicView.tg-minimized .ncm-vinyl{
+    box-shadow:0 16px 40px rgba(0,0,0,.16),inset 0 0 0 6px rgba(0,0,0,.05),
+      0 0 0 14px rgba(0,0,0,.04),0 0 0 30px rgba(0,0,0,.02)
+  }
+  #musicView.tg-minimized .ncm-vinyl{box-shadow:0 16px 40px rgba(0,0,0,.18),inset 0 0 0 6px rgba(0,0,0,.05)}
+  .ncm-cover-disc{background-color:#e5e5ea;border-color:#ffffff;color:rgba(0,0,0,.5)}
+  .ncm-together-pill{background:rgba(0,0,0,.06);color:#3a6a8c}
+
+  /* 歌词 */
+  .ncm-lyric-line{color:rgba(0,0,0,.4)}
+  .ncm-lyric-line.active{color:#111}
+
+  /* 歌名 / 进度 / 控制 */
+  .ncm-song-title{color:#111}
+  .ncm-song-artist{color:rgba(0,0,0,.55)}
+  .ncm-act-ico{color:rgba(0,0,0,.75)}
+  .ncm-act-ico.liked{color:#fe3a3b}
+  .ncm-prog-track{background:rgba(0,0,0,.14)}
+  .ncm-prog-fill{background:rgba(0,0,0,.78)}
+  .ncm-prog-thumb{background:#111;box-shadow:0 0 6px rgba(0,0,0,.3)}
+  .ncm-time-row{color:rgba(0,0,0,.45)}
+  .ncm-quality-tag{color:rgba(0,0,0,.5)}
+  .ncm-ctrl-btn{color:#222}
+  .ncm-mode-badge{color:#111}
+
+  /* 底栏 */
+  .ncm-tabbar{border-top-color:rgba(0,0,0,.08);background:rgba(255,255,255,.86)}
+  .ncm-tab{color:rgba(0,0,0,.45)}
+  .ncm-tab.active{color:#111}
+
+  /* 「我的」页 */
+  .ncm-me-hero{background:linear-gradient(180deg,#f3f3f5 0%,#ffffff 100%) center/cover}
+  .ncm-me-hero::before{background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.90) 100%)}
+  .ncm-me-av{border-color:rgba(0,0,0,.12);background-color:#e5e5ea;color:#333}
+  .ncm-me-name{color:#111}
+  .ncm-me-sub{color:rgba(0,0,0,.6);border-bottom-color:rgba(0,0,0,.25)}
+  .ncm-me-section-bar{background:#ffffff;border-bottom-color:#ececf0}
+  .ncm-me-sec-tab{color:#111}
+  .ncm-liked-card{background:#ffffff}
+  .ncm-liked-card:active{background:#f5f5f7}
+  .ncm-liked-title{color:#111}
+
+  /* 搜索页 / 歌曲列表 */
+  .ncm-search-page{background:#ffffff;color:#111}
+  .ncm-search-bar{border-bottom-color:#ececf0}
+  .ncm-search-box{background:#f2f2f5}
+  .ncm-search-box input{color:#111}
+  .ncm-search-do{color:#111}
+  .ncm-hist-hd{color:#111}
+  .ncm-hist-tag{background:#f2f2f5;color:#333}
+  .ncm-hist-tag:active{background:#e8e8ec}
+  .ncm-song-row{border-bottom-color:rgba(0,0,0,.05)}
+  .ncm-song-row:active{background:#f5f5f7}
+  .ncm-sr-title{color:#111}
+  .ncm-song-row.active .ncm-sr-title{color:#fe3a3b}
+  .ncm-sr-sub{color:#8a8a92}
+
+  /* 底部弹窗 / 播放列表 */
+  .ncm-sheet-mask{background:rgba(0,0,0,.36)}
+  .ncm-sheet{background:#ffffff;color:#111}
+  .ncm-sheet-grab{background:#d4d4da}
+  .ncm-p2-head{border-bottom-color:#ececf0}
+  .ncm-p2-cover{background-color:#e5e5ea}
+  .ncm-p2-title{color:#111}
+  .ncm-p2-artist{color:#8e8e94}
+  .ncm-p2-act{color:#333}
+  .ncm-p2-ico{background:#f2f2f5;color:#222}
+  .ncm-p2-row{border-top-color:#ececf0;color:#111}
+  .ncm-p2-pill{background:#f2f2f5;color:#666}
+  .ncm-q-tab{color:#111}
+  .ncm-q-tab sup{color:#8a8a92}
+  .ncm-q-sub{color:#8a8a92}
+  .ncm-q-row{border-bottom-color:rgba(0,0,0,.05)}
+  .ncm-q-row:active{background:rgba(0,0,0,.04)}
+  .ncm-q-name{color:#111}
+  .ncm-q-ar{color:#8a8a92}
+  .ncm-q-row.active .ncm-q-name,.ncm-q-row.active .ncm-q-ar{color:#fe3a3b}
+  .ncm-q-del{color:#9a9aa2}
+  .ncm-q-del:active{color:#111}
+  .ncm-q-hint{color:#9a9aa2}
+  .ncm-q-mode-pill{background:#f2f2f5;color:#222}
+  .ncm-q-mode-pill:active{background:#e8e8ec}
+
+  /* 迷你播放条 */
+  .ncm-mini-bar{background:#ffffff;border-color:rgba(0,0,0,.08);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .ncm-mini-disc{background:radial-gradient(circle at center,#f4f4f6 0%,#e2e2e6 66%,#fafafa 100%)}
+  .ncm-mini-cover{background-color:#e5e5ea;color:#333}
+  .ncm-mini-title{color:#111}
+  .ncm-mini-play{border-color:rgba(0,0,0,.7);color:#111}
+  .ncm-mini-list{color:#333}
+
+  /* 一起听 */
+  .ncm-home-tg-bar{background:rgba(0,0,0,.06);box-shadow:0 6px 18px rgba(0,0,0,.10)}
+  .ncm-home-tg-av,.ncm-tg-av,.ncm-tg-mav{background-color:#e5e5ea;color:#333}
+  .ncm-home-tg-av{border-color:rgba(0,0,0,.12)}
+  .ncm-tg-av{border-color:rgba(0,0,0,.10)}
+  .ncm-home-tg-text{color:#111}
+  .ncm-home-tg-text span{color:rgba(0,0,0,.55)}
+  .ncm-tg-sbub{background:rgba(0,0,0,.07);color:#111}
+  .ncm-tg-chat-ico{background:rgba(0,0,0,.06);color:rgba(0,0,0,.78)}
+  .ncm-tg-chat-ico:active{background:rgba(0,0,0,.14)}
+  .ncm-tg-kb-bar{background:#ffffff;border-top-color:rgba(0,0,0,.08)}
+  .ncm-tg-kb-in{background:#f2f2f5;color:#111}
+  .ncm-tg-kb-in::placeholder{color:rgba(0,0,0,.4)}
+  .ncm-tg-dots{background:rgba(255,255,255,.55)}
+  .ncm-tg-dots i,.ncm-tg-typing i{background:#333}
+  .ncm-tg-status{color:rgba(0,0,0,.55)}
+  .ncm-tg-switch{border-color:rgba(0,0,0,.2)}
+  .ncm-tg-switch button{color:rgba(0,0,0,.75)}
+  .ncm-tg-switch button.on{background:rgba(0,0,0,.10)}
+  .ncm-tg-tip{background:rgba(0,0,0,.08);color:#111}
+  .ncm-tg-tip::after{border-top-color:rgba(0,0,0,.08)}
+  .ncm-tg-line{background:rgba(0,0,0,.10)}
+  .ncm-tg-bub{background:rgba(0,0,0,.06);color:#111}
+  .ncm-tg-row.me .ncm-tg-bub{background:rgba(0,0,0,.11)}
+  .ncm-tg-bub.img{background:transparent}
+  .ncm-tg-sys{color:rgba(0,0,0,.45)}
+  .ncm-tg-aitip{color:rgba(0,0,0,.4)}
+  .ncm-tg-in{background:rgba(0,0,0,.07);color:#111}
+  .ncm-tg-in::placeholder{color:rgba(0,0,0,.4)}
+  .ncm-tg-send{background:rgba(0,0,0,.08);color:#222}
+  .ncm-tg-send:active{background:rgba(0,0,0,.16)}
+  .ncm-tg-menu{background:rgba(255,255,255,.98);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .ncm-tg-menu-item{color:#111}
+  .ncm-tg-menu-item:active{background:rgba(0,0,0,.06)}
+  #ncmTgMsgMenu button:active{background:#f2f2f7}
+
+  /* 聊天里的「一起听」邀请卡 */
+  .wx-ncm-invite{background:#ffffff;border:1px solid #e5e5ea;color:#111}
+  .wx-ncm-inv-title{color:#111}
+  .wx-ncm-inv-av{background-color:#e5e5ea;color:#333}
+}
+
 </style>
 </head>
 <body>
