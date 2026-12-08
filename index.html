@@ -17563,6 +17563,7 @@ function ncmPlayIndex(index, autoPlay){
   ncmPlayRetryCount = 0;
 
   ncmOrderRepeatDone = 0;
+  ncmUserPaused = false;
   var myToken = ++ncmPlayReqToken;
   var song = pl[index];
   ncmParsedLyrics = ncmParseLrc(song.lrc || "");
@@ -17585,10 +17586,19 @@ function ncmPlayIndex(index, autoPlay){
     ncmSafePlay(targetAudio, myToken, 0);
     targetAudio.addEventListener("canplay", function onCanPlay(){
       targetAudio.removeEventListener("canplay", onCanPlay);
-      if(myToken === ncmPlayReqToken && shouldAutoPlay && targetAudio.paused){
+      if(myToken === ncmPlayReqToken && !ncmUserPaused && targetAudio.paused){
         ncmSafePlay(targetAudio, myToken, 2);
       }
     });
+    /* 看门狗：6 秒后还没真正播起来，就重新加载一次再播 */
+    setTimeout(function(){
+      if(myToken !== ncmPlayReqToken || ncmUserPaused) return;
+      var cs = targetAudio.getAttribute("src") || "";
+      if(!cs || cs.indexOf("data:audio/wav") === 0) return;
+      if(!targetAudio.paused && targetAudio.readyState >= 3) return;
+      if(targetAudio.readyState === 0 && !targetAudio.error) targetAudio.load();
+      if(!targetAudio.error) ncmSafePlay(targetAudio, myToken, 2);
+    }, 6000);
   }
 
   var isQqSong = (song.source === "qq" || !!song.songmid);
@@ -17603,7 +17613,11 @@ function ncmPlayIndex(index, autoPlay){
     audio.pause();
     if(shouldAutoPlay){
       audio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-      audio.play().then(function(){ audio.pause(); }).catch(function(){});
+      audio.play().then(function(){
+        if(myToken === ncmPlayReqToken && (audio.getAttribute("src") || "").indexOf("data:audio/wav") === 0){
+          audio.pause();
+        }
+      }).catch(function(){});
     }else{
       audio.removeAttribute("src");
     }
@@ -17641,7 +17655,8 @@ function ncmPlayIndex(index, autoPlay){
         if(wasPlaying || shouldAutoPlay){
           triggerPlay(audio);
         }
-      }else if(url && shouldAutoPlay && audio.paused){
+      }else if(url && shouldAutoPlay && (audio.paused || audio.error)){
+        if(audio.error) audio.load();
         triggerPlay(audio);
       }
     }).catch(function(err){
@@ -17667,6 +17682,7 @@ function ncmPlayIndex(index, autoPlay){
 
 /* 顺序播放：每首歌完整播放 3 遍后才切下一首 */
 var NCM_ORDER_REPEAT = 3;
+var ncmUserPaused = false;   /* 用户手动点了暂停：自动重试不要再把它播起来 */
 var ncmOrderRepeatDone = 0;
 var ncmResumeArmed = false;
 
@@ -17683,7 +17699,7 @@ function ncmSafePlay(audio, token, tries){
       ncmArmResumeOnGesture(audio, token);
     }else if(tries < 3){
       setTimeout(function(){
-        if(token === ncmPlayReqToken && audio.paused) ncmSafePlay(audio, token, tries + 1);
+        if(token === ncmPlayReqToken && !ncmUserPaused && audio.paused) ncmSafePlay(audio, token, tries + 1);
       }, 400 * (tries + 1));
     }
     ncmUpdateUI();
@@ -17966,15 +17982,31 @@ $("ncmPlayPauseBtn").onclick = function(){
   var audio = $("ncmAudio");
   var song = ncmCurrentSong();
   if(!song) return;
-  if(!audio.src){
+  var src = audio.getAttribute("src") || "";
+  var noRealSrc = !src || src.indexOf("data:audio/wav") === 0;
+  /* 还没有可用音源（或音源已报错）：重新获取音源并播放，而不是去播占位音频 */
+  if(noRealSrc || audio.error){
+    ncmUserPaused = false;
     ncmPlayIndex(DB.musicData.curIndex, true);
     return;
   }
-  if(audio.paused){
-    audio.play().then(ncmUpdateUI).catch(function(){
+  if(audio.paused || audio.ended){
+    ncmUserPaused = false;
+    if(audio.readyState < 2 && !audio.ended){
       ncmPlayIndex(DB.musicData.curIndex, true);
-    });
+      return;
+    }
+    if(audio.ended) audio.currentTime = 0;
+    var pr = null;
+    try{ pr = audio.play(); }catch(e){ pr = null; }
+    if(pr && typeof pr.then === "function"){
+      pr.then(ncmUpdateUI).catch(function(err){
+        if(err && err.name === "AbortError") return;
+        ncmPlayIndex(DB.musicData.curIndex, true);
+      });
+    }
   }else{
+    ncmUserPaused = true;
     audio.pause();
     ncmUpdateUI();
   }
