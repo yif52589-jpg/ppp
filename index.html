@@ -1002,7 +1002,18 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
 }
 .center-box textarea:focus{border-color:var(--blue)}
 #sumEditInput{min-height:210px}
-.edit-actions{display:flex;justify-content:flex-end;gap:8px}
+.edit-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.edit-hd-left{display:flex;align-items:center;gap:7px;min-width:0}
+.edit-role-tag{
+  font-size:11.5px;line-height:1;padding:3px 7px;border-radius:999px;
+  background:rgba(10,132,255,.16);color:#6eb5ff;flex:none
+}
+.edit-role-tag.bot{background:rgba(255,255,255,.09);color:#b8b8be}
+.edit-char-count{font-size:11.5px;color:#8e8e93;flex:none;font-variant-numeric:tabular-nums}
+#editInput{min-height:96px;max-height:44vh;resize:none;overflow-y:auto}
+.edit-hint{font-size:11.5px;color:#8e8e93;margin-top:-4px;line-height:1.4}
+.edit-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.edit-actions .btn:disabled{opacity:.42;cursor:not-allowed}
 .center-box label{font-size:12.5px;color:#8e8e93;display:flex;flex-direction:column;gap:5px}
 .center-box input[type=text]{
   width:100%;background:#000;border:1px solid #2c2c2e;border-radius:10px;
@@ -5461,11 +5472,19 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
 <!-- 编辑消息弹窗 -->
 <div id="editModal" class="modal-mask center">
   <div id="editBox" class="center-box">
-    <h3>编辑消息</h3>
-    <textarea id="editInput" placeholder=""></textarea>
+    <div class="edit-hd">
+      <div class="edit-hd-left">
+        <h3>编辑消息</h3>
+        <span id="editRoleTag" class="edit-role-tag"></span>
+      </div>
+      <span id="editCharCount" class="edit-char-count">0 字</span>
+    </div>
+    <textarea id="editInput" placeholder="输入修改后的消息内容..."></textarea>
+    <div id="editHint" class="edit-hint" style="display:none"></div>
     <div class="edit-actions">
       <button type="button" class="btn sm sec" id="editCancel">取消</button>
       <button type="button" class="btn sm" id="editSave">保存</button>
+      <button type="button" class="btn sm" id="editSaveRegen" style="display:none">保存并重生成</button>
     </div>
   </div>
 </div>
@@ -9627,6 +9646,26 @@ $("msgMenuMask").onclick = function(e){
   if(e.target === $("msgMenuMask")) closeMsgMenu();
 };
 
+function getMsgEffectiveText(m){
+  if(!m) return "";
+  if(m.recalled) return m.orig || "";
+  if(!m.img && !m.wxType && m.text) return m.text;
+  return m.aiText || m.text || "";
+}
+
+function prunePendingBatchForChat(chat){
+  if(!chat || pendingBatchChatId !== chat.id || !pendingBatch.length) return;
+  pendingBatch = pendingBatch.filter(function(entry){
+    if(entry && typeof entry === "object" && entry.msg){
+      return chat.msgs.indexOf(entry.msg) !== -1 && !entry.msg.recalled;
+    }
+    return true;
+  });
+  if(!pendingBatch.length){
+    clearSendWait();
+  }
+}
+
 function getRegenPlan(chat, idx){
   var msgs = chat.msgs;
   var m = msgs[idx];
@@ -9644,9 +9683,19 @@ function getRegenPlan(chat, idx){
   for(var k = s; k < msgs.length; k++){
     if(msgs[k].who === "me") return null;
   }
-  while(u >= 0 && !(msgs[u].who === "me" && (msgs[u].aiText || msgs[u].text))) u--;
+  while(u >= 0 && !(msgs[u].who === "me" && !msgs[u].recalled && getMsgEffectiveText(msgs[u]))) u--;
   if(u < 0) return null;
-  return {cut: s, userText: msgs[u].aiText || msgs[u].text};
+  var startU = u;
+  while(startU > 0 && msgs[startU - 1].who === "me") startU--;
+  var parts = [];
+  for(var p = startU; p <= u; p++){
+    if(msgs[p].who === "me" && !msgs[p].recalled){
+      var pt = getMsgEffectiveText(msgs[p]);
+      if(pt) parts.push(pt);
+    }
+  }
+  if(!parts.length) return null;
+  return {cut: s, userText: parts.join("\n")};
 }
 
 $("actRegen").onclick = function(){
@@ -9662,36 +9711,168 @@ $("actRegen").onclick = function(){
   runReply(chat, plan.userText);
 };
 
+var editPausedSendWait = false;
+
+function autoResizeEditInput(){
+  var el = $("editInput");
+  if(!el) return;
+  el.style.height = "auto";
+  var maxH = Math.max(160, Math.floor(window.innerHeight * 0.44));
+  el.style.height = Math.min(maxH, Math.max(96, el.scrollHeight + 2)) + "px";
+}
+
+function syncEditModalState(){
+  var el = $("editInput");
+  if(!el) return;
+  var raw = el.value || "";
+  var empty = !raw.trim();
+  if($("editCharCount")) $("editCharCount").textContent = raw.length + " 字";
+  if($("editSave")) $("editSave").disabled = empty;
+  if($("editSaveRegen")) $("editSaveRegen").disabled = empty;
+  autoResizeEditInput();
+}
+
+function closeEditModal(shouldResumeWait){
+  $("editModal").classList.remove("on");
+  var needResume = editPausedSendWait && shouldResumeWait;
+  editPausedSendWait = false;
+  editingIndex = -1;
+  if(needResume && pendingBatch.length > 0 && pendingBatchChatId){
+    var chat = DB.chats.find(function(c){return c.id === pendingBatchChatId;}) || curChat();
+    if(chat && !inflight[chat.id]){
+      var delaySec = getConfiguredSendDelaySec();
+      if(delaySec <= 0){
+        flushPendingBatch();
+      }else{
+        startOrRestartSendWait(chat, delaySec);
+      }
+    }
+  }
+}
+
+function commitMessageEdit(shouldRegen){
+  if(editingIndex < 0) return;
+  var val = ($("editInput").value || "").trim();
+  if(!val) return;
+  var chat = curChat();
+  var idx = editingIndex;
+  var m = chat && chat.msgs[idx];
+  if(!m){
+    closeEditModal(true);
+    return;
+  }
+  m.text = val;
+  if(!m.img && !m.wxType){
+    m.aiText = val;
+  }
+  if(shouldRegen){
+    var plan = getRegenPlan(chat, idx);
+    closeEditModal(false);
+    if(plan && !sending && !chat.isSelf && !chat.blocked){
+      chat.msgs.splice(plan.cut);
+      saveDB();
+      redraw();
+      runReply(chat, plan.userText);
+      return;
+    }
+  }
+  saveDB();
+  redrawKeepScroll();
+  if(typeof refreshChatListIfVisible === "function") refreshChatListIfVisible();
+  closeEditModal(true);
+  showMiniToast("已保存修改");
+}
+
 $("actEdit").onclick = function(){
   var idx = activeMenuIndex;
   closeMsgMenu();
   if(idx < 0) return;
-  var m = curChat().msgs[idx];
+  var chat = curChat();
+  var m = chat.msgs[idx];
   if(!m || m.img || m.wxType) return;
   editingIndex = idx;
-  $("editInput").value = m.text || "";
+
+  editPausedSendWait = false;
+  var inPending = (pendingBatchChatId === chat.id && pendingBatch.length > 0);
+  if(inPending && sendWaitLeft > 0){
+    pauseSendWaitForTyping();
+    editPausedSendWait = true;
+  }
+
+  var roleTag = $("editRoleTag");
+  if(roleTag){
+    roleTag.textContent = m.who === "me" ? "我" : (chat.name || "对方");
+    roleTag.className = "edit-role-tag" + (m.who === "me" ? "" : " bot");
+  }
+
+  var regenBtn = $("editSaveRegen");
+  var saveBtn = $("editSave");
+  var hintEl = $("editHint");
+  var plan = (m.who === "me" && !chat.isSelf && !chat.blocked && !inflight[chat.id] && !inPending)
+    ? getRegenPlan(chat, idx)
+    : null;
+  if(plan && regenBtn){
+    regenBtn.textContent = (plan.cut < chat.msgs.length) ? "保存并重生成" : "保存并回复";
+    regenBtn.style.display = "inline-block";
+    if(saveBtn) saveBtn.className = "btn sm sec";
+    if(hintEl){
+      hintEl.textContent = (plan.cut < chat.msgs.length)
+        ? "仅保存会同步更新对话上下文；点击「保存并重生成」将按新内容重新回复"
+        : "点击「保存并回复」将按修改后的内容立即生成回复";
+      hintEl.style.display = "block";
+    }
+  }else{
+    if(regenBtn) regenBtn.style.display = "none";
+    if(saveBtn) saveBtn.className = "btn sm";
+    if(hintEl){
+      if(inPending){
+        hintEl.textContent = "已暂停发送倒计时，保存后将按修改后的内容发送";
+        hintEl.style.display = "block";
+      }else{
+        hintEl.style.display = "none";
+      }
+    }
+  }
+
+  var input = $("editInput");
+  input.value = m.text || "";
   $("editModal").classList.add("on");
-  $("editInput").focus();
+  syncEditModalState();
+  input.focus();
+  try{
+    var len = input.value.length;
+    input.setSelectionRange(len, len);
+  }catch(e){}
+};
+
+$("editInput").oninput = syncEditModalState;
+$("editInput").addEventListener("keydown", function(e){
+  if(e.key === "Escape"){
+    e.preventDefault();
+    closeEditModal(true);
+  }else if(e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing){
+    e.preventDefault();
+    commitMessageEdit(false);
+  }
+});
+
+$("editModal").onclick = function(e){
+  if(e.target === $("editModal")) closeEditModal(true);
 };
 
 $("editCancel").onclick = function(){
-  $("editModal").classList.remove("on");
-  editingIndex = -1;
+  closeEditModal(true);
 };
 
 $("editSave").onclick = function(){
-  if(editingIndex < 0) return;
-  var val = $("editInput").value.trim();
-  if(!val) return;
-  var chat = curChat();
-  if(chat.msgs[editingIndex]){
-    chat.msgs[editingIndex].text = val;
-    saveDB();
-    redraw();
-  }
-  $("editModal").classList.remove("on");
-  editingIndex = -1;
+  commitMessageEdit(false);
 };
+
+if($("editSaveRegen")){
+  $("editSaveRegen").onclick = function(){
+    commitMessageEdit(true);
+  };
+}
 
 $("actRecall").onclick = function(){
   var idx = activeMenuIndex;
@@ -9702,8 +9883,9 @@ $("actRecall").onclick = function(){
   if(!m) return;
   var whoLabel = m.who === "me" ? "你" : ("“" + (chat.name || "对方") + "”");
   chat.msgs[idx] = {who: m.who, recalled: true, text: whoLabel + "撤回了一条消息", time: m.time};
+  prunePendingBatchForChat(chat);
   saveDB();
-  redraw();
+  redrawKeepScroll();
 };
 
 $("actDelete").onclick = function(){
@@ -9712,8 +9894,9 @@ $("actDelete").onclick = function(){
   if(idx < 0) return;
   var chat = curChat();
   chat.msgs.splice(idx, 1);
+  prunePendingBatchForChat(chat);
   saveDB();
-  redraw();
+  redrawKeepScroll();
 };
 
 $("actMulti").onclick = function(){
@@ -9895,7 +10078,7 @@ function queueUserMessageForAI(displayMsgObj, aiPayloadText, chatArg){
   }
 
   pendingBatchChatId = chat.id;
-  pendingBatch.push(aiPayloadText);
+  pendingBatch.push({msg: displayMsgObj, text: aiPayloadText});
   startOrRestartSendWait(chat, delaySec);
 }
 
@@ -11704,7 +11887,7 @@ function performWebSearch(query, overrideCfg){
   });
 }
 
-function triggerReplyAfterMsg(chat, aiPayloadText){
+function triggerReplyAfterMsg(chat, aiPayloadText, msgObj){
   if(!chat || chat.isSelf) return;
   if(chat.blocked){
     add({who: "sys", recalled: true, text: "消息已发出，但被对方拒收了", time: Date.now()});
@@ -11718,7 +11901,7 @@ function triggerReplyAfterMsg(chat, aiPayloadText){
     return;
   }
   pendingBatchChatId = chat.id;
-  pendingBatch.push(aiPayloadText);
+  pendingBatch.push({msg: msgObj || null, text: aiPayloadText});
   startOrRestartSendWait(chat, delaySec);
 }
 
@@ -11741,12 +11924,12 @@ function sendUserImageMessage(dataUrl){
       msgObj.imgDesc = desc;
       msgObj.aiText = "[用户发送了一张图片，画面内容：" + desc + "]";
       saveDB();
-      triggerReplyAfterMsg(chat, msgObj.aiText);
+      triggerReplyAfterMsg(chat, msgObj.aiText, msgObj);
     }).catch(function(err){
       showMiniToast("识图失败：" + (err && err.message ? err.message : "请检查识图 API"));
       msgObj.aiText = "[用户发送了一张图片，但识图接口调用失败]";
       saveDB();
-      triggerReplyAfterMsg(chat, msgObj.aiText);
+      triggerReplyAfterMsg(chat, msgObj.aiText, msgObj);
     });
     return;
   }
@@ -12612,7 +12795,7 @@ function findQuote(chat, qtext){
   if(q){
     for(var i = chat.msgs.length - 1; i >= 0; i--){
       var m = chat.msgs[i];
-      var t = m && (m.recalled ? m.orig : (m.aiText || m.text));
+      var t = getMsgEffectiveText(m);
       if(!t) continue;
       if(t === q || t.indexOf(q) !== -1 || q.indexOf(t) !== -1){ found = m; break; }
     }
@@ -12929,7 +13112,7 @@ function inHistory(m){
   return false;
 }
 function historyText(m){
-  var t = m.recalled ? (m.orig || "") : (m.aiText || m.text || "");
+  var t = getMsgEffectiveText(m);
   if(!t && !m.recalled && m.img && m.wxType !== "sticker"){
     t = m.imgDesc ? ("[图片：" + m.imgDesc + "]") : "[图片]";
   }
@@ -12982,7 +13165,7 @@ function summarizeChat(chat){
   var lines = [];
   msgs.slice(start).forEach(function(m){
     if(!m || m.recalled) return;
-    var body = m.img && m.wxType !== "sticker" ? "[图片]" : (m.aiText || m.text || "");
+    var body = m.img && m.wxType !== "sticker" ? "[图片]" : getMsgEffectiveText(m);
     if(!body) return;
     lines.push((m.who === "me" ? "我" : botName) + "：" + body);
   });
@@ -13578,8 +13761,23 @@ function flushPendingBatch(){
 
   if(!batch.length) return;
   var chat = DB.chats.find(function(c){return c.id === targetId;}) || curChat();
+  var texts = [];
+  batch.forEach(function(entry){
+    if(entry && typeof entry === "object"){
+      if(entry.msg){
+        if(chat.msgs.indexOf(entry.msg) === -1 || entry.msg.recalled) return;
+        var curTxt = getMsgEffectiveText(entry.msg) || entry.text || "";
+        if(curTxt) texts.push(curTxt);
+      }else if(entry.text){
+        texts.push(entry.text);
+      }
+    }else if(typeof entry === "string" && entry){
+      texts.push(entry);
+    }
+  });
+  if(!texts.length) return;
   chat.roundCount = (chat.roundCount || 0) + 1;
-  runReply(chat, batch.join("\n"));
+  runReply(chat, texts.join("\n"));
 }
 
 function send(){
