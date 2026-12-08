@@ -1859,6 +1859,11 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
 .ncm-reco-go:disabled{background:#4a3a3b;color:rgba(255,255,255,.6);cursor:default}
 .ncm-reco-box{background:#26262a;border-radius:12px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:none}
 .ncm-reco-boxhead{font-size:14px;font-weight:600;color:#f2f2f4}
+.ncm-reco-say{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:10px;padding:10px}
+.ncm-reco-sayav{width:30px;height:30px;border-radius:50%;flex:none;background:#3a3a40 center/cover no-repeat;color:#ddd;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ncm-reco-saybody{min-width:0;flex:1}
+.ncm-reco-sayname{font-size:12px;color:#8a8a92;margin-bottom:3px}
+.ncm-reco-saytxt{font-size:13.5px;line-height:1.55;color:#e6e6ea;white-space:pre-wrap;word-break:break-word;max-height:22vh;overflow-y:auto}
 .ncm-reco-box .ncm-q-sub{margin-top:0}
 .ncm-reco-boxlist{display:flex;flex-direction:column;max-height:26vh;overflow-y:auto}
 .ncm-reco-boxact{display:flex;gap:8px}
@@ -1895,6 +1900,9 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
   .ncm-reco-chk{border-color:#c4c4cc}
   .ncm-reco-box{background:#f4f4f7}
   .ncm-reco-boxhead{color:#111}
+  .ncm-reco-say{background:#fff}
+  .ncm-reco-sayav{background-color:#e5e5ea;color:#555}
+  .ncm-reco-saytxt{color:#222}
   .ncm-reco-boxact button{background:#e6e6ec;color:#111}
   .ncm-reco-boxact button.main{background:#fe3a3b;color:#fff}
   .ncm-reco-boxact button.ghost{background:transparent;box-shadow:inset 0 0 0 1px #c9c9d1;color:#6e6e76}
@@ -2017,6 +2025,7 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
 .ncm-q-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
 .ncm-q-name{color:#f2f2f4}
 .ncm-q-ar{color:#82828a;font-size:12.5px}
+.ncm-q-reco{flex:none;font-size:10px;line-height:1;color:#fe3a3b;border:1px solid rgba(254,58,59,.55);border-radius:3px;padding:2px 4px}
 .ncm-q-del{
   background:none;border:0;color:#6e6e76;padding:4px 6px;font-size:16px;line-height:1;cursor:pointer;flex:none
 }
@@ -5154,6 +5163,13 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
       </div>
       <div class="ncm-reco-box" id="ncmRecoBox" style="display:none">
         <div class="ncm-reco-boxhead">为你推荐</div>
+        <div class="ncm-reco-say" id="ncmRecoSay" style="display:none">
+          <div class="ncm-reco-sayav" id="ncmRecoSayAv"></div>
+          <div class="ncm-reco-saybody">
+            <div class="ncm-reco-sayname" id="ncmRecoSayName"></div>
+            <div class="ncm-reco-saytxt" id="ncmRecoSayTxt"></div>
+          </div>
+        </div>
         <div class="ncm-q-sub" id="ncmRecoResSub"></div>
         <div id="ncmRecoResList" class="ncm-reco-boxlist"></div>
         <div class="ncm-reco-boxact">
@@ -19605,7 +19621,8 @@ function ncmOpenQueueSheet(){
     row.innerHTML = (isCur ? '<span class="ncm-q-wave"><i></i><i></i><i></i></span>' : '') +
       '<div class="ncm-q-text"><span class="ncm-q-name">' + escapeHtml(s.name || "未知歌曲") + '</span>' +
       (s.artist ? ('<span class="ncm-q-ar"> · ' + escapeHtml(s.artist) + '</span>') : '') +
-      '</div><button type="button" class="ncm-q-del" aria-label="移除">✕</button>';
+      '</div>' + (s.reco ? '<span class="ncm-q-reco">他推荐的</span>' : '') +
+      '<button type="button" class="ncm-q-del" aria-label="移除">✕</button>';
     row.onclick = function(ev){
       if(ev.target && ev.target.closest && ev.target.closest(".ncm-q-del")) return;
       ncmCloseSheet($("ncmQueueMask"));
@@ -20129,9 +20146,17 @@ function ncmRecoCloseSheet(){
 }
 
 /* 解析模型输出：推荐歌曲：\n1:xx\n2:xx */
+function ncmRecoParseSay(text){
+  var t = String(text || "");
+  var m = t.match(/角色想说的话[^:：\n]*[:：]\s*([\s\S]*?)(?=\n\s*推荐歌曲\s*[:：]|$)/);
+  return m ? m[1].replace(/\s*\n\s*/g, "\n").trim() : "";
+}
 function ncmRecoParse(text, count){
   var out = [], seen = {};
-  String(text || "").split(/\r?\n/).forEach(function(line){
+  var full = String(text || "");
+  var k = full.search(/推荐歌曲\s*[:：]/);
+  if(k !== -1) full = full.slice(k);
+  full.split(/\r?\n/).forEach(function(line){
     var m = line.match(/^\s*(?:[-*•]\s*)?\d+\s*[:：.、)）]\s*(.+?)\s*$/);
     if(!m) return;
     var t = m[1].replace(/[*`]/g, "").trim();
@@ -20266,8 +20291,13 @@ function ncmRecoGenerate(){
   }
   var content = "用户收藏的歌曲：\n" + favLines.join("\n") +
     "\n\n这是用户收藏的歌曲，需要你根据用户收藏歌曲来推荐 " + count + " 首不同的歌曲" +
-    "（风格类似，不要与上面收藏的歌曲重复，必须是真实存在的歌曲，写出歌名和歌手）。" +
-    "\n输出格式为：\n推荐歌曲：\n1:歌名 - 歌手\n2:歌名 - 歌手\n3:歌名 - 歌手\n…";
+    "（风格类似，不要与上面收藏的歌曲重复，必须是真实存在的歌曲，写出歌名和歌手）。";
+  if(chat){
+    content += "\n另外，请你以自己的口吻，说一段想对用户说的话，或者对用户歌单的看法/意见（一小段，不要换行）。" +
+      "\n输出格式为：\n角色想说的话/对用户歌单的意见：xxx\n推荐歌曲：\n1:歌名 - 歌手\n2:歌名 - 歌手\n3:歌名 - 歌手\n…";
+  }else{
+    content += "\n输出格式为：\n推荐歌曲：\n1:歌名 - 歌手\n2:歌名 - 歌手\n3:歌名 - 歌手\n…";
+  }
 
   var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
   var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
@@ -20293,11 +20323,12 @@ function ncmRecoGenerate(){
     var ex = extractReplyPayload(data);
     var text = (ex.text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
     var items = ncmRecoParse(text, count);
+    var say = chat ? ncmRecoParseSay(text) : "";
     if(!items.length) throw new Error("没有解析到推荐歌曲，请重试");
     ncmRecoSetBtn("正在匹配歌曲 0/" + items.length, true);
     return ncmRecoResolve(items, token, function(d, n){
       if(token === ncmRecoToken) ncmRecoSetBtn("正在匹配歌曲 " + d + "/" + n, true);
-    }).then(function(songs){ return {items: items, songs: songs}; });
+    }).then(function(songs){ return {items: items, songs: songs, say: say}; });
   }).then(function(r){
     if(!r || token !== ncmRecoToken) return;
     var likedIds = {};
@@ -20311,7 +20342,7 @@ function ncmRecoGenerate(){
       list.push(s);
     });
     if(!list.length) throw new Error("没有匹配到可播放的新歌曲，请重试");
-    ncmRecoShowResults(list, r.items.length - list.length);
+    ncmRecoShowResults(list, r.items.length - list.length, r.say, chat ? chat.id : "");
   }).catch(function(err){
     if(token !== ncmRecoToken) return;
     showMiniToast("推荐失败：" + ((err && err.message) ? err.message : "未知错误"));
@@ -20370,14 +20401,28 @@ function ncmRecoSyncView(){
   if(has){
     $("ncmRecoResSub").textContent = "共 " + ncmRecoList.length + " 首，点选想要的歌曲后导入" +
       (ncmRecoMissed > 0 ? ("（另有 " + ncmRecoMissed + " 首没找到）") : "");
+    ncmRecoRenderSay();
     ncmRecoRenderResults();
   }
 }
-function ncmRecoShowResults(list, missed){
+function ncmRecoRenderSay(){
+  var box = $("ncmRecoSay");
+  var say = DB.musicData && DB.musicData.recoSay;
+  var chat = say && (DB.chats || []).find(function(c){ return c && c.id === say.chatId; });
+  if(!say || !say.text || !chat){ box.style.display = "none"; return; }
+  var av = $("ncmRecoSayAv");
+  if(chat.avatar){ av.style.backgroundImage = "url(" + chat.avatar + ")"; av.textContent = ""; }
+  else{ av.style.backgroundImage = "none"; av.textContent = (contactDisplayName(chat) || "?").charAt(0); }
+  $("ncmRecoSayName").textContent = contactDisplayName(chat);
+  $("ncmRecoSayTxt").textContent = say.text;
+  box.style.display = "";
+}
+function ncmRecoShowResults(list, missed, say, charId){
   ensureMusicDefaults();
   ncmRecoList = list;
   ncmRecoSel = {};
   ncmRecoMissed = missed > 0 ? missed : 0;
+  DB.musicData.recoSay = (charId && say) ? {chatId: charId, text: say} : null;
   DB.musicData.recoPending = list.map(function(s){ return Object.assign({}, s); });
   saveDB();
   var open = $("ncmRecoMask").classList.contains("on");
@@ -20391,6 +20436,7 @@ function ncmRecoFinish(msg){
   ncmRecoSel = {};
   ncmRecoMissed = 0;
   DB.musicData.recoPending = [];
+  DB.musicData.recoSay = null;
   saveDB();
   ncmRecoSetBtn("开始推荐", false);
   ncmRecoSyncView();
@@ -20404,7 +20450,7 @@ function ncmRecoImport(onlySelected){
   ncmRecoList.forEach(function(s){
     if(onlySelected && !ncmRecoSel[String(s.id)]) return;
     if(ncmRecoInPlaylist(s)) return;
-    pl.push(Object.assign({}, s));
+    pl.push(Object.assign({}, s, {reco: 1}));
     added++;
   });
   if(onlySelected && !ncmRecoSelCount()){ showMiniToast("请先选择要导入的歌曲"); return; }
