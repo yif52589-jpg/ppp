@@ -1710,7 +1710,8 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
 
 .ncm-prog-wrap{display:flex;flex-direction:column;gap:5px}
 .ncm-prog-bar{
-  width:100%;height:18px;display:flex;align-items:center;cursor:pointer;position:relative
+  width:100%;height:28px;display:flex;align-items:center;cursor:pointer;position:relative;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent
 }
 .ncm-prog-track{
   width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.22);position:relative
@@ -1719,9 +1720,13 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
   height:100%;width:0%;border-radius:2px;background:rgba(255,255,255,.88);position:relative
 }
 .ncm-prog-thumb{
-  position:absolute;right:-5px;top:50%;transform:translateY(-50%);
-  width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7)
+  position:absolute;right:-6px;top:50%;transform:translateY(-50%);
+  width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7);
+  transition:transform .15s ease
 }
+.ncm-prog-bar.dragging .ncm-prog-track{height:5px}
+.ncm-prog-bar.dragging .ncm-prog-thumb{transform:translateY(-50%) scale(1.5)}
+.ncm-prog-bar.dragging .ncm-prog-fill{transition:none}
 .ncm-time-row{
   display:flex;align-items:center;justify-content:space-between;
   font-size:11px;color:rgba(255,255,255,.45)
@@ -1808,6 +1813,76 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
 .ncm-liked-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .ncm-liked-title{font-size:15.5px;font-weight:500;color:#f2f2f4}
 .ncm-liked-count{font-size:12.5px;color:#8a8a92}
+
+/* 推荐音乐 */
+.ncm-reco-cover{background:linear-gradient(135deg,#7b5cff 0%,#fe3a8f 100%)}
+.ncm-reco-cover svg{fill:none!important;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ncm-reco-sheet{gap:12px}
+.ncm-reco-title{font-size:16px;font-weight:600;color:#fff}
+.ncm-reco-ask{font-size:13px;color:#8a8a92;margin-top:-4px}
+.ncm-reco-chars{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none}
+.ncm-reco-chars::-webkit-scrollbar{display:none}
+.ncm-reco-ci{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:58px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ncm-reco-circle{
+  width:54px;height:54px;border-radius:50%;box-sizing:border-box;
+  background:#2c2c30 center/cover no-repeat;color:#d8d8dc;font-size:20px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 2px transparent;transition:box-shadow .15s ease,transform .15s ease
+}
+.ncm-reco-circle svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.ncm-reco-ci.on .ncm-reco-circle{box-shadow:0 0 0 2px #1e1e20,0 0 0 4px #fe3a3b}
+.ncm-reco-ci:active .ncm-reco-circle{transform:scale(.94)}
+.ncm-reco-ci span{font-size:11.5px;color:#8a8a92;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ncm-reco-ci.on span{color:#f2f2f4}
+.ncm-reco-sec{font-size:13px;color:#8a8a92;margin-top:2px}
+.ncm-reco-seg{display:flex;background:#2a2a2e;border-radius:10px;padding:3px;gap:3px}
+.ncm-reco-seg button{
+  flex:1;height:34px;border:0;border-radius:8px;background:transparent;color:#a8a8b0;
+  font-size:14px;font-family:inherit;cursor:pointer
+}
+.ncm-reco-seg button.on{background:#44444c;color:#fff;font-weight:500}
+.ncm-reco-row{display:flex;align-items:center;gap:10px;font-size:14.5px;color:#f2f2f4}
+.ncm-reco-step{display:flex;align-items:center;background:#2a2a2e;border-radius:10px;overflow:hidden}
+.ncm-reco-step button{width:36px;height:34px;border:0;background:transparent;color:#f2f2f4;font-size:20px;font-family:inherit;cursor:pointer}
+.ncm-reco-step button:active{background:#3a3a40}
+.ncm-reco-step input{
+  width:44px;height:34px;border:0;background:transparent;color:#fff;text-align:center;
+  font-size:15px;font-family:inherit;outline:none;-moz-appearance:textfield
+}
+.ncm-reco-step input::-webkit-outer-spin-button,.ncm-reco-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ncm-reco-hint{font-size:12px;color:#6e6e76;line-height:1.5}
+.ncm-reco-go{
+  width:100%;height:44px;border:0;border-radius:22px;background:#fe3a3b;color:#fff;
+  font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;flex:none
+}
+.ncm-reco-go:active{opacity:.85}
+.ncm-reco-go:disabled{background:#4a3a3b;color:rgba(255,255,255,.6);cursor:default}
+.ncm-reco-reshead{display:flex;align-items:center;justify-content:space-between}
+.ncm-reco-all{border:0;background:transparent;color:#fe3a3b;font-size:14px;font-family:inherit;cursor:pointer;padding:4px 2px}
+.ncm-reco-chk{
+  width:20px;height:20px;border-radius:50%;border:1.6px solid #6a6a72;flex:none;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center
+}
+.ncm-reco-chk svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.ncm-q-row.sel .ncm-reco-chk{background:#fe3a3b;border-color:#fe3a3b}
+.ncm-q-row.sel .ncm-reco-chk svg{opacity:1}
+.ncm-q-row.dis{opacity:.45;cursor:default}
+.ncm-reco-tag{font-size:11px;color:#8a8a92;flex:none}
+@media (prefers-color-scheme: light){
+  .ncm-reco-title{color:#111}
+  .ncm-reco-circle{background-color:#ececf0;color:#555}
+  .ncm-reco-ci.on .ncm-reco-circle{box-shadow:0 0 0 2px #fff,0 0 0 4px #fe3a3b}
+  .ncm-reco-ci.on span{color:#111}
+  .ncm-reco-seg,.ncm-reco-step{background:#f0f0f4}
+  .ncm-reco-seg button{color:#6e6e76}
+  .ncm-reco-seg button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .ncm-reco-row{color:#111}
+  .ncm-reco-step button{color:#111}
+  .ncm-reco-step button:active{background:#e4e4ea}
+  .ncm-reco-step input{color:#111}
+  .ncm-reco-go:disabled{background:#f3c2c3;color:#fff}
+  .ncm-reco-chk{border-color:#c4c4cc}
+}
 
 /* 音乐搜索页 (p5) & 歌单列表 */
 .ncm-search-page{
@@ -5005,6 +5080,11 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
           <span id="ncmActTogetherText">一起听</span>
         </div>
       </div>
+      <div class="ncm-p2-row" id="ncmP2RecoBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        <span>推荐音乐</span>
+        <span style="margin-left:auto;color:#787880;font-size:18px">›</span>
+      </div>
       <div class="ncm-p2-row" id="ncmP2PlaylistBtn">
         <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         <span>播放列表</span>
@@ -5032,6 +5112,46 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
           <span id="ncmQueueModeLabel">顺序播放</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- 推荐音乐：选择 char / API / 数量 -->
+  <div id="ncmRecoMask" class="ncm-sheet-mask">
+    <div class="ncm-sheet ncm-reco-sheet">
+      <div class="ncm-sheet-grab"></div>
+      <div class="ncm-reco-title">推荐音乐</div>
+      <div class="ncm-reco-ask">是否让 char 帮你挑选音乐？</div>
+      <div class="ncm-reco-chars" id="ncmRecoChars"></div>
+      <div class="ncm-reco-sec">使用的 API</div>
+      <div class="ncm-reco-seg" id="ncmRecoApiSeg">
+        <button type="button" data-api="main" class="on">主 API</button>
+        <button type="button" data-api="sub">副 API</button>
+      </div>
+      <div class="ncm-reco-row">
+        <span>给你推荐</span>
+        <div class="ncm-reco-step">
+          <button type="button" id="ncmRecoMinus" aria-label="减少">−</button>
+          <input type="number" id="ncmRecoCount" inputmode="numeric" min="1" max="30" value="10">
+          <button type="button" id="ncmRecoPlus" aria-label="增加">+</button>
+        </div>
+        <span>首歌</span>
+      </div>
+      <div class="ncm-reco-hint">将根据「我喜欢的音乐」里收藏的歌曲，生成风格类似的推荐。</div>
+      <button type="button" class="ncm-reco-go" id="ncmRecoGoBtn">开始推荐</button>
+    </div>
+  </div>
+
+  <!-- 推荐音乐：结果（选择加入播放列表） -->
+  <div id="ncmRecoResMask" class="ncm-sheet-mask">
+    <div class="ncm-sheet ncm-reco-sheet">
+      <div class="ncm-sheet-grab"></div>
+      <div class="ncm-reco-reshead">
+        <div class="ncm-reco-title">为你推荐</div>
+        <button type="button" class="ncm-reco-all" id="ncmRecoAllBtn">全选</button>
+      </div>
+      <div class="ncm-q-sub" id="ncmRecoResSub"></div>
+      <div id="ncmRecoResList" style="display:flex;flex-direction:column;max-height:46vh;overflow-y:auto"></div>
+      <button type="button" class="ncm-reco-go" id="ncmRecoAddBtn" disabled>加入播放列表</button>
     </div>
   </div>
 
@@ -17793,18 +17913,67 @@ $("ncmLikeBtn").onclick = function(){
   ncmRenderMePage();
 };
 
-/* 进度条拖动/点击 */
-$("ncmProgBar").onclick = function(e){
-  var audio = $("ncmAudio");
-  if(!audio || !audio.duration || isNaN(audio.duration)) return;
-  var rect = this.getBoundingClientRect();
-  var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-  audio.currentTime = ratio * audio.duration;
-};
+/* 进度条拖动（支持鼠标/触摸/手写笔，松手后才跳转） */
+var ncmProgDragging = false;
+(function(){
+  var bar = $("ncmProgBar");
+  var pid = null;
+  var dragRatio = 0;
+
+  function ratioFromEvent(e){
+    var rect = bar.getBoundingClientRect();
+    if(!rect.width) return 0;
+    return Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  }
+  function preview(r){
+    var audio = $("ncmAudio");
+    dragRatio = r;
+    $("ncmProgFill").style.width = (r * 100) + "%";
+    if(audio && audio.duration && !isNaN(audio.duration)){
+      $("ncmCurTime").textContent = ncmFormatSec(r * audio.duration);
+    }
+  }
+  function finish(commit){
+    if(!ncmProgDragging) return;
+    ncmProgDragging = false;
+    bar.classList.remove("dragging");
+    var audio = $("ncmAudio");
+    if(commit && audio && audio.duration && !isNaN(audio.duration)){
+      audio.currentTime = dragRatio * audio.duration;
+    }
+    try{ if(pid !== null) bar.releasePointerCapture(pid); }catch(_){}
+    pid = null;
+  }
+
+  bar.addEventListener("pointerdown", function(e){
+    var audio = $("ncmAudio");
+    if(!audio || !audio.duration || isNaN(audio.duration)) return;
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    ncmProgDragging = true;
+    pid = e.pointerId;
+    bar.classList.add("dragging");
+    try{ bar.setPointerCapture(pid); }catch(_){}
+    preview(ratioFromEvent(e));
+    e.preventDefault();
+  });
+  bar.addEventListener("pointermove", function(e){
+    if(!ncmProgDragging || e.pointerId !== pid) return;
+    preview(ratioFromEvent(e));
+    e.preventDefault();
+  });
+  bar.addEventListener("pointerup", function(e){
+    if(e.pointerId !== pid) return;
+    preview(ratioFromEvent(e));
+    finish(true);
+  });
+  bar.addEventListener("pointercancel", function(){ finish(false); });
+  bar.addEventListener("lostpointercapture", function(){ finish(true); });
+})();
 
 var ncmAudioEl = $("ncmAudio");
 ncmAudioEl.addEventListener("timeupdate", function(){
   if(!this.duration || isNaN(this.duration)) return;
+  if(ncmProgDragging) return;
   var pct = Math.min(100, Math.max(0, (this.currentTime / this.duration) * 100));
   $("ncmProgFill").style.width = pct + "%";
   $("ncmCurTime").textContent = ncmFormatSec(this.currentTime);
@@ -19812,6 +19981,369 @@ $("ncmSearchInput").addEventListener("keydown", function(e){
     ncmDoSearch();
   }
 });
+
+/* ---------- 推荐音乐 ---------- */
+var ncmRecoCharId = "";
+var ncmRecoApi = "main";
+var ncmRecoToken = 0;
+var ncmRecoBusy = false;
+var ncmRecoList = [];
+var ncmRecoSel = {};
+
+function ncmRecoSubReady(){
+  return !!(normalizeBase(DB.api2Url) && (DB.api2Model || "").trim());
+}
+function ncmRecoGetCount(){
+  var n = parseInt($("ncmRecoCount").value, 10);
+  if(isNaN(n)) n = 10;
+  return Math.max(1, Math.min(30, n));
+}
+function ncmRecoSetBtn(text, disabled){
+  var b = $("ncmRecoGoBtn");
+  b.textContent = text;
+  b.disabled = !!disabled;
+}
+function ncmRecoRenderChars(){
+  var wrap = $("ncmRecoChars");
+  wrap.innerHTML = "";
+  var contacts = (DB.chats || []).filter(function(c){ return c && !c.isSelf; });
+  if(ncmRecoCharId && !contacts.some(function(c){ return c.id === ncmRecoCharId; })) ncmRecoCharId = "";
+
+  function addItem(isNone, c){
+    var item = document.createElement("div");
+    var on = isNone ? !ncmRecoCharId : (ncmRecoCharId === c.id);
+    item.className = "ncm-reco-ci" + (on ? " on" : "");
+    var circle = document.createElement("div");
+    circle.className = "ncm-reco-circle";
+    if(isNone){
+      circle.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    }else if(c.avatar){
+      circle.style.backgroundImage = "url(" + c.avatar + ")";
+    }else{
+      circle.textContent = (contactDisplayName(c) || "?").charAt(0);
+    }
+    var label = document.createElement("span");
+    label.textContent = isNone ? "不选择" : contactDisplayName(c);
+    item.appendChild(circle);
+    item.appendChild(label);
+    item.onclick = function(){
+      if(ncmRecoBusy) return;
+      ncmRecoCharId = isNone ? "" : c.id;
+      ncmRecoRenderChars();
+    };
+    wrap.appendChild(item);
+  }
+  addItem(true, null);
+  contacts.forEach(function(c){ addItem(false, c); });
+}
+function ncmRecoSetApi(api){
+  ncmRecoApi = api === "sub" ? "sub" : "main";
+  var btns = $("ncmRecoApiSeg").querySelectorAll("button");
+  for(var i = 0; i < btns.length; i++){
+    btns[i].classList.toggle("on", btns[i].getAttribute("data-api") === ncmRecoApi);
+  }
+}
+function ncmOpenRecoSheet(){
+  ensureMusicDefaults();
+  var m = DB.musicData;
+  ncmRecoSetApi(m.recoApi === "sub" ? "sub" : "main");
+  var cnt = parseInt(m.recoCount, 10);
+  $("ncmRecoCount").value = (isNaN(cnt) || cnt < 1) ? 10 : Math.min(30, cnt);
+  ncmRecoRenderChars();
+  ncmRecoSetBtn("开始推荐", false);
+  $("ncmRecoMask").classList.add("on");
+}
+function ncmRecoCloseSheet(){
+  if(ncmRecoBusy){
+    ncmRecoToken++;
+    ncmRecoBusy = false;
+    ncmRecoSetBtn("开始推荐", false);
+  }
+  ncmCloseSheet($("ncmRecoMask"));
+}
+
+/* 解析模型输出：推荐歌曲：\n1:xx\n2:xx */
+function ncmRecoParse(text, count){
+  var out = [], seen = {};
+  String(text || "").split(/\r?\n/).forEach(function(line){
+    var m = line.match(/^\s*(?:[-*•]\s*)?\d+\s*[:：.、)）]\s*(.+?)\s*$/);
+    if(!m) return;
+    var t = m[1].replace(/[*`]/g, "").trim();
+    if(!t || seen[t]) return;
+    seen[t] = 1;
+    out.push(t);
+  });
+  return out.slice(0, count);
+}
+function ncmRecoClean(t){ return String(t).replace(/[《》「」"“”]/g, ""); }
+function ncmRecoKeyword(t){ return ncmRecoClean(t).replace(/\s*[-–—]\s*/g, " ").replace(/\s+/g, " ").trim(); }
+function ncmRecoTitleOf(t){ return ncmRecoClean(t).split(/\s*[-–—]\s*/)[0].trim(); }
+
+function ncmRecoParseQq(json){
+  var d = (json && json.response && json.response.data) || (json && json.data) || json || {};
+  var songNode = d.song || d.songs || d;
+  var list = Array.isArray(songNode.list) ? songNode.list
+    : (Array.isArray(songNode.itemlist) ? songNode.itemlist
+    : (Array.isArray(songNode) ? songNode : []));
+  return list.map(function(item){
+    var mid = item.songmid || item.mid || item.id || "";
+    var mediaMid = item.strMediaMid || (item.file && item.file.media_mid) || mid;
+    var albMid = item.albummid || (item.album && item.album.mid) || "";
+    var singers = Array.isArray(item.singer)
+      ? item.singer.map(function(a){ return a.name; }).filter(Boolean).join("/")
+      : ((typeof item.singer === "string" && item.singer.trim()) ? item.singer.trim() : (item.artist || "未知歌手"));
+    var isVip = (item.pay && item.pay.payplay === 1) || (item.pay && item.pay.pay_play === 1) || item.vip === 1 ? 1 : 0;
+    return {
+      id: "qq_" + mid,
+      source: "qq",
+      songmid: mid,
+      strMediaMid: mediaMid,
+      albummid: albMid,
+      name: item.songname || item.title || item.name || "未知歌曲",
+      artist: singers,
+      album: item.albumname || (item.album && item.album.name) || "",
+      pic: albMid ? ("https://y.gtimg.cn/music/photo_new/T002R500x500M000" + encodeURIComponent(albMid) + ".jpg") : "",
+      fee: isVip,
+      lrc: ""
+    };
+  }).filter(function(x){ return !!x.songmid; });
+}
+
+/* 用「歌名 - 歌手」去搜一首真实可播放的歌 */
+function ncmRecoSearchOne(item){
+  var kw = ncmRecoKeyword(item);
+  var title = ncmRecoTitleOf(item).toLowerCase();
+  function pick(list){
+    if(!list || !list.length) return null;
+    var hit = null;
+    for(var i = 0; i < list.length; i++){
+      var n = (list[i].name || "").toLowerCase();
+      if(n && title && (n.indexOf(title) !== -1 || title.indexOf(n) !== -1)){ hit = list[i]; break; }
+    }
+    return hit || list[0];
+  }
+  if(DB.musicData.source === "qq"){
+    return qqApiGet("/getSearchByKey?key=" + encodeURIComponent(kw) + "&limit=8").then(ncmRecoParseQq).then(function(list){
+      if(list.length) return list;
+      return qqApiGet("/search?key=" + encodeURIComponent(kw) + "&keywords=" + encodeURIComponent(kw) + "&limit=8").then(ncmRecoParseQq);
+    }).then(pick).catch(function(){ return null; });
+  }
+  return ncmApiGet("/cloudsearch?keywords=" + encodeURIComponent(kw) + "&limit=8").catch(function(){
+    return ncmApiGet("/search?keywords=" + encodeURIComponent(kw) + "&limit=8");
+  }).then(function(json){
+    var list = (json && json.result && json.result.songs) || [];
+    return pick(list.map(function(it){
+      return {
+        id: it.id,
+        source: "ncm",
+        name: it.name || "未知歌曲",
+        artist: (it.ar || []).map(function(a){ return a.name; }).join("/") || "未知歌手",
+        album: (it.al && it.al.name) || "",
+        pic: (it.al && it.al.picUrl) ? it.al.picUrl.replace(/^http:\/\//i, "https://") : "",
+        fee: it.fee || 0,
+        lrc: ""
+      };
+    }));
+  }).catch(function(){ return null; });
+}
+
+function ncmRecoResolve(items, token, onProg){
+  var res = new Array(items.length), idx = 0, done = 0;
+  function worker(){
+    if(idx >= items.length || token !== ncmRecoToken) return Promise.resolve();
+    var i = idx++;
+    return ncmRecoSearchOne(items[i]).then(function(s){
+      res[i] = s;
+      done++;
+      onProg(done, items.length);
+    }).then(worker);
+  }
+  return Promise.all([worker(), worker(), worker()]).then(function(){ return res; });
+}
+
+function ncmRecoGenerate(){
+  if(ncmRecoBusy) return;
+  ensureMusicDefaults();
+  var m = DB.musicData;
+  var liked = (m.likedSongs || []).filter(function(s){ return s && s.name; });
+  if(!liked.length){
+    showMiniToast("先在「我喜欢的音乐」里收藏一些歌曲吧");
+    return;
+  }
+  var count = ncmRecoGetCount();
+  $("ncmRecoCount").value = count;
+
+  var wantSub = ncmRecoApi === "sub";
+  var useSub = wantSub && ncmRecoSubReady();
+  var base = normalizeBase(useSub ? DB.api2Url : DB.apiUrl);
+  var apiKey = ((useSub ? DB.api2Key : DB.apiKey) || "").trim();
+  var model = ((useSub ? DB.api2Model : DB.apiModel) || "").trim().replace(/^models\//, "");
+  if(!base || !model){
+    showMiniToast("请先在「我 -> 设置」中设置 API 链接和模型");
+    return;
+  }
+  if(wantSub && !useSub) showMiniToast("未设置副 API，已改用主 API");
+
+  m.recoApi = ncmRecoApi;
+  m.recoCount = count;
+  saveDB();
+
+  var chat = ncmRecoCharId ? (DB.chats || []).find(function(c){ return c && c.id === ncmRecoCharId; }) : null;
+  var favLines = liked.slice(0, 100).map(function(s, i){
+    return (i + 1) + "." + s.name + (s.artist ? " - " + s.artist : "");
+  });
+  var sys = "你是一个懂音乐的推荐助手。只按要求的格式输出，不要输出思维链、<think> 标签、解释或多余内容。";
+  if(chat){
+    var cname = chat.name || contactDisplayName(chat) || "对方";
+    sys += "\n你现在扮演“" + cname + "”，请按照 TA 的人设和音乐品味来挑选歌曲。";
+    if(chat.charPersona && chat.charPersona.trim()) sys += "\n【" + cname + "的人设】\n" + chat.charPersona.trim();
+  }
+  var content = "用户收藏的歌曲：\n" + favLines.join("\n") +
+    "\n\n这是用户收藏的歌曲，需要你根据用户收藏歌曲来推荐 " + count + " 首不同的歌曲" +
+    "（风格类似，不要与上面收藏的歌曲重复，必须是真实存在的歌曲，写出歌名和歌手）。" +
+    "\n输出格式为：\n推荐歌曲：\n1:歌名 - 歌手\n2:歌名 - 歌手\n3:歌名 - 歌手\n…";
+
+  var keyPart = apiKey ? ("?key=" + encodeURIComponent(apiKey)) : "";
+  var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent" + keyPart;
+
+  var token = ++ncmRecoToken;
+  ncmRecoBusy = true;
+  ncmRecoSetBtn("正在生成推荐…", true);
+
+  fetchWithTimeout(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      contents: [{role: "user", parts: [{text: content}]}],
+      systemInstruction: {parts: [{text: sys}]}
+    })
+  }, 90000).then(function(res){
+    return res.text().then(function(txt){
+      if(!res.ok) throw new Error("HTTP " + res.status + "：" + txt.slice(0, 120));
+      try{ return JSON.parse(txt); }catch(e){ throw new Error("响应解析失败：" + txt.slice(0, 80)); }
+    });
+  }).then(function(data){
+    if(token !== ncmRecoToken) return null;
+    var ex = extractReplyPayload(data);
+    var text = (ex.text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    var items = ncmRecoParse(text, count);
+    if(!items.length) throw new Error("没有解析到推荐歌曲，请重试");
+    ncmRecoSetBtn("正在匹配歌曲 0/" + items.length, true);
+    return ncmRecoResolve(items, token, function(d, n){
+      if(token === ncmRecoToken) ncmRecoSetBtn("正在匹配歌曲 " + d + "/" + n, true);
+    }).then(function(songs){ return {items: items, songs: songs}; });
+  }).then(function(r){
+    if(!r || token !== ncmRecoToken) return;
+    var likedIds = {};
+    liked.forEach(function(s){ likedIds[String(s.id)] = 1; });
+    var seen = {}, list = [];
+    r.songs.forEach(function(s){
+      if(!s) return;
+      var k = String(s.id);
+      if(seen[k] || likedIds[k]) return;
+      seen[k] = 1;
+      list.push(s);
+    });
+    if(!list.length) throw new Error("没有匹配到可播放的新歌曲，请重试");
+    ncmRecoShowResults(list, r.items.length - list.length);
+  }).catch(function(err){
+    if(token !== ncmRecoToken) return;
+    showMiniToast("推荐失败：" + ((err && err.message) ? err.message : "未知错误"));
+  }).finally(function(){
+    if(token === ncmRecoToken){
+      ncmRecoBusy = false;
+      ncmRecoSetBtn("开始推荐", false);
+    }
+  });
+}
+
+/* 结果弹窗 */
+function ncmRecoInPlaylist(s){
+  return (DB.musicData.playlist || []).some(function(x){ return String(x.id) === String(s.id); });
+}
+function ncmRecoSelCount(){
+  var n = 0;
+  ncmRecoList.forEach(function(s){ if(ncmRecoSel[String(s.id)]) n++; });
+  return n;
+}
+function ncmRecoRefreshFooter(){
+  var avail = ncmRecoList.filter(function(s){ return !ncmRecoInPlaylist(s); });
+  var n = ncmRecoSelCount();
+  var addBtn = $("ncmRecoAddBtn");
+  addBtn.disabled = n === 0;
+  addBtn.textContent = n ? ("加入播放列表（已选 " + n + " 首）") : "加入播放列表";
+  $("ncmRecoAllBtn").textContent = (avail.length && n >= avail.length) ? "取消全选" : "全选";
+  $("ncmRecoAllBtn").style.display = avail.length ? "" : "none";
+}
+function ncmRecoRenderResults(){
+  var listEl = $("ncmRecoResList");
+  listEl.innerHTML = "";
+  ncmRecoList.forEach(function(s){
+    var key = String(s.id);
+    var inPl = ncmRecoInPlaylist(s);
+    var row = document.createElement("div");
+    row.className = "ncm-q-row" + (inPl ? " dis" : (ncmRecoSel[key] ? " sel" : ""));
+    row.innerHTML = '<span class="ncm-reco-chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+      '<div class="ncm-q-text"><span class="ncm-q-name">' + escapeHtml(s.name || "未知歌曲") + '</span>' +
+      (s.artist ? ('<span class="ncm-q-ar"> · ' + escapeHtml(s.artist) + '</span>') : '') + '</div>' +
+      (inPl ? '<span class="ncm-reco-tag">已在列表</span>' : '');
+    if(!inPl){
+      row.onclick = function(){
+        if(ncmRecoSel[key]) delete ncmRecoSel[key]; else ncmRecoSel[key] = 1;
+        row.classList.toggle("sel", !!ncmRecoSel[key]);
+        ncmRecoRefreshFooter();
+      };
+    }
+    listEl.appendChild(row);
+  });
+  ncmRecoRefreshFooter();
+}
+function ncmRecoShowResults(list, missed){
+  ncmRecoList = list;
+  ncmRecoSel = {};
+  $("ncmRecoResSub").textContent = "共 " + list.length + " 首，点选想要的歌曲加入播放列表" +
+    (missed > 0 ? ("（另有 " + missed + " 首没找到）") : "");
+  ncmRecoRenderResults();
+  ncmCloseSheet($("ncmRecoMask"));
+  $("ncmRecoResMask").classList.add("on");
+}
+
+$("ncmP2RecoBtn").onclick = function(){
+  ncmCloseSheet($("ncmP2Mask"));
+  ncmOpenRecoSheet();
+};
+$("ncmRecoMask").onclick = function(e){ if(e.target === this) ncmRecoCloseSheet(); };
+$("ncmRecoResMask").onclick = function(e){ if(e.target === this) ncmCloseSheet(this); };
+$("ncmRecoApiSeg").addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("button");
+  if(b && !ncmRecoBusy) ncmRecoSetApi(b.getAttribute("data-api"));
+});
+$("ncmRecoMinus").onclick = function(){ $("ncmRecoCount").value = Math.max(1, ncmRecoGetCount() - 1); };
+$("ncmRecoPlus").onclick = function(){ $("ncmRecoCount").value = Math.min(30, ncmRecoGetCount() + 1); };
+$("ncmRecoCount").addEventListener("blur", function(){ this.value = ncmRecoGetCount(); });
+$("ncmRecoGoBtn").onclick = ncmRecoGenerate;
+$("ncmRecoAllBtn").onclick = function(){
+  var avail = ncmRecoList.filter(function(s){ return !ncmRecoInPlaylist(s); });
+  var allOn = avail.length && avail.every(function(s){ return ncmRecoSel[String(s.id)]; });
+  ncmRecoSel = {};
+  if(!allOn) avail.forEach(function(s){ ncmRecoSel[String(s.id)] = 1; });
+  ncmRecoRenderResults();
+};
+$("ncmRecoAddBtn").onclick = function(){
+  ensureMusicDefaults();
+  var pl = DB.musicData.playlist;
+  var added = 0;
+  ncmRecoList.forEach(function(s){
+    if(!ncmRecoSel[String(s.id)] || ncmRecoInPlaylist(s)) return;
+    pl.push(Object.assign({}, s));
+    added++;
+  });
+  if(!added){ showMiniToast("请先选择要加入的歌曲"); return; }
+  saveDB();
+  ncmUpdateUI();
+  ncmCloseSheet($("ncmRecoResMask"));
+  showMiniToast("已加入 " + added + " 首歌曲到播放列表");
+};
 
 function appThemeName(){
   if(DB.appTheme === "iTextStories") return "iTextStories";
