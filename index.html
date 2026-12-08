@@ -16343,10 +16343,14 @@ $("gsSaveBtn").onclick = function(){
 
 $("sExport").onclick = function(){
   collectGlobalPanelToDB();
+  if(typeof ensureMusicDefaults === "function") ensureMusicDefaults();
+  var exportData = Object.assign({}, DB, {
+    musicData: DB.musicData ? JSON.parse(JSON.stringify(DB.musicData)) : {}
+  });
   var backup = {
     app: "phone-chat-backup",
     exportedAt: new Date().toISOString(),
-    data: DB
+    data: exportData
   };
   var jsonStr = JSON.stringify(backup, null, 2);
   var d = new Date();
@@ -16364,6 +16368,7 @@ $("sExport").onclick = function(){
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url);}, 1500);
+    if(typeof showMiniToast === "function") showMiniToast("已导出资料备份（含音乐数据）");
   }catch(e){}
 };
 
@@ -16390,6 +16395,13 @@ function applyPartialImport(payload){
     }
   });
   if(hasAnyGlobal) updatedSections.push("设置/人设");
+
+  if(payload.musicData && typeof payload.musicData === "object"){
+    if(typeof ensureMusicDefaults === "function") ensureMusicDefaults();
+    DB.musicData = Object.assign({}, DB.musicData || {}, JSON.parse(JSON.stringify(payload.musicData)));
+    if(typeof ensureMusicDefaults === "function") ensureMusicDefaults();
+    updatedSections.push("音乐数据");
+  }
 
   if(Array.isArray(payload.chats) && payload.chats.length){
     var totalImportedMsgs = 0;
@@ -16454,6 +16466,9 @@ $("importFile").onchange = function(){
       renderWxContacts();
       renderMePage();
       updateTabChatsBadge();
+      if(typeof ncmUpdateUI === "function") ncmUpdateUI();
+      if(typeof ncmRenderMePage === "function") ncmRenderMePage();
+      if(typeof showMiniToast === "function") showMiniToast("已导入：" + sections.join("、"));
     }catch(err){}
   };
   reader.readAsText(f, "utf-8");
@@ -17123,9 +17138,9 @@ function qqGetBase(){
 
 function qqCompactCookie(raw){
   var ck = String(raw || "").replace(/^cookie\s*:\s*/i, "").replace(/[\r\n]+/g, "").trim();
-  if(!ck || ck.length <= 1500) return ck;
+  if(!ck || ck.length <= 600) return ck;
   var keep = {
-    uin:1, wxuin:1, qqmusic_uin:1, o_cookie:1, qm_keyst:1, qqmusic_key:1,
+    uin:1, wxuin:1, qqmusic_uin:1, o_cookie:1, qm_keyst:1, qqmusic_key:1, musickey:1,
     login_type:1, tmeLoginType:1, wxopenid:1, wxrefresh_token:1, euin:1,
     psrf_qqaccess_token:1, psrf_qqopenid:1, psrf_qqunionid:1,
     music_ignore_pskey:1, p_skey:1, skey:1, p_uin:1, pgv_pvid:1
@@ -17259,6 +17274,64 @@ function qqExtractErrorFromPayload(json){
   return "";
 }
 
+var ncmActiveBlobUrl = "";
+function ncmRevokeBlobUrl(){
+  if(ncmActiveBlobUrl){
+    try{ URL.revokeObjectURL(ncmActiveBlobUrl); }catch(e){}
+    ncmActiveBlobUrl = "";
+  }
+}
+
+/* QQ 音乐 CDN（如 aqqmusic.tc.qq.com）返回的响应头常为
+   Content-Type: application/x-www-form-urlencoded + Content-Disposition: attachment，
+   iOS/Safari 的 <audio> 会直接拒播（错误码 4）。因为该 CDN 允许 CORS，
+   这里将其拉取后包装成正确的 audio/* Blob URL 再播放，彻底解决 QQ 音乐无法播放问题。 */
+function ncmPrepareAudioSrc(rawUrl, token){
+  if(!rawUrl) return Promise.resolve("");
+  var isQqCdn = /(\.|\/\/)(tc\.qq\.com|stream\.qqmusic\.qq\.com)/i.test(rawUrl);
+  if(!isQqCdn || typeof Blob === "undefined" || typeof URL === "undefined" || !URL.createObjectURL){
+    return Promise.resolve(rawUrl);
+  }
+  return fetchWithTimeout(rawUrl, {method: "GET"}, 15000).then(function(res){
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    return res.arrayBuffer();
+  }).then(function(buf){
+    if(token !== undefined && token !== ncmPlayReqToken) return "";
+    if(!buf || buf.byteLength < 2048) throw new Error("AUDIO_TOO_SMALL");
+    var pathPart = rawUrl.split("?")[0].toLowerCase();
+    var mime = "audio/mpeg";
+    if(/\.m4a$/.test(pathPart)) mime = "audio/mp4";
+    else if(/\.flac$/.test(pathPart)) mime = "audio/flac";
+    else if(/\.ogg$/.test(pathPart)) mime = "audio/ogg";
+    var blobUrl = URL.createObjectURL(new Blob([buf], {type: mime}));
+    ncmRevokeBlobUrl();
+    ncmActiveBlobUrl = blobUrl;
+    return blobUrl;
+  }).catch(function(){
+    /* 若某些自定义 QQ 节点不允许 CORS，则回退为直链 */
+    return rawUrl;
+  });
+}
+
+function qqFallbackToNcmResolve(song){
+  var kw = ((song.name || "") + " " + (song.artist || "").split("/")[0]).trim();
+  if(!kw) return Promise.reject(new Error("NO_FALLBACK"));
+  return ncmApiGet("/cloudsearch?keywords=" + encodeURIComponent(kw) + "&limit=5").then(function(json){
+    var list = (json && json.result && json.result.songs) || [];
+    if(!list.length) throw new Error("NO_FALLBACK");
+    /* 优先挑免费歌曲（fee === 0 或 8），否则取第一条尝试解锁 */
+    var pick = list.find(function(x){ return x && (x.fee === 0 || x.fee === 8); }) || list[0];
+    if(!pick || !pick.id) throw new Error("NO_FALLBACK");
+    return ncmResolveByNcmId({id: pick.id, fee: pick.fee || 0}).then(function(info){
+      if(info && info.url){
+        info.quality = "跨源匹配";
+        return info;
+      }
+      throw new Error("NO_FALLBACK");
+    });
+  });
+}
+
 function qqResolvePlayableUrl(song){
   var mid = encodeURIComponent(song.songmid || song.id);
   var mediaMid = encodeURIComponent(song.strMediaMid || song.songmid || song.id);
@@ -17270,7 +17343,10 @@ function qqResolvePlayableUrl(song){
 
   function tryEndpoints(list, idx){
     if(idx >= list.length){
-      return Promise.reject(new Error(lastBackendErr || "QQ音乐未获取到播放直链（VIP歌曲请检查绿钻Cookie或重新部署支持Cookie的后端）"));
+      /* QQ 接口未返回直链（常见于未配置绿钻 Cookie 的 VIP 歌）：自动尝试跨源匹配 */
+      return qqFallbackToNcmResolve(song).catch(function(){
+        return Promise.reject(new Error(lastBackendErr || "QQ音乐未获取到播放直链（VIP歌曲请在「我的 -> ⋮ -> 更换音源 -> QQ音乐」填写有效绿钻Cookie）"));
+      });
     }
     var ep = list[idx];
     return qqApiGet(ep.path).then(function(json){
@@ -17287,11 +17363,14 @@ function qqResolvePlayableUrl(song){
     });
   }
 
-  var endpoints = [
+  var isDefaultQq = qqGetBase() === QQ_DEFAULT_BASE;
+  var endpoints = isDefaultQq ? [
+    {path: "/getMusicPlay?songmid=" + mid + "&mediaMid=" + mediaMid + "&quality=" + encodeURIComponent(qVal), quality: qLabel},
+    {path: "/getMusicPlay?songmid=" + mid + "&mediaMid=" + mediaMid + "&quality=128", quality: "标准音质"}
+  ] : [
     {path: "/getMusicPlay?songmid=" + mid + "&mediaMid=" + mediaMid + "&quality=" + encodeURIComponent(qVal), quality: qLabel},
     {path: "/getMusicPlay?songmid=" + mid + "&mediaMid=" + mediaMid, quality: "标准音质"},
     {path: "/getMusicVKey?songmid=" + mid + "&mediaMid=" + mediaMid + "&guid=" + guid + "&quality=" + encodeURIComponent(qVal), quality: qLabel},
-    {path: "/getMusicVKey?songmid=" + mid + "&guid=" + guid, quality: qLabel},
     {path: "/song/urls?id=" + mid + "&type=" + encodeURIComponent(qVal), quality: qLabel},
     {path: "/song/url?id=" + mid + "&quality=" + encodeURIComponent(qVal), quality: qLabel},
     {path: "/getMusicVKey?songmid=" + mid + "&quality=128", quality: "标准音质"}
@@ -17299,13 +17378,7 @@ function qqResolvePlayableUrl(song){
   return tryEndpoints(endpoints, 0);
 }
 
-/* 获取可播放音频直链（自动根据当前音源走 网易云 或 QQ音乐） */
-function ncmResolvePlayableUrl(song){
-  if(!song) return Promise.reject(new Error("无效歌曲"));
-  if(song.directUrl) return Promise.resolve({url: song.directUrl, unlocked: false, quality: "直链"});
-  if(song.source === "qq" || song.songmid){
-    return qqResolvePlayableUrl(song);
-  }
+function ncmResolveByNcmId(song){
   var id = encodeURIComponent(song.id);
   var level = DB.musicData.level || "exhigh";
   var qualityMap = {standard: "标准音质", exhigh: "极高音质", lossless: "无损音质", hires: "Hi-Res"};
@@ -17342,6 +17415,16 @@ function ncmResolvePlayableUrl(song){
       }
       return {url: officialOuterUrl, unlocked: false, quality: "标准音质"};
     });
+}
+
+/* 获取可播放音频直链（自动根据当前音源走 网易云 或 QQ音乐） */
+function ncmResolvePlayableUrl(song){
+  if(!song) return Promise.reject(new Error("无效歌曲"));
+  if(song.directUrl) return Promise.resolve({url: song.directUrl, unlocked: false, quality: "直链"});
+  if(song.source === "qq" || song.songmid){
+    return qqResolvePlayableUrl(song);
+  }
+  return ncmResolveByNcmId(song);
 }
 
 function ncmFetchLyricAndCover(song){
@@ -17702,11 +17785,14 @@ function ncmRecoverCurrentSong(reason, preferSeek){
     ncmBackupUrl = "";
     ncmIsStalled = false;
     showMiniToast((reason || "播放中断") + "，正在切换备用音源...");
-    audio.src = bak;
-    audio.load();
-    ncmApplySeekWhenReady(audio, myToken, resumePos);
-    ncmSafePlay(audio, myToken, 0);
-    ncmArmWatchdog(audio, myToken, 7500);
+    ncmPrepareAudioSrc(bak, myToken).then(function(playSrc){
+      if(!playSrc || myToken !== ncmPlayReqToken || ncmUserPaused) return;
+      audio.src = playSrc;
+      audio.load();
+      ncmApplySeekWhenReady(audio, myToken, resumePos);
+      ncmSafePlay(audio, myToken, 0);
+      ncmArmWatchdog(audio, myToken, 7500);
+    });
     return;
   }
 
@@ -17728,11 +17814,14 @@ function ncmRecoverCurrentSong(reason, preferSeek){
       }
       if(nextUrl){
         ncmIsStalled = false;
-        audio.src = nextUrl;
-        audio.load();
-        ncmApplySeekWhenReady(audio, myToken, resumePos);
-        ncmSafePlay(audio, myToken, 0);
-        ncmArmWatchdog(audio, myToken, 7500);
+        ncmPrepareAudioSrc(nextUrl, myToken).then(function(playSrc){
+          if(!playSrc || myToken !== ncmPlayReqToken || ncmUserPaused) return;
+          audio.src = playSrc;
+          audio.load();
+          ncmApplySeekWhenReady(audio, myToken, resumePos);
+          ncmSafePlay(audio, myToken, 0);
+          ncmArmWatchdog(audio, myToken, 7500);
+        });
       }else{
         ncmRecoverCurrentSong("未获取到可用音源", preferSeek);
       }
@@ -17762,6 +17851,7 @@ function ncmPlayIndex(index, autoPlay, opts){
   saveDB();
 
   ncmClearPlayTimers();
+  ncmRevokeBlobUrl();
   ncmPlayRetryCount = 0;
   ncmBackupUrl = "";
   ncmIsResolving = false;
@@ -17879,12 +17969,15 @@ function ncmPlayIndex(index, autoPlay, opts){
       if(audio.src !== url){
         var wasPlaying = !audio.paused && !ncmIsPlaceholderSrc(audio);
         var curPos = (!ncmIsPlaceholderSrc(audio) && audio.currentTime > 1) ? audio.currentTime : seekTo;
-        audio.src = url;
-        audio.load();
-        ncmApplySeekWhenReady(audio, myToken, curPos);
-        if(wasPlaying || (shouldAutoPlay && !ncmUserPaused)){
-          triggerPlay(audio);
-        }
+        ncmPrepareAudioSrc(url, myToken).then(function(playSrc){
+          if(!playSrc || myToken !== ncmPlayReqToken) return;
+          audio.src = playSrc;
+          audio.load();
+          ncmApplySeekWhenReady(audio, myToken, curPos);
+          if(wasPlaying || (shouldAutoPlay && !ncmUserPaused)){
+            triggerPlay(audio);
+          }
+        });
       }else if(shouldAutoPlay && !ncmUserPaused && (audio.paused || audio.error || ncmIsStalled)){
         if(audio.error) audio.load();
         triggerPlay(audio);
