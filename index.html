@@ -3001,6 +3001,525 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
   #musicView.has-color :is(#ncmHomeSub,#ncmTogetherChat) .ncm-needle-arm path{stroke:#ffffff}
   #musicView.has-color :is(#ncmHomeSub,#ncmTogetherChat) .ncm-needle-arm rect{fill:#f2f2f4}
 }
+
+/* ==================== 液态玻璃主题 ==================== */
+:root{
+  --lq-glass:rgba(30,30,33,.58);--lq-glass2:rgba(18,18,20,.40);
+  --lq-bd:rgba(255,255,255,.13);--lq-hi:rgba(255,255,255,.16);
+  --lq-sh:0 6px 20px rgba(0,0,0,.46);
+  --lq-text:#f2f2f2;--lq-sub:rgba(255,255,255,.55);--lq-bg:#000;--lq-ind:rgba(255,255,255,.16);
+  --lq-spring:cubic-bezier(.34,1.56,.64,1);
+  --lqm-bg:#111;--lqm-fg:#f2f2f2;--lqm-bar:#1a1a1a;
+  --lqm-av-bg:#2f2f32;--lqm-av-fg:#ddd;
+  --lqm-tile:#2d2d31;--lqm-tile-fg:rgba(255,255,255,.26);
+  --lqm-card-bg:#0d0d0f;--lqm-card-fg:#e8e8ec;--lqm-card-bd:rgba(255,255,255,.48);--lqm-card-line:rgba(255,255,255,.55);
+  --lqb-me1:rgba(8,8,10,.62);--lqb-me2:rgba(30,30,34,.45);--lqb-bot1:rgba(88,88,96,.46);--lqb-bot2:rgba(60,60,66,.34);
+  --lqb-bd:rgba(255,255,255,.22);--lqb-tx:#fff
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --lq-glass:rgba(255,255,255,.68);--lq-glass2:rgba(255,255,255,.42);
+    --lq-bd:rgba(255,255,255,.9);--lq-hi:rgba(255,255,255,.95);
+    --lq-sh:0 6px 20px rgba(60,60,70,.13);
+    --lq-text:#111;--lq-sub:rgba(0,0,0,.5);--lq-bg:#f4f4f6;--lq-ind:rgba(0,0,0,.09);
+    --lqm-bg:#f5f5f7;--lqm-fg:#111;--lqm-bar:#f7f7f7;
+    --lqm-av-bg:#d8d8dc;--lqm-av-fg:#222;
+    --lqm-tile:#d5d5da;--lqm-tile-fg:rgba(0,0,0,.28);
+    --lqm-card-bg:#f9f9fb;--lqm-card-fg:#111;--lqm-card-bd:rgba(0,0,0,.38);--lqm-card-line:rgba(0,0,0,.45);
+    --lqb-me1:rgba(255,255,255,.88);--lqb-me2:rgba(255,255,255,.62);--lqb-bot1:rgba(255,255,255,.58);--lqb-bot2:rgba(255,255,255,.34);
+    --lqb-bd:rgba(0,0,0,.09);--lqb-tx:#111
+  }
+}
+/* 手动覆盖日间 / 夜间模式（默认跟随系统，用户可自由切换） */
+body.lq-mode-light{
+  --bg:#f2f2f7;--bar:#f7f7f7;--card:#ffffff;--pinned:#ededf0;--line:#e5e5ea;
+  --text:#111111;--sub:#6e6e73;
+  --lq-glass:rgba(255,255,255,.68);--lq-glass2:rgba(255,255,255,.42);
+  --lq-bd:rgba(255,255,255,.9);--lq-hi:rgba(255,255,255,.95);
+  --lq-sh:0 6px 20px rgba(60,60,70,.13);
+  --lq-text:#111;--lq-sub:rgba(0,0,0,.5);--lq-bg:#f4f4f6;--lq-ind:rgba(0,0,0,.09);
+  --lqm-bg:#f5f5f7;--lqm-fg:#111;--lqm-bar:#f7f7f7;
+  --lqm-av-bg:#d8d8dc;--lqm-av-fg:#222;
+  --lqm-tile:#d5d5da;--lqm-tile-fg:rgba(0,0,0,.28);
+  --lqm-card-bg:#f9f9fb;--lqm-card-fg:#111;--lqm-card-bd:rgba(0,0,0,.38);--lqm-card-line:rgba(0,0,0,.45);
+  color:#111111
+}
+body.lq-mode-dark{
+  --bg:#111111;--bar:#191919;--card:#1e1e1e;--pinned:#242426;--line:#262626;
+  --text:#f2f2f2;--sub:#888888;
+  --lq-glass:rgba(30,30,33,.58);--lq-glass2:rgba(18,18,20,.40);
+  --lq-bd:rgba(255,255,255,.13);--lq-hi:rgba(255,255,255,.16);
+  --lq-sh:0 6px 20px rgba(0,0,0,.46);
+  --lq-text:#f2f2f2;--lq-sub:rgba(255,255,255,.55);--lq-bg:#000;--lq-ind:rgba(255,255,255,.16);
+  --lqm-bg:#111;--lqm-fg:#f2f2f2;--lqm-bar:#1a1a1a;
+  --lqm-av-bg:#2f2f32;--lqm-av-fg:#ddd;
+  --lqm-tile:#2d2d31;--lqm-tile-fg:rgba(255,255,255,.26);
+  --lqm-card-bg:#0d0d0f;--lqm-card-fg:#e8e8ec;--lqm-card-bd:rgba(255,255,255,.48);--lqm-card-line:rgba(255,255,255,.55);
+  color:#f2f2f2
+}
+body.lq-mode-light .wx-chat-name,body.lq-mode-light .wx-cell-title,body.lq-mode-light .wx-header h1,
+body.lq-mode-light .fold-entry-title,body.lq-mode-light .toggle-row,body.lq-mode-light .setting-inline-row{color:#111}
+body.lq-mode-dark .wx-chat-name,body.lq-mode-dark .wx-cell-title,body.lq-mode-dark .wx-header h1,
+body.lq-mode-dark .fold-entry-title,body.lq-mode-dark .toggle-row,body.lq-mode-dark .setting-inline-row{color:#f2f2f2}
+body.lq-mode-light .fold-entry-card,body.lq-mode-light .p-card{background:#fff;border-color:#e5e5ea;color:#111}
+body.lq-mode-dark .fold-entry-card,body.lq-mode-dark .p-card{background:#1e1e1e;border-color:#262626;color:#f2f2f2}
+
+.lq-glass,
+body.ui-liquid .wx-chat-row,body.ui-liquid .wx-group,body.ui-liquid .wx-fav-pin-bar,
+body.ui-liquid #mainView .wx-tabbar,body.ui-liquid #lqRecent,body.ui-liquid #lqPCard,
+body.ui-liquid #lqRail .lq-slogan,body.ui-liquid .lq-music,body.ui-liquid .lq-tp-opt,
+body.ui-liquid .info-members-box{
+  background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2));
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid var(--lq-bd);
+  box-shadow:inset 0 1px 0 var(--lq-hi),inset 0 -1px 0 rgba(0,0,0,.05),var(--lq-sh)
+}
+/* 设置自定义主页背景后，液态玻璃区域采用约 40% 轻透模糊效果 */
+body.ui-liquid #mainView.lq-has-bg{
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+  --lq-glass:rgba(30,30,33,.36);--lq-glass2:rgba(18,18,20,.22)
+}
+@media (prefers-color-scheme: light){
+  body.ui-liquid:not(.lq-mode-dark) #mainView.lq-has-bg{
+    --lq-glass:rgba(255,255,255,.42);--lq-glass2:rgba(255,255,255,.24)
+  }
+}
+body.ui-liquid.lq-mode-light #mainView.lq-has-bg{
+  --lq-glass:rgba(255,255,255,.42);--lq-glass2:rgba(255,255,255,.24)
+}
+body.ui-liquid.lq-mode-dark #mainView.lq-has-bg{
+  --lq-glass:rgba(30,30,33,.36);--lq-glass2:rgba(18,18,20,.22)
+}
+body.ui-liquid #mainView.lq-has-bg .wx-chat-row,
+body.ui-liquid #mainView.lq-has-bg .wx-group,
+body.ui-liquid #mainView.lq-has-bg .wx-fav-pin-bar,
+body.ui-liquid #mainView.lq-has-bg .wx-tabbar,
+body.ui-liquid #mainView.lq-has-bg #lqRecent,
+body.ui-liquid #mainView.lq-has-bg #lqPCard,
+body.ui-liquid #mainView.lq-has-bg #lqRail,
+body.ui-liquid #mainView.lq-has-bg #lqRail .lq-slogan,
+body.ui-liquid #mainView.lq-has-bg .lq-music,
+body.ui-liquid #mainView.lq-has-bg .lq-tp-opt,
+body.ui-liquid #mainView.lq-has-bg .wx-search-input{
+  -webkit-backdrop-filter:blur(10px) saturate(145%);backdrop-filter:blur(10px) saturate(145%)
+}
+
+#lqRail,#lqRecent,#lqPCard,.lq-only{display:none}
+body.ui-liquid .lq-only{display:block}
+body.ui-liquid #mainView.active,body.ui-liquid #mainView.enter-rtl,body.ui-liquid #mainView.exit-ltr{
+  display:grid;grid-template-columns:60px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+  background:
+    radial-gradient(120% 55% at 0% 0%,rgba(140,160,130,.20),transparent 62%),
+    radial-gradient(90% 50% at 100% 100%,rgba(150,150,170,.20),transparent 62%),var(--lq-bg)
+}
+body.ui-liquid #lqRail{display:flex;grid-column:1;grid-row:1/-1;z-index:6;min-height:0}
+body.ui-liquid #mainHeaderOuter{grid-column:2;grid-row:1;height:auto;background:transparent;border:0;overflow:visible}
+body.ui-liquid #mainHeaderOuter .wx-header{height:auto;min-height:52px;background:transparent;padding:12px 14px 4px 8px;align-items:center}
+body.ui-liquid #mainHeaderTitle{
+  position:static;transform:none;pointer-events:auto;cursor:pointer;
+  font:700 28px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-.4px;color:var(--lq-text);padding-left:6px
+}
+body.ui-liquid #wxSearchBtn{display:none}
+body.ui-liquid #wxPlusMenuBtn{color:var(--lq-text);width:32px;height:32px}
+body.ui-liquid #wxPlusMenuBtn svg{width:22px;height:22px}
+body.ui-liquid #wxSearchWrap{grid-column:2;grid-row:2;background:transparent;border:0;padding:4px 14px 8px}
+body.ui-liquid.lq-sc-chats #wxSearchWrap,body.ui-liquid.lq-sc-contacts #wxSearchWrap{display:block}
+body.ui-liquid .wx-search-input{
+  height:36px;border-radius:18px;padding:0 12px 0 36px;color:var(--lq-text);font-size:13px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E"),linear-gradient(145deg,var(--lq-glass),var(--lq-glass2));
+  background-repeat:no-repeat,no-repeat;background-position:12px 50%,0 0;background-size:15px 15px,auto;
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--lq-bd);
+  box-shadow:inset 0 1px 0 var(--lq-hi),var(--lq-sh)
+}
+body.ui-liquid .tab-page{background:transparent;grid-column:2;grid-row:3;min-height:0}
+body.ui-liquid .tab-page .wx-scroll-inner{padding-bottom:72px}
+body.ui-liquid.lq-sc-chats #tabChats .wx-scroll-inner{
+  display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;
+  padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))
+}
+body.ui-liquid .wx-pull-bg{display:none}
+
+/* 左侧栏（参考 p4 比例：上方大圆形头像 + 导航上下拖动 + 下方竖排标语 + 底部按钮） */
+#lqRail{flex-direction:column;align-items:center;padding:10px 0 10px;gap:0;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  background:linear-gradient(180deg,var(--lq-glass2),transparent);border-right:1px solid var(--lq-bd)}
+#lqRail::-webkit-scrollbar{display:none}
+#lqRail>*{flex-shrink:0}
+#lqRail .lq-av{width:46px;height:46px;border-radius:50%;background:#2f2f32 center/cover;flex:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#ddd;font-weight:600;font-size:16px;
+  box-shadow:0 0 0 1.5px var(--lq-bd),var(--lq-sh);transition:transform .45s var(--lq-spring)}
+#lqRail .lq-av:active{transform:scale(.88)}
+#lqRail .lq-nav{position:relative;margin:10px 0 12px;width:100%;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none}
+#lqRail .lq-nbtn{width:100%;height:44px;background:none;border:0;display:flex;align-items:center;justify-content:center;
+  color:var(--lq-sub);cursor:pointer;position:relative;z-index:1;transition:color .2s,transform .4s var(--lq-spring)}
+#lqRail .lq-nbtn svg,#lqRail .lq-bbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lqRail .lq-nbtn.on{color:var(--lq-text)}
+#lqRail .lq-nbtn:active,#lqRail .lq-bbtn:active{transform:scale(.82)}
+#lqRail .lq-rind{position:absolute;left:50%;top:3px;width:38px;height:38px;margin-left:-19px;border-radius:50%;
+  background:var(--lq-ind);box-shadow:inset 0 1px 0 var(--lq-hi);z-index:0;pointer-events:none;
+  transform:translateY(calc(var(--j,0)*44px));transition:transform .55s var(--lq-spring),opacity .2s}
+#lqRail .lq-rind.dragging{transition:none}
+#lqRail .lq-rind.dragging::before{transform:scale(.9,1.16)}
+#lqRail .lq-rind.none{opacity:0}
+#lqRail .lq-rind::before{content:"";position:absolute;inset:0;border-radius:50%;transition:transform .2s ease}
+#lqRail .lq-rind.go::before{animation:lqSquishY .55s ease}
+@keyframes lqSquishY{0%{transform:scale(1,1)}30%{transform:scale(.82,1.4)}62%{transform:scale(1.06,.92)}100%{transform:scale(1,1)}}
+#lqRail .lq-slogan{margin:auto 0 10px;width:30px;padding:14px 0;border-radius:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;max-height:146px;overflow:hidden}
+#lqRail .lq-slogan span{writing-mode:vertical-rl;font:500 11px ui-monospace,Menlo,Consolas,monospace;
+  letter-spacing:.16em;color:var(--lq-text);white-space:nowrap}
+#lqRail .lq-bbtn{width:100%;height:38px;background:none;border:0;color:var(--lq-sub);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:transform .4s var(--lq-spring)}
+
+/* 底部圆形切换（支持手指左右拖动滑动切换） */
+body.ui-liquid #mainView .wx-tabbar{
+  position:absolute;left:68px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  height:48px;border-radius:24px;padding:0 4px;z-index:7;align-items:center;
+  touch-action:none;user-select:none
+}
+body.ui-liquid #mainView .wx-tab{height:48px;padding:0;color:var(--lq-sub);position:relative;z-index:1}
+body.ui-liquid #mainView .wx-tab span:not(.wx-tab-badge){display:none}
+body.ui-liquid #mainView .wx-tab svg{width:22px;height:22px}
+body.ui-liquid #mainView .wx-tab.active{color:var(--lq-text)}
+body.ui-liquid #mainView .wx-tab:active .wx-tab-ico-wrap{transform:scale(.82)}
+body.ui-liquid #mainView .wx-tab-ico-wrap{transition:transform .4s var(--lq-spring)}
+body.ui-liquid #mainView .wx-tab.active .wx-tab-ico-wrap{animation:lqPop .5s var(--lq-spring)}
+@keyframes lqPop{0%{transform:scale(.75)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+#mainView .lq-ind{display:none}
+body.ui-liquid #mainView .lq-ind{
+  display:block;position:absolute;top:0;bottom:0;left:4px;width:calc((100% - 8px)/4);z-index:0;pointer-events:none;
+  transform:translateX(calc(var(--i,0)*100%));transition:transform .55s var(--lq-spring),opacity .2s
+}
+body.ui-liquid #mainView .lq-ind.dragging{transition:none}
+body.ui-liquid #mainView .lq-ind.dragging::before{transform:scale(1.22,.88)}
+body.ui-liquid #mainView .lq-ind.none{opacity:0}
+body.ui-liquid #mainView .lq-ind::before{
+  content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
+  background:var(--lq-ind);box-shadow:inset 0 1px 0 var(--lq-hi);transition:transform .2s ease
+}
+body.ui-liquid #mainView .lq-ind.go::before{animation:lqSquishX .55s ease}
+@keyframes lqSquishX{0%{transform:scale(1,1)}30%{transform:scale(1.48,.82)}62%{transform:scale(.92,1.08)}100%{transform:scale(1,1)}}
+.lq-pop{animation:lqPageIn .5s var(--lq-spring)}
+@keyframes lqPageIn{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
+
+/* 聊天列表（参考 p4：最近聊天大头像更突出 + 下方分割线与紧凑列表区隔） */
+body.ui-liquid #lqRecent{
+  display:flex;align-items:center;gap:14px;margin:4px 14px 6px;padding:12px 14px;border-radius:26px;cursor:pointer;flex:none;
+  border-color:var(--lq-hi)
+}
+#lqRecent .lq-ra{width:54px;height:54px;border-radius:50%;background:#2f2f32 center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:#ddd;font-size:18px;font-weight:600}
+#lqRecent .lq-rt{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--lq-text)}
+#lqRecent .lq-rt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lqRecentName{font-weight:600;font-size:14.5px}
+#lqRecentScene{font-size:12.5px;color:var(--lq-sub)}
+body.ui-liquid .lq-hr{height:1px;margin:6px 18px 8px;border-radius:1px;background:var(--lq-bd);opacity:.9;flex:none}
+body.ui-liquid .lq-sec{font-size:10.5px;letter-spacing:.1em;color:var(--lq-sub);margin:6px 20px 2px}
+body.ui-liquid .wx-chat-row{margin:5px 14px;padding:8px 12px 8px 10px;border-radius:24px;background-color:transparent;gap:10px}
+body.ui-liquid .wx-chat-row::after{display:none}
+body.ui-liquid .wx-chat-row:active{filter:brightness(.92);transform:scale(.985);transition:transform .3s var(--lq-spring)}
+body.ui-liquid .wx-chat-row.pinned{box-shadow:inset 0 1px 0 var(--lq-hi),0 0 0 1.5px var(--lq-bd),var(--lq-sh)}
+body.ui-liquid .wx-av,body.ui-liquid .wx-contact-av,body.ui-liquid .wx-cell-av-sm{border-radius:50%}
+body.ui-liquid .wx-av-wrap{width:38px;height:38px}
+body.ui-liquid .wx-av{width:38px;height:38px;font-size:14px}
+body.ui-liquid .wx-chat-name{font-size:13.5px}
+body.ui-liquid .wx-chat-preview{font-size:11.5px}
+body.ui-liquid .wx-chat-time{font-size:10.5px}
+body.ui-liquid .wx-fav-pin-bar{margin:6px 14px;border-radius:20px}
+body.ui-liquid .wx-group{margin:8px 14px;border-radius:20px;overflow:hidden}
+body.ui-liquid .wx-contact-row,body.ui-liquid .wx-cell{background:transparent}
+body.ui-liquid .wx-contact-row::after,body.ui-liquid .wx-cell::after{background:var(--lq-bd);opacity:.7}
+
+/* 底部用户资料卡（参考 p4：右侧为日夜间切换开关，日间在左、夜间在右） */
+body.ui-liquid.lq-sc-chats #lqPCard{
+  display:flex;position:static;margin:auto 14px 8px;padding:0 10px 0 8px;
+  height:52px;border-radius:26px;align-items:center;gap:10px;cursor:pointer;flex:none
+}
+#lqPCard .lq-pav{width:38px;height:38px;border-radius:50%;background:#2f2f32 center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:#ddd;font-size:14px}
+#lqPCard .lq-pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--lq-text);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#lqPCard .lq-pinfo::-webkit-scrollbar{display:none}
+#lqPCard .lq-pinfo div{white-space:nowrap}
+#lqPCard .lq-pinfo .n{font-size:13.5px;font-weight:600}
+.lq-dn-sw{
+  position:relative;width:54px;height:28px;border-radius:14px;padding:3px;flex:none;border:1px solid var(--lq-bd);
+  background:rgba(245,245,248,.92);cursor:pointer;display:flex;align-items:center;
+  transition:background .35s ease,border-color .35s ease,transform .25s var(--lq-spring)
+}
+.lq-dn-sw:active{transform:scale(.92)}
+.lq-dn-sw.is-dark{background:#18181b;border-color:rgba(255,255,255,.22)}
+.lq-dn-knob{
+  width:20px;height:20px;border-radius:50%;background:#18181b;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  transform:translateX(0);transition:transform .45s var(--lq-spring),background .35s ease,color .35s ease;
+  box-shadow:0 2px 6px rgba(0,0,0,.25)
+}
+.lq-dn-sw.is-dark .lq-dn-knob{transform:translateX(26px);background:#f4f4f6;color:#111}
+.lq-dn-knob svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--lq-spring),opacity .25s ease}
+.lq-dn-sw .ico-moon{display:none}
+.lq-dn-sw.is-dark .ico-sun{display:none}
+.lq-dn-sw.is-dark .ico-moon{display:block}
+.lq-dn-sw.anim .lq-dn-knob svg{animation:lqDnSpin .45s var(--lq-spring)}
+@keyframes lqDnSpin{0%{transform:rotate(-75deg) scale(.65)}65%{transform:rotate(14deg) scale(1.12)}100%{transform:none}}
+#myProfileView.lq-rise.enter-rtl{animation:lqRiseIn .2s cubic-bezier(.22,.72,.35,1) forwards}
+#myProfileView.lq-rise.exit-ltr{animation:lqRiseOut .19s ease-in forwards}
+@keyframes lqRiseIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes lqRiseOut{from{transform:none}to{transform:translateY(100%)}}
+
+/* p3 聊天信息页：整体连贯液态玻璃，消除顶部割裂感 */
+body.ui-liquid #chatInfoView,body.ui-liquid #hisChatInfoView{
+  background:
+    radial-gradient(120% 55% at 0% 0%,rgba(140,160,130,.20),transparent 62%),
+    radial-gradient(90% 50% at 100% 100%,rgba(150,150,170,.20),transparent 62%),var(--lq-bg)
+}
+body.ui-liquid #chatInfoView .wx-header,body.ui-liquid #hisChatInfoView .wx-header{
+  background:linear-gradient(180deg,var(--lq-glass),var(--lq-glass2));
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border-bottom:1px solid var(--lq-bd);color:var(--lq-text)
+}
+body.ui-liquid #chatInfoView .wx-header h1,body.ui-liquid #hisChatInfoView .wx-header h1,
+body.ui-liquid #chatInfoView .back-btn,body.ui-liquid #hisChatInfoView .back-btn{color:var(--lq-text)}
+body.ui-liquid .info-members-box{
+  margin:8px 14px 6px;padding:12px 14px;border-radius:20px
+}
+body.ui-liquid .info-member-av,body.ui-liquid .info-add-box{border-radius:50%}
+
+/* 音乐场景 / 主题场景 */
+body.ui-liquid .lq-music{margin:10px 14px;padding:20px 14px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--lq-text)}
+.lq-music .lq-disc{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--lq-ind);box-shadow:inset 0 1px 0 var(--lq-hi)}
+.lq-music .lq-disc svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lq-btn{border:0;border-radius:16px;padding:8px 20px;font-size:13.5px;font-family:inherit;cursor:pointer;background:var(--lq-text);color:var(--lq-bg);transition:transform .4s var(--lq-spring)}
+.lq-btn:active{transform:scale(.9)}
+.lq-tp{padding:4px 2px 6px}
+#lqThemeHost .lq-tp{padding:6px 12px 14px}
+.lq-tp-t{font-size:12px;letter-spacing:.06em;color:var(--sub);margin:10px 4px 7px}
+.lq-tp-t:first-child{margin-top:2px}
+.lq-tp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lq-tp-opt{position:relative;border-radius:14px;padding:11px 10px;cursor:pointer;display:flex;flex-direction:column;gap:3px;
+  background:var(--card);border:1px solid var(--line);color:var(--text);transition:transform .4s var(--lq-spring)}
+.lq-tp-opt b{font-size:13px;font-weight:600}
+.lq-tp-opt small{font-size:10.5px;color:var(--sub);line-height:1.35}
+.lq-tp-opt:active{transform:scale(.94)}
+.lq-tp-opt.on{outline:2px solid var(--text);outline-offset:-2px}
+.lq-tp-opt.on::after{content:"✓";position:absolute;right:8px;top:6px;font-size:12px}
+body.ui-liquid .lq-tp-opt{color:var(--lq-text)}
+body.ui-liquid .lq-tp-opt small{color:var(--lq-sub)}
+body.ui-liquid .lq-tp-opt.on{outline-color:var(--lq-text)}
+body.ui-liquid .lq-tp-t{color:var(--lq-sub)}
+.lq-tp-extra{margin-top:9px;display:flex;flex-direction:column;gap:6px}
+.lq-tp-tip{font-size:11px;color:var(--sub);padding:0 4px;line-height:1.4}
+body.ui-liquid .lq-tp-tip{color:var(--lq-sub)}
+.lq-tp-bg-ops{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+.lq-tp-bg-clr{border:1px solid var(--line);background:none;color:var(--sub);border-radius:10px;padding:2px 8px;font-size:11px;font-family:inherit;cursor:pointer}
+body.ui-liquid .lq-tp-bg-ops,body.ui-liquid .lq-tp-bg-clr{color:var(--lq-sub);border-color:var(--lq-bd)}
+
+/* 退出确认 */
+.lq-mask{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.38);display:none;align-items:center;justify-content:center;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lq-mask.on{display:flex}
+.lq-box{width:min(270px,80vw);border-radius:24px;padding:18px 15px 13px;color:var(--lq-text);text-align:center;
+  background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2));border:1px solid var(--lq-bd);
+  -webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
+  box-shadow:inset 0 1px 0 var(--lq-hi),var(--lq-sh);animation:lqPageIn .5s var(--lq-spring)}
+.lq-box h4{margin:0 0 6px;font-size:15.5px}
+.lq-box p{margin:0 0 12px;font-size:12px;color:var(--lq-sub);line-height:1.5}
+.lq-box .row{display:flex;gap:8px;margin-top:8px}
+.lq-box button{flex:1;border:0;border-radius:16px;padding:8px 0;font-size:13px;font-family:inherit;cursor:pointer;
+  background:var(--lq-ind);color:var(--lq-text);transition:transform .4s var(--lq-spring)}
+.lq-box button:active{transform:scale(.92)}
+.lq-box button.pri{background:var(--lq-text);color:var(--lq-bg)}
+#lqQuitScreen{position:fixed;inset:0;z-index:9999;background:var(--lq-bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--lq-text)}
+#lqQuitScreen.on{display:flex}
+
+/* 「我的」页（液态玻璃下嵌入主页右侧，保留左侧栏与底部切换栏，参考 p1） */
+#lqMeInline{display:none}
+body.ui-liquid #tabMe .me-card-wrap,
+body.ui-liquid #tabMe .wx-scroll-inner > .wx-group{display:none}
+body.ui-liquid #tabMe .wx-scroll-inner{
+  display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;
+  padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))
+}
+body.ui-liquid #lqMeInline{display:flex;flex-direction:column;flex:1;color:var(--lq-text)}
+.lq-me-av{width:70px;height:70px;border-radius:50%;margin:8px auto 0;background:var(--lqm-av-bg) center/cover;flex:none;
+  display:flex;align-items:center;justify-content:center;color:var(--lqm-av-fg);font-size:24px;font-weight:600;
+  cursor:pointer;box-shadow:0 0 0 1.5px var(--lq-bd);transition:transform .35s var(--lq-spring)}
+.lq-me-av:active{transform:scale(.9)}
+.lq-album{position:relative;overflow:hidden;height:98px;margin:24px 0 8px;flex:none}
+.lq-track{display:flex;width:max-content;padding-left:6px}
+.lq-track.flow{animation:lqFlow var(--dur,30s) linear infinite}
+@keyframes lqFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lq-tile{width:96px;height:96px;margin-right:8px;flex:none;background:var(--lqm-tile) center/cover;border-radius:2px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--lqm-tile-fg);position:relative;overflow:hidden}
+.lq-tile.ph-def{
+  background:linear-gradient(145deg,var(--lqm-tile),rgba(128,128,136,.16));
+  border:1px solid rgba(128,128,136,.14)
+}
+.lq-tile.ph-def svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.72}
+.lq-me-line{height:1.5px;margin:6px 14px 0;background:var(--lqm-fg);border-radius:1px;opacity:.72;flex:none}
+.lq-ents{display:flex;justify-content:space-around;align-items:flex-start;padding:10px 14px 4px;min-height:74px;flex:none}
+.lq-ent{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform .4s var(--lq-spring)}
+.lq-ent:active{transform:scale(.9)}
+.lq-ent span{writing-mode:vertical-rl;text-orientation:upright;font-size:15px;font-weight:600;letter-spacing:.26em;color:var(--lq-text)}
+.lq-ent i{width:4.5px;height:4.5px;border-radius:50%;background:var(--lq-text)}
+.lq-card-wrap{position:relative;margin-top:10px;padding-top:38px;flex:none}
+.lq-card-wrap.hidden{display:none}
+.lq-card-ops{display:none;position:absolute;top:0;left:0;right:0;justify-content:center;gap:8px;margin:0}
+.lq-card-ops.on{display:flex;animation:lqPageIn .38s var(--lq-spring)}
+.lq-card-ops button{
+  border:1px solid var(--lq-bd);background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2));
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  color:var(--lq-text);border-radius:16px;padding:5px 18px;font-size:12.5px;font-family:inherit;cursor:pointer;
+  box-shadow:var(--lq-sh)
+}
+.lq-card-ops button:active{transform:scale(.92)}
+.lq-card{position:relative;margin:0 12px;background:var(--lqm-card-bg);color:var(--lqm-card-fg);
+  border:1px solid var(--lqm-card-bd);padding:10px 11px 12px;user-select:none;
+  font-family:ui-monospace,Menlo,Consolas,monospace;min-height:192px}
+.lq-card.flip{animation:lqFlip .6s var(--lq-spring)}
+@keyframes lqFlip{from{transform:perspective(700px) rotateY(-80deg);opacity:.2}to{transform:none;opacity:1}}
+.lq-card [data-f]{outline:none;min-width:12px;display:inline-block}
+.lq-card .lq-line{display:block;width:100%;min-width:0}
+.lq-card .t{text-align:center;font-size:16px;margin-bottom:2px;letter-spacing:.03em}
+.lq-card .hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.lq-card .hd .d{font-size:16px}
+.lq-card .hd .w{min-width:68px;text-align:center;border-bottom:1px solid var(--lqm-card-line);font-family:system-ui,sans-serif;font-size:12px;padding:0 5px}
+.lq-line{display:block;height:22px;border-bottom:1px solid var(--lqm-card-line);font-size:12.5px;line-height:21px;overflow:hidden;white-space:nowrap}
+.lq-card.c4{display:flex;gap:12px}
+.lq-card.c4 .l{width:94px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:1px}
+.lq-card.c4 .ph{width:92px;height:106px;background:var(--lqm-tile) center/cover;display:flex;align-items:center;justify-content:center;color:var(--lqm-tile-fg)}
+.lq-card.c4 .ph.bw{filter:grayscale(1)}
+.lq-card.c4 .r{flex:1;min-width:0}
+.lq-card.c4 .t{margin-bottom:8px}
+.lq-card.c4 .nm{font-size:12px;opacity:.85}
+
+/* ==================== Glass 聊天气泡美化 ==================== */
+#chatView.theme-glass{
+  --gl-bg:#101012;--gl-hd:#161618;--gl-fg:#f2f2f2;--gl-sub:rgba(255,255,255,.46);
+  --gl-bub-bg:rgba(8,8,10,.5);--gl-bub-fg:#f2f2f2;--gl-bub-bd:rgba(255,255,255,.46);
+  --gl-line:rgba(255,255,255,.48);--gl-av-bg:#2f2f32;--gl-av-fg:#ddd;
+  --gl-in-bg:rgba(255,255,255,.08);
+  background:var(--gl-bg);color:var(--gl-fg)
+}
+@media (prefers-color-scheme: light){
+  body:not(.lq-mode-dark) #chatView.theme-glass{
+    --gl-bg:#f4f4f6;--gl-hd:#f7f7f9;--gl-fg:#111111;--gl-sub:rgba(0,0,0,.46);
+    --gl-bub-bg:rgba(255,255,255,.5);--gl-bub-fg:#111111;--gl-bub-bd:rgba(0,0,0,.36);
+    --gl-line:rgba(0,0,0,.38);--gl-av-bg:#d8d8dc;--gl-av-fg:#222;
+    --gl-in-bg:rgba(0,0,0,.05)
+  }
+}
+body.lq-mode-light #chatView.theme-glass{
+  --gl-bg:#f4f4f6;--gl-hd:#f7f7f9;--gl-fg:#111111;--gl-sub:rgba(0,0,0,.46);
+  --gl-bub-bg:rgba(255,255,255,.5);--gl-bub-fg:#111111;--gl-bub-bd:rgba(0,0,0,.36);
+  --gl-line:rgba(0,0,0,.38);--gl-av-bg:#d8d8dc;--gl-av-fg:#222;
+  --gl-in-bg:rgba(0,0,0,.05)
+}
+body.lq-mode-dark #chatView.theme-glass{
+  --gl-bg:#101012;--gl-hd:#161618;--gl-fg:#f2f2f2;--gl-sub:rgba(255,255,255,.46);
+  --gl-bub-bg:rgba(8,8,10,.5);--gl-bub-fg:#f2f2f2;--gl-bub-bd:rgba(255,255,255,.46);
+  --gl-line:rgba(255,255,255,.48);--gl-av-bg:#2f2f32;--gl-av-fg:#ddd;
+  --gl-in-bg:rgba(255,255,255,.08)
+}
+#chatView.theme-glass header{
+  background:var(--gl-hd);border-bottom:1px solid var(--lq-bd);color:var(--gl-fg)
+}
+#chatView.theme-glass.has-bg header{
+  background:linear-gradient(180deg,var(--lq-glass),var(--lq-glass2));
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+}
+#chatView.theme-glass header h1,
+#chatView.theme-glass .ib.back-btn{color:var(--gl-fg)}
+/* 右上角设置按钮视觉隐藏（点击右上角区域仍可进入聊天信息） */
+#chatView.theme-glass #openChatInfoBtn{opacity:0!important}
+
+#chatView.theme-glass #msgs{padding:14px 16px 12px}
+#chatView.theme-glass .row{margin-top:16px;gap:0;align-items:flex-start}
+#chatView.theme-glass .row.grouped{margin-top:6px}
+#chatView.theme-glass .row.me{justify-content:flex-end}
+#chatView.theme-glass .row.bot{justify-content:flex-start}
+#chatView.theme-glass .msg-col{max-width:78%;display:flex;flex-direction:column}
+#chatView.theme-glass .row.me .msg-col{align-items:flex-end}
+#chatView.theme-glass .row.bot .msg-col{align-items:flex-start}
+
+/* 顶置方形头像与昵称 */
+#chatView.theme-glass .gl-hd{
+  display:flex;align-items:flex-end;gap:10px;margin-bottom:10px
+}
+#chatView.theme-glass .row.me .gl-hd{justify-content:flex-end}
+#chatView.theme-glass .row.bot .gl-hd{
+  padding-left:10px;border-left:1.5px solid var(--gl-line)
+}
+#chatView.theme-glass .gl-av{
+  width:44px;height:44px;border-radius:0;background:var(--gl-av-bg) center/cover;flex:none;
+  display:flex;align-items:center;justify-content:center;color:var(--gl-av-fg);font-size:15px;font-weight:600
+}
+#chatView.theme-glass .gl-name{
+  font:12px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--gl-sub);padding-bottom:3px
+}
+
+/* 左侧竖线包裹对方消息气泡 */
+#chatView.theme-glass .row.bot .gl-bwrap{
+  padding-left:10px;border-left:1.5px solid var(--gl-line);display:flex;flex-direction:column;align-items:flex-start
+}
+#chatView.theme-glass .row.me .gl-bwrap{
+  display:flex;flex-direction:column;align-items:flex-end
+}
+
+/* 极简直角方框气泡（50% 透明底 + 磨砂，夜间黑底白字 / 日间白底黑字） */
+#chatView.theme-glass .me .b:not(.pic):not(.wx-card-bubble):not(.sticker),
+#chatView.theme-glass .bot .b:not(.pic):not(.wx-card-bubble):not(.sticker){
+  background:var(--gl-bub-bg)!important;color:var(--gl-bub-fg)!important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid var(--gl-bub-bd);border-radius:0;
+  padding:8px 13px;font-size:15px;line-height:1.45;font-weight:400;box-shadow:none
+}
+#chatView.theme-glass .b::before,
+#chatView.theme-glass .b::after{display:none!important}
+#chatView.theme-glass .gl-time{
+  font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--gl-sub);margin-top:6px;letter-spacing:.03em
+}
+#chatView.theme-glass .row.bot .gl-time{padding-left:11px}
+
+/* Glass 底部液态玻璃输入框与液态玻璃朝上箭头发送按钮 */
+#chatView.theme-glass #wxFooterWrap{
+  background:transparent!important;border-top:0!important;
+  padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px))
+}
+#chatView.theme-glass .wx-input-bar{
+  background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);
+  border:1px solid var(--lq-bd);border-radius:26px;
+  box-shadow:inset 0 1px 0 var(--lq-hi),var(--lq-sh);
+  padding:6px 10px;gap:8px
+}
+#chatView.theme-glass .wx-text-box,
+#chatView.theme-glass .wx-hold-talk-btn{
+  background:var(--gl-in-bg)!important;border:1px solid var(--lq-bd)!important;
+  border-radius:18px;color:var(--gl-fg)!important
+}
+#chatView.theme-glass .wx-text-box input{color:var(--gl-fg)!important}
+#chatView.theme-glass .wx-bar-circle-btn{
+  border-color:var(--lq-bd)!important;color:var(--gl-fg)!important;background:var(--gl-in-bg)!important
+}
+#chatView.theme-glass .wx-send-green{
+  width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;
+  background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(165%);backdrop-filter:blur(18px) saturate(165%);
+  border:1px solid var(--lq-bd)!important;
+  box-shadow:inset 0 1px 0 var(--lq-hi),var(--lq-sh);
+  color:transparent!important;font-size:0!important;
+  display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;
+  transition:transform .35s var(--lq-spring)
+}
+#chatView.theme-glass .wx-send-green:active{transform:scale(.88)}
+#chatView.theme-glass .wx-send-green::before{
+  content:"↑";font-size:18px;font-weight:700;line-height:1;color:var(--gl-fg)
+}
+#chatView.theme-glass .wx-drawer-panel{
+  background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border-top:1px solid var(--lq-bd);border-radius:18px 18px 0 0;margin-top:6px
+}
+
 </style>
 </head>
 <body>
@@ -3425,6 +3944,10 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
               <span>对方的人设</span>
               <textarea id="pCharPersona" placeholder=""></textarea>
             </label>
+            <label>
+              <span>思维链（留空则使用「设置」里的全局思维链，可自行修改）</span>
+              <textarea id="pCharCot" placeholder="" style="min-height:140px"></textarea>
+            </label>
             <div class="extra-wrap">
               <div class="p-card-hd">
                 <span>其他要求</span>
@@ -3437,6 +3960,10 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
               <span>对方拍一拍后缀</span>
               <input type="text" id="pCharPatSuffix" placeholder="">
             </label>
+            <div class="toggle-row" id="pShowCotToggle" role="checkbox" aria-checked="true" tabindex="0">
+              <span>显示思维链</span>
+              <div class="circle-chk on" id="pShowCotChk">✓</div>
+            </div>
           </div>
         </div>
 
@@ -3867,6 +4394,15 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
               <div class="status-tip">留空则使用默认清脆提示音；对方每发一条消息都会触发提醒与提示音</div>
             </label>
           </div>
+        </div>
+
+        <!-- 主题卡片 -->
+        <div class="fold-entry-card" id="foldThemeToggle">
+          <span class="fold-entry-title">主题</span>
+          <span class="fold-entry-right"><span id="foldThemeArrow">›</span></span>
+        </div>
+        <div class="fold-section-body" id="foldThemeBody">
+          <div class="p-card" id="lqSettingsThemeHost"></div>
         </div>
 
         <!-- 朋友圈卡片 -->
@@ -5549,9 +6085,10 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
 var STORAGE_KEY = "phone-chat-v8";
 
 var THEME_PRESETS = [
-  {id: "iTextStories", name: "iTextStories", desc: "默认经典深色短信息气泡与平滑尾角"},
+  {id: "iTextStories", name: "iTextStories", desc: "原生蓝灰聊天气泡（iMessage 风格）"},
   {id: "WeChat", name: "WeChat", desc: "微信深色聊天框、语音消息、表情包、位置、红包与转账"},
-  {id: "talkmaker", name: "talkmaker", desc: "黄色用户气泡、头像加名字、气泡旁时间、日期胶囊、橙粉红包转账卡片、加号两页扩展面板"}
+  {id: "talkmaker", name: "talkmaker", desc: "黄色用户气泡、头像加名字、气泡旁时间、日期胶囊、橙粉红包转账卡片、加号两页扩展面板"},
+  {id: "Glass", name: "Glass", desc: "极简方框气泡（夜间黑 / 日间白）、顶置头像与昵称、左侧竖线、隐藏右上角设置、液态玻璃输入框"}
 ];
 
 var DEFAULT_COT = [
@@ -5587,7 +6124,7 @@ function makeChat(title, name){
     name: name || "对方",
     avatar: "",
     bgImg: "",
-    theme: (typeof DB !== "undefined" && (DB.appTheme === "iTextStories" || DB.appTheme === "talkmaker")) ? DB.appTheme : "WeChat",
+    theme: (typeof DB !== "undefined" && (DB.appTheme === "iTextStories" || DB.appTheme === "talkmaker" || DB.appTheme === "Glass")) ? DB.appTheme : "WeChat",
     pinned: false,
     unread: false,
     unreadCount: 0,
@@ -5724,11 +6261,15 @@ var DB = {
 
 function isWeChatTheme(chat){
   var c = chat || curChat();
-  return !!(c && (c.theme === "WeChat" || c.theme === "talkmaker"));
+  return !!(c && (c.theme === "WeChat" || c.theme === "talkmaker" || c.theme === "Glass"));
 }
 function isTalkmakerTheme(chat){
   var c = chat || curChat();
   return !!(c && c.theme === "talkmaker");
+}
+function isGlassTheme(chat){
+  var c = chat || curChat();
+  return !!(c && c.theme === "Glass");
 }
 
 function sanitizePlaceholderFields(){
@@ -5811,7 +6352,7 @@ function ensureSumDefaults(){
   if(!DB.sumPrompt3 || !DB.sumPrompt3.trim() || DB.sumPrompt3.trim() === OLD_SUM3) DB.sumPrompt3 = DEFAULT_SUM3;
   if(DB.sumPrompt1 && DB.sumPrompt1.trim() === OLD_SUM1) DB.sumPrompt1 = DEFAULT_SUM1;
   if(!Array.isArray(DB.tags)) DB.tags = [];
-  if(DB.appTheme !== "iTextStories" && DB.appTheme !== "WeChat" && DB.appTheme !== "talkmaker") DB.appTheme = "WeChat";
+  if(DB.appTheme !== "iTextStories" && DB.appTheme !== "WeChat" && DB.appTheme !== "talkmaker" && DB.appTheme !== "Glass") DB.appTheme = "WeChat";
   if(!DB.sumPrompt1 || !DB.sumPrompt1.trim()) DB.sumPrompt1 = DEFAULT_SUM1;
   if(typeof DB.sendDelay !== "number" || isNaN(DB.sendDelay) || DB.sendDelay < 0) DB.sendDelay = 5;
   if(typeof DB.sendRealTime !== "boolean") DB.sendRealTime = true;
@@ -6367,6 +6908,7 @@ function bindFoldCards(){
   var foldMap = [
     ["foldApiCotToggle", "foldApiCotBody", "foldApiCotArrow"],
     ["foldNotifyToggle", "foldNotifyBody", "foldNotifyArrow"],
+    ["foldThemeToggle", "foldThemeBody", "foldThemeArrow"],
     ["foldMomentsToggle", "foldMomentsBody", "foldMomentsArrow"],
     ["foldPersonaToggle", "foldPersonaBody", "foldPersonaArrow"],
     ["foldSummaryToggle", "foldSummaryBody", "foldSummaryArrow"],
@@ -6391,6 +6933,7 @@ function resetFoldCards(defaultOpen){
   var foldMap = [
     ["foldApiCotBody", "foldApiCotArrow"],
     ["foldNotifyBody", "foldNotifyArrow"],
+    ["foldThemeBody", "foldThemeArrow"],
     ["foldMomentsBody", "foldMomentsArrow"],
     ["foldPersonaBody", "foldPersonaArrow"],
     ["foldSummaryBody", "foldSummaryArrow"],
@@ -6570,6 +7113,7 @@ function applyChatThemeUI(chat){
   var isWx = isWeChatTheme(chat);
   cv.classList.toggle("theme-wechat", isWx);
   cv.classList.toggle("theme-talkmaker", isTalkmakerTheme(chat));
+  cv.classList.toggle("theme-glass", isGlassTheme(chat));
   tmSendAs = "me";
   closeWxDrawers();
   if(isWx){
@@ -7746,6 +8290,29 @@ $("pAddExtraBtn").onclick = function(){
   row.querySelector(".extra-content").focus();
 };
 
+function chatShowCot(chat){
+  var c = chat || (typeof curChat === "function" ? curChat() : null);
+  if(c && typeof c.showCot === "boolean") return c.showCot;
+  return !!DB.showCot;
+}
+function chatCotPrompt(chat){
+  if(chat && chat.cotPrompt && chat.cotPrompt.trim()) return chat.cotPrompt.trim();
+  return (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
+}
+function syncPShowCotUI(on){
+  var chk = $("pShowCotChk"), row = $("pShowCotToggle");
+  if(!chk || !row) return;
+  chk.classList.toggle("on", !!on);
+  chk.textContent = on ? "✓" : "";
+  row.setAttribute("aria-checked", on ? "true" : "false");
+}
+$("pShowCotToggle").onclick = function(){
+  var chat = curChat();
+  chat.showCot = !chatShowCot(chat);
+  syncPShowCotUI(chat.showCot);
+  saveDB();
+  if(typeof render === "function") { try{ render(); }catch(e){} }
+};
 function fillPersonaView(){
   var chat = curChat();
   renderExtraReqs(chat.extraReqs);
@@ -7753,6 +8320,8 @@ function fillPersonaView(){
   $("pCharName").value = chat.name || "";
   $("pCharId").value = chat.charId || "";
   $("pCharPersona").value = chat.charPersona || "";
+  $("pCharCot").value = (chat.cotPrompt && chat.cotPrompt.trim()) ? chat.cotPrompt : ((DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt : DEFAULT_COT);
+  syncPShowCotUI(chatShowCot(chat));
   $("pCharPatSuffix").value = chat.charPatSuffix || "";
   $("pSummaryText").value = chat.summary || "";
   syncSumModeUI();
@@ -7765,6 +8334,11 @@ function savePersonaFields(){
   chat.name = n || chat.name || "对方";
   chat.charId = $("pCharId").value.trim();
   chat.charPersona = $("pCharPersona").value;
+  (function(){
+    var v = $("pCharCot").value.trim();
+    var g = ((DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt : DEFAULT_COT).trim();
+    chat.cotPrompt = (!v || v === g) ? "" : $("pCharCot").value;
+  })();
   chat.extraReqs = collectExtraReqs();
   var suf = $("pCharPatSuffix").value.trim();
   chat.charPatSuffix = suf;
@@ -7899,13 +8473,17 @@ function renderMyProfile(){
   var n = (DB.userPersonas || []).length;
   $("mpMyPersonaCount").textContent = n ? (n + " 个") : "";
 }
+var myProfileBackTarget = "mainView";
 $("meProfileOpenBtn").onclick = function(){
+  myProfileBackTarget = "mainView";
   renderMyProfile();
   showView("myProfileView", "enter");
 };
 $("backFromMyProfileBtn").onclick = function(){
   renderMePage();
-  showView("mainView", "exit");
+  var target = myProfileBackTarget || "mainView";
+  myProfileBackTarget = "mainView";
+  showView(target, "exit");
 };
 $("mpAvatarRow").onclick = function(){ $("myAvFile").click(); };
 $("myAvFile").onchange = function(){
@@ -10833,7 +11411,7 @@ $("wxTmDrawer").addEventListener("click", function(e){
 });
 
 function renderThinkRow(m){
-  if(DB.showCot && m.who !== "me" && m.think && m.think.trim()){
+  if(chatShowCot() && m.who !== "me" && m.think && m.think.trim()){
     var trow = document.createElement("div");
     trow.className = "think-row";
 
@@ -10867,7 +11445,7 @@ function renderThinkRow(m){
 }
 
 function hasVisibleThink(m){
-  return !!(DB.showCot && m && m.who !== "me" && m.think && m.think.trim());
+  return !!(chatShowCot() && m && m.who !== "me" && m.think && m.think.trim());
 }
 
 function shouldShowTimeDivider(chat, index){
@@ -11130,7 +11708,8 @@ function render(m, chat, index){
     if(_stFix) m.img = _stFix.url;
   }
   var tmOn = isTalkmakerTheme(chat);
-  var showTime = tmOn ? false : shouldShowTimeDivider(chat, index);
+  var glassOn = isGlassTheme(chat);
+  var showTime = (tmOn || glassOn) ? false : shouldShowTimeDivider(chat, index);
   if(tmOn) tmAppendDayPill(chat, m, index);
   if(showTime){
     var timeText = formatWeChatTime(m.time);
@@ -11157,8 +11736,8 @@ function render(m, chat, index){
   var next = index < chat.msgs.length - 1 ? chat.msgs[index + 1] : null;
   var nextHasTime = next ? shouldShowTimeDivider(chat, index + 1) : false;
 
-  var isFirstInGroup = isWx ? true : (showTime || !prev || prev.recalled || prev.who !== m.who || hasVisibleThink(m));
-  var isLastInGroup = isWx ? true : (nextHasTime || !next || next.recalled || next.who !== m.who || hasVisibleThink(next));
+  var isFirstInGroup = (isWx && !glassOn) ? true : (showTime || !prev || prev.recalled || prev.who !== m.who || hasVisibleThink(m));
+  var isLastInGroup = (isWx && !glassOn) ? true : (nextHasTime || !next || next.recalled || next.who !== m.who || hasVisibleThink(next));
 
   var isChecked = selectedIndices.indexOf(index) !== -1;
   var row = document.createElement("div");
@@ -11181,7 +11760,7 @@ function render(m, chat, index){
     };
   }
 
-  if(m.who !== "me"){
+  if(m.who !== "me" && !glassOn){
     var avSlot = document.createElement("div");
     avSlot.className = "av-slot";
     if(isLastInGroup) avSlot.appendChild(avatarEl(chat));
@@ -11191,7 +11770,30 @@ function render(m, chat, index){
   var col = document.createElement("div");
   col.className = "msg-col";
 
-  if(m.who !== "me" && isFirstInGroup && chat.name && (!isWx || tmOn)){
+  if(glassOn && isFirstInGroup){
+    var glHd = document.createElement("div");
+    glHd.className = "gl-hd";
+    var glAv = document.createElement("div");
+    glAv.className = "gl-av";
+    var glNm = document.createElement("div");
+    glNm.className = "gl-name";
+    if(m.who === "me"){
+      if(DB.myAvatar) glAv.style.backgroundImage = "url(" + DB.myAvatar + ")";
+      else glAv.textContent = (DB.myName || "我").charAt(0);
+      glNm.textContent = DB.myName || "我";
+      glHd.appendChild(glNm);
+      glHd.appendChild(glAv);
+    }else{
+      if(chat && chat.avatar) glAv.style.backgroundImage = "url(" + chat.avatar + ")";
+      else glAv.textContent = (chat && chat.name ? chat.name : "对").charAt(0);
+      glNm.textContent = (chat && chat.name) || "对方";
+      glHd.appendChild(glAv);
+      glHd.appendChild(glNm);
+    }
+    col.appendChild(glHd);
+  }
+
+  if(m.who !== "me" && isFirstInGroup && chat.name && !glassOn && (!isWx || tmOn)){
     var sname = document.createElement("div");
     sname.className = "sender-name";
     sname.textContent = chat.name;
@@ -11219,7 +11821,14 @@ function render(m, chat, index){
   }
 
   attachLongPress(b, index);
-  col.appendChild(b);
+  if(glassOn){
+    var bwrap = document.createElement("div");
+    bwrap.className = "gl-bwrap";
+    bwrap.appendChild(b);
+    col.appendChild(bwrap);
+  }else{
+    col.appendChild(b);
+  }
 
   if(isWx && m.wxType === "voice" && m.showVoiceText && m.voiceText){
     var vtBox = document.createElement("div");
@@ -11241,6 +11850,16 @@ function render(m, chat, index){
     tbx.textContent = "「" + m.trans + "」";
     col.appendChild(tbx);
   }
+  if(glassOn && isLastInGroup && m.time){
+    var glD = new Date(m.time);
+    if(!isNaN(glD.getTime())){
+      var glT = document.createElement("div");
+      glT.className = "gl-time";
+      var _hh = glD.getHours(), _mm = glD.getMinutes();
+      glT.textContent = glD.getFullYear() + " " + (_hh < 10 ? "0" + _hh : _hh) + ":" + (_mm < 10 ? "0" + _mm : _mm);
+      col.appendChild(glT);
+    }
+  }
   row.appendChild(col);
 
   if(tmOn){
@@ -11250,7 +11869,7 @@ function render(m, chat, index){
     if(m.who === "me") row.insertBefore(tmT, col); else row.appendChild(tmT);
   }
 
-  if(isWx && !tmOn && m.who === "me"){
+  if(isWx && !tmOn && !glassOn && m.who === "me"){
     var myAvSlot = document.createElement("div");
     myAvSlot.className = "av-slot";
     var myAv = document.createElement("div");
@@ -12381,7 +13000,7 @@ function buildSystemPrompt(chat){
     "   评论：评论内容 或 无"
   );
 
-  var tpl = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
+  var tpl = chatCotPrompt(chat);
   otherLines.push(
     "[输出格式与防错铁律]\n" +
     "1. 回复前必须先输出思维链，用 <think> 和 </think> 严格包裹：\n<think>\n" + tpl + "\n</think>\n" +
@@ -13481,7 +14100,7 @@ function requestChatReplyStream(chat, userText, onLine, opts){
 
   var rawText = "", rawThought = "", emitted = 0, thinkSent = false, gotAny = false, lastFinish = "";
   var streamGrounding = null, firstEmittedItem = null, detectedSearchQuery = "";
-  var finalThink = (DB.cotPrompt && DB.cotPrompt.trim()) ? DB.cotPrompt.trim() : DEFAULT_COT;
+  var finalThink = chatCotPrompt(chat);
 
   function flush(isEnd){
     var parsed = parseThinkAndLines({thought: rawThought.trim(), text: rawText}, chat, !isEnd);
@@ -13650,7 +14269,7 @@ function runReply(chat, t, opts){
           throw se;
         }
         var parsed = parseThinkAndLines(rawObj, chat);
-        var finalThink = parsed.think || (DB.cotPrompt && DB.cotPrompt.trim() ? DB.cotPrompt.trim() : DEFAULT_COT);
+        var finalThink = parsed.think || chatCotPrompt(chat);
         if(!parsed.lines.length){
           if(silent) return;
           var nb = new Error("NO_BODY");
@@ -16676,6 +17295,8 @@ $("sSoftReload").onclick = function(){
 };
 
 $("sHardReload").onclick = function(){
+  if(!confirm("确定要重启页面并清除缓存吗？此操作会清空本地数据。")) return;
+  if(!confirm("请再次确认：清除缓存并重启页面后无法撤销，确定继续吗？")) return;
   _clearingCache = true;
   _dbReady = false;
   var reloaded = false;
@@ -21082,14 +21703,17 @@ $("ncmRecoNoneBtn").onclick = function(){ ncmRecoFinish("已放弃本次推荐")
 function appThemeName(){
   if(DB.appTheme === "iTextStories") return "iTextStories";
   if(DB.appTheme === "talkmaker") return "talkmaker";
+  if(DB.appTheme === "Glass") return "Glass";
   return "WeChat";
 }
 function applyAppTheme(){
   var isIts = DB.appTheme === "iTextStories";
   var isTm = DB.appTheme === "talkmaker";
-  document.body.classList.toggle("app-wechat", !isIts && !isTm);
+  var isGl = DB.appTheme === "Glass";
+  document.body.classList.toggle("app-wechat", !isIts && !isTm && !isGl);
   document.body.classList.toggle("app-its", isIts);
   document.body.classList.toggle("app-talkmaker", isTm);
+  document.body.classList.toggle("app-glass", isGl);
   var lab = $("tabChatLabel"); if(lab) lab.textContent = appThemeName();
   if(currentTab === "chats") $("mainHeaderTitle").textContent = appThemeName();
 }
@@ -21125,6 +21749,855 @@ window.addEventListener("pagehide", function(){
   if(pendingBatch.length) flushPendingBatch();
   saveDB();
 });
+
+/* ==================== 液态玻璃主题 · 逻辑 ==================== */
+(function(){
+  function T(f){ try{ return f(); }catch(e){ if(window.console) console.error("[liquid]", e); } }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+  var SC = {scene: "chats"};
+  var NAV_IDX = {contacts: 0, chats: 1, music: 2, theme: 3};
+  var PILL_IDX = {chats: 0, contacts: 1, discover: 2, me: 3};
+  var SC_NAME = {chats: "聊天列表", contacts: "通讯录", discover: "发现", me: "我的", music: "音乐", theme: "主题"};
+
+  function cfg(){
+    if(!DB.lq || typeof DB.lq !== "object") DB.lq = {};
+    var c = DB.lq;
+    if(typeof c.slogan !== "string") c.slogan = "Piece of cake";
+    if(typeof c.chatTitle !== "string" || !c.chatTitle) c.chatTitle = "WeChat";
+    if(!Array.isArray(c.photos)) c.photos = [];
+    if(c.cardMode !== "p3" && c.cardMode !== "p4") c.cardMode = "p4";
+    if(typeof c.cardDeleted !== "boolean") c.cardDeleted = false;
+    if(!c.card3 || typeof c.card3 !== "object") c.card3 = {title: "Wanted", date: "Date", who: "you", lines: []};
+    if(!c.card4 || typeof c.card4 !== "object") c.card4 = {title: "Wanted", name: "Name", lines: []};
+    if(!Array.isArray(c.card3.lines)) c.card3.lines = [];
+    if(!Array.isArray(c.card4.lines)) c.card4.lines = [];
+    if(typeof c.avatarBW !== "boolean") c.avatarBW = true;
+    if(typeof c.useNativeBubble !== "boolean") c.useNativeBubble = false;
+    if(typeof c.wxDefaultBubble !== "boolean") c.wxDefaultBubble = true;
+    if(typeof c.homeBg !== "string") c.homeBg = "";
+    if(c.colorScheme !== "light" && c.colorScheme !== "dark") c.colorScheme = "auto";
+    return c;
+  }
+  function isLiquid(){ return DB.uiTheme === "liquid"; }
+  function mv(){ return $("mainView"); }
+  function isEffectiveDark(){
+    var s = cfg().colorScheme;
+    if(s === "dark") return true;
+    if(s === "light") return false;
+    return !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches);
+  }
+  function applyColorScheme(animate){
+    var s = cfg().colorScheme;
+    document.body.classList.toggle("lq-mode-light", s === "light");
+    document.body.classList.toggle("lq-mode-dark", s === "dark");
+    var dark = isEffectiveDark();
+    var sw = $("lqThemeSwitch");
+    if(sw){
+      sw.classList.toggle("is-dark", dark);
+      sw.setAttribute("aria-pressed", dark ? "true" : "false");
+      if(animate){
+        sw.classList.remove("anim");
+        void sw.offsetWidth;
+        sw.classList.add("anim");
+      }
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute("content", dark ? "#111111" : "#f7f7f7");
+  }
+
+  var ICON = {
+    contacts: '<svg viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 19c0-3.3 2.9-6 6.5-6s6.5 2.7 6.5 6"/><path d="M17 8h4M17 12h4M17 16h3"/></svg>',
+    chats: '<svg viewBox="0 0 24 24"><path d="M12 3.5C7 3.5 3 6.8 3 11c0 2.3 1.2 4.3 3.1 5.7L5.3 20l3.5-1.7c1 .3 2 .4 3.2.4 5 0 9-3.3 9-7.5S17 3.5 12 3.5z"/></svg>',
+    music: '<svg viewBox="0 0 24 24"><path d="M9 17V6l10-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>',
+    theme: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor"/></svg>',
+    gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a7.5 7.5 0 000-2l2-1.5-1.9-3.3-2.4 1a7.4 7.4 0 00-1.7-1L15 3.6h-6l-.4 2.6a7.4 7.4 0 00-1.7 1l-2.4-1-1.9 3.3 2 1.5a7.5 7.5 0 000 2l-2 1.5 1.9 3.3 2.4-1a7.4 7.4 0 001.7 1l.4 2.6h6l.4-2.6a7.4 7.4 0 001.7-1l2.4 1 1.9-3.3-2-1.5z"/></svg>',
+    power: '<svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.9a8 8 0 1011.2 0"/></svg>',
+    sun: '<svg class="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>',
+    moon: '<svg class="ico-moon" viewBox="0 0 24 24"><path d="M20.2 14.6A8.2 8.2 0 019.4 3.8a8.2 8.2 0 1010.8 10.8z"/></svg>'
+  };
+
+  /* ---------- 构建 DOM ---------- */
+  function build(){
+    var m = mv(); if(!m || $("lqRail")) return;
+
+    var rail = document.createElement("aside");
+    rail.id = "lqRail";
+    rail.innerHTML =
+      '<div class="lq-av" id="lqRailAv"></div>' +
+      '<div class="lq-nav" id="lqNav"><div class="lq-rind none" id="lqRind"></div>' +
+        ["contacts","chats","music","theme"].map(function(k){
+          return '<button type="button" class="lq-nbtn" data-sc="' + k + '" aria-label="' + SC_NAME[k] + '">' + ICON[k] + '</button>';
+        }).join("") + '</div>' +
+      '<div class="lq-slogan" id="lqSlogan"><span id="lqSloganTx"></span></div>' +
+      '<button type="button" class="lq-bbtn" id="lqRailSet" aria-label="设置">' + ICON.gear + '</button>' +
+      '<button type="button" class="lq-bbtn" id="lqRailOut" aria-label="退出">' + ICON.power + '</button>';
+    m.insertBefore(rail, m.firstChild);
+
+    var tb = m.querySelector(".wx-tabbar");
+    if(tb){
+      var ind = document.createElement("div"); ind.className = "lq-ind"; ind.id = "lqInd";
+      tb.insertBefore(ind, tb.firstChild);
+    }
+
+    var chatsInner = $("wxChatInner");
+    if(chatsInner){
+      var rc = document.createElement("div"); rc.id = "lqRecent";
+      rc.innerHTML = '<div class="lq-ra" id="lqRecentAv"></div><div class="lq-rt"><div id="lqRecentName">最近：</div><div id="lqRecentScene">当前界面：聊天列表</div></div>';
+      chatsInner.insertBefore(rc, chatsInner.firstChild);
+      var hr = document.createElement("div"); hr.className = "lq-hr lq-only";
+      chatsInner.insertBefore(hr, $("wxChatList"));
+
+      var pc = document.createElement("div"); pc.id = "lqPCard";
+      pc.innerHTML = '<div class="lq-pav" id="lqPAv"></div><div class="lq-pinfo"><div class="n" id="lqPName"></div><div id="lqPId"></div></div>' +
+        '<button type="button" class="lq-dn-sw" id="lqThemeSwitch" aria-label="日夜间切换"><span class="lq-dn-knob">' + ICON.sun + ICON.moon + '</span></button>';
+      chatsInner.appendChild(pc);
+    }
+
+    var tm = document.createElement("div"); tm.id = "tabMusic"; tm.className = "tab-page";
+    tm.innerHTML = '<div class="wx-scroll-inner"><div class="lq-music"><div class="lq-disc">' + ICON.music + '</div><div id="lqMusicTitle" style="font-size:16px;font-weight:600">音乐</div><div id="lqMusicSub" style="font-size:13px;color:var(--lq-sub)"></div><button type="button" class="lq-btn" id="lqMusicOpen">进入音乐</button></div></div>';
+    var tt = document.createElement("div"); tt.id = "tabTheme"; tt.className = "tab-page";
+    tt.innerHTML = '<div class="wx-scroll-inner"><div class="lq-theme-host" id="lqThemeHost"></div></div>';
+    var anchor = m.querySelector(".wx-tabbar");
+    m.insertBefore(tm, anchor); m.insertBefore(tt, anchor);
+
+    var bgInp = document.createElement("input");
+    bgInp.type = "file"; bgInp.id = "lqHomeBgFile"; bgInp.accept = "image/*"; bgInp.hidden = true;
+    bgInp.onchange = function(){
+      var f = this.files && this.files[0]; this.value = "";
+      if(!f) return;
+      readImg(f, function(d){
+        cfg().homeBg = d;
+        saveDB();
+        applyHomeBg();
+        refreshPanels();
+      }, 1200);
+    };
+    $("app").appendChild(bgInp);
+
+    buildMeView();
+    buildQuit();
+    bind();
+    refreshPanels();
+    applyColorScheme(false);
+    if(typeof window.matchMedia === "function"){
+      var mq = window.matchMedia("(prefers-color-scheme: light)");
+      var onSysChange = function(){ if(cfg().colorScheme === "auto") applyColorScheme(false); };
+      if(mq.addEventListener) mq.addEventListener("change", onSysChange);
+      else if(mq.addListener) mq.addListener(onSysChange);
+    }
+  }
+
+  /* ---------- 事件 ---------- */
+  function bind(){
+    Array.prototype.forEach.call(document.querySelectorAll("#lqNav .lq-nbtn"), function(b){
+      b.onclick = function(){ goScene(b.getAttribute("data-sc")); };
+    });
+    $("lqRailAv").onclick = openMe;
+    $("lqRailSet").onclick = function(){ $("meSettingsOpenBtn").click(); };
+    $("lqRailOut").onclick = function(){ $("lqQuit").classList.add("on"); };
+    $("lqSlogan").onclick = function(){
+      openTextPrompt("编辑文案", cfg().slogan, false, "输入英文文案", function(v){
+        var t = (v || "").trim(); if(!t) return;
+        cfg().slogan = t; saveDB(); refreshSlogan();
+      });
+    };
+    if($("lqPCard")) $("lqPCard").onclick = openProfileRise;
+    if($("lqThemeSwitch")){
+      $("lqThemeSwitch").onclick = function(e){
+        e.stopPropagation();
+        cfg().colorScheme = isEffectiveDark() ? "light" : "dark";
+        saveDB();
+        applyColorScheme(true);
+      };
+    }
+    $("lqRecent").onclick = function(){
+      var c = recentChat(); if(c) openChatRoom(c.id);
+    };
+    $("lqMusicOpen").onclick = function(){ if(typeof openMusicView === "function") openMusicView(); };
+    $("mainHeaderTitle").addEventListener("click", function(){
+      if(!isLiquid() || SC.scene !== "chats") return;
+      openTextPrompt("编辑标题", cfg().chatTitle || "WeChat", false, "输入标题文字", function(v){
+        var t = (v || "").trim(); if(!t) return;
+        cfg().chatTitle = t; saveDB(); refreshTitle();
+      });
+    });
+    bindPillDrag();
+    bindRailNavDrag();
+  }
+
+  function bindPillDrag(){
+    var m = mv(); if(!m) return;
+    var tb = m.querySelector(".wx-tabbar"), ind = $("lqInd");
+    if(!tb || !ind) return;
+    var tabs = ["chats","contacts","discover","me"];
+    var active = false, dragged = false, startX = 0, lastIdx = 0, suppressUntil = 0;
+
+    function posToVal(clientX){
+      var r = tb.getBoundingClientRect();
+      var innerW = Math.max(1, r.width - 8);
+      var raw = ((clientX - r.left - 4) / innerW) * 4 - 0.5;
+      return Math.max(0, Math.min(3, raw));
+    }
+    function paintHover(idx){
+      var els = tb.querySelectorAll(".wx-tab");
+      for(var i = 0; i < els.length; i++) els[i].classList.toggle("active", i === idx);
+    }
+    function onStart(clientX, pid){
+      if(!isLiquid()) return;
+      active = true; dragged = false; startX = clientX;
+      lastIdx = Math.round(posToVal(clientX));
+      if(pid != null && tb.setPointerCapture){ try{ tb.setPointerCapture(pid); }catch(e){} }
+    }
+    function onMove(clientX){
+      if(!active || !isLiquid()) return;
+      if(!dragged && Math.abs(clientX - startX) > 6){
+        dragged = true;
+        ind.classList.remove("none", "go");
+        ind.classList.add("dragging");
+      }
+      if(!dragged) return;
+      var v = posToVal(clientX);
+      ind.style.setProperty("--i", v.toFixed(3));
+      var idx = Math.round(v);
+      if(idx !== lastIdx){ lastIdx = idx; paintHover(idx); }
+    }
+    function onEnd(clientX){
+      if(!active) return;
+      active = false;
+      if(!dragged) return;
+      dragged = false;
+      ind.classList.remove("dragging");
+      var idx = Math.round(posToVal(clientX));
+      ind.style.setProperty("--i", idx);
+      suppressUntil = Date.now() + 260;
+      switchMainTab(tabs[idx]);
+    }
+
+    tb.addEventListener("pointerdown", function(e){
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      onStart(e.clientX, e.pointerId);
+    });
+    tb.addEventListener("pointermove", function(e){ if(active) onMove(e.clientX); });
+    tb.addEventListener("pointerup", function(e){ onEnd(e.clientX); });
+    tb.addEventListener("pointercancel", function(e){ onEnd(e.clientX); });
+    tb.addEventListener("click", function(e){
+      if(Date.now() < suppressUntil){ e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
+  function bindRailNavDrag(){
+    var nav = $("lqNav"), rind = $("lqRind");
+    if(!nav || !rind) return;
+    var scenes = ["contacts","chats","music","theme"];
+    var active = false, dragged = false, startY = 0, lastIdx = 0, suppressUntil = 0;
+
+    function posToVal(clientY){
+      var r = nav.getBoundingClientRect();
+      var h = Math.max(1, r.height);
+      var raw = ((clientY - r.top) / h) * 4 - 0.5;
+      return Math.max(0, Math.min(3, raw));
+    }
+    function paintHover(idx){
+      var btns = nav.querySelectorAll(".lq-nbtn");
+      for(var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", i === idx);
+    }
+    function onStart(clientY, pid){
+      if(!isLiquid()) return;
+      active = true; dragged = false; startY = clientY;
+      lastIdx = Math.round(posToVal(clientY));
+      if(pid != null && nav.setPointerCapture){ try{ nav.setPointerCapture(pid); }catch(e){} }
+    }
+    function onMove(clientY){
+      if(!active || !isLiquid()) return;
+      if(!dragged && Math.abs(clientY - startY) > 6){
+        dragged = true;
+        rind.classList.remove("none", "go");
+        rind.classList.add("dragging");
+      }
+      if(!dragged) return;
+      var v = posToVal(clientY);
+      rind.style.setProperty("--j", v.toFixed(3));
+      var idx = Math.round(v);
+      if(idx !== lastIdx){ lastIdx = idx; paintHover(idx); }
+    }
+    function onEnd(clientY){
+      if(!active) return;
+      active = false;
+      if(!dragged) return;
+      dragged = false;
+      rind.classList.remove("dragging");
+      var idx = Math.round(posToVal(clientY));
+      rind.style.setProperty("--j", idx);
+      suppressUntil = Date.now() + 260;
+      goScene(scenes[idx]);
+    }
+
+    nav.addEventListener("pointerdown", function(e){
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      onStart(e.clientY, e.pointerId);
+    });
+    nav.addEventListener("pointermove", function(e){ if(active) onMove(e.clientY); });
+    nav.addEventListener("pointerup", function(e){ onEnd(e.clientY); });
+    nav.addEventListener("pointercancel", function(e){ onEnd(e.clientY); });
+    nav.addEventListener("click", function(e){
+      if(Date.now() < suppressUntil){ e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
+  function goScene(sc){
+    if(sc === "music" || sc === "theme") showExtra(sc);
+    else switchMainTab(sc);
+  }
+
+  function showExtra(sc){
+    ["tabChats","tabContacts","tabDiscover","tabMe"].forEach(function(id){ var e = $(id); if(e) e.classList.remove("active"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#mainView .wx-tab"), function(x){ x.classList.remove("active"); });
+    $("tabMusic").classList.toggle("active", sc === "music");
+    $("tabTheme").classList.toggle("active", sc === "theme");
+    currentTab = sc;
+    var ho = $("mainHeaderOuter"); ho.style.display = "block"; ho.classList.remove("collapsed");
+    $("mainHeaderActions").style.display = "none";
+    $("wxSearchWrap").classList.remove("on");
+    if(sc === "theme") buildThemePanel($("lqThemeHost"));
+    if(sc === "music") refreshMusic();
+    after(sc);
+  }
+
+  function after(sc){
+    SC.scene = sc;
+    var b = document.body;
+    ["chats","contacts","discover","me","music","theme"].forEach(function(k){ b.classList.toggle("lq-sc-" + k, k === sc); });
+    if(sc !== "music" && sc !== "theme"){
+      $("tabMusic").classList.remove("active"); $("tabTheme").classList.remove("active");
+    }
+    if(sc === "me"){
+      var ho = $("mainHeaderOuter"); if(ho){ ho.style.display = "block"; ho.classList.remove("collapsed"); }
+      var ha = $("mainHeaderActions"); if(ha) ha.style.display = "flex";
+    }
+    refreshTitle();
+    var rv = NAV_IDX[sc], rind = $("lqRind");
+    if(rind){
+      if(rv == null){ rind.classList.add("none"); }
+      else {
+        rind.classList.remove("none"); rind.style.setProperty("--j", rv);
+        rind.classList.remove("go"); void rind.offsetWidth; rind.classList.add("go");
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#lqNav .lq-nbtn"), function(x){
+      x.classList.toggle("on", x.getAttribute("data-sc") === sc);
+    });
+    var pv = PILL_IDX[sc], ind = $("lqInd");
+    if(ind){
+      if(pv == null){ ind.classList.add("none"); }
+      else {
+        ind.classList.remove("none"); ind.style.setProperty("--i", pv);
+        ind.classList.remove("go"); void ind.offsetWidth; ind.classList.add("go");
+      }
+    }
+    var rs = $("lqRecentScene"); if(rs) rs.textContent = "当前界面：" + SC_NAME[sc];
+    var pg = $({chats:"tabChats",contacts:"tabContacts",discover:"tabDiscover",me:"tabMe",music:"tabMusic",theme:"tabTheme"}[sc]);
+    if(pg){ pg.classList.remove("lq-pop"); void pg.offsetWidth; pg.classList.add("lq-pop"); }
+  }
+
+  function refreshTitle(){
+    if(!isLiquid()) return;
+    var h = $("mainHeaderTitle"); if(!h) return;
+    var sc = SC.scene;
+    h.textContent = (sc === "chats" || sc === "me") ? (cfg().chatTitle || "WeChat") : SC_NAME[sc];
+  }
+  function refreshSlogan(){ var s = $("lqSloganTx"); if(s) s.textContent = cfg().slogan; }
+
+  /* ---------- 资料 / 最近聊天 ---------- */
+  function setAv(el, url, ch){
+    if(!el) return;
+    if(url){ el.style.backgroundImage = "url(" + url + ")"; el.textContent = ""; }
+    else { el.style.backgroundImage = "none"; el.textContent = ch || ""; }
+  }
+  function refreshProfile(){
+    setAv($("lqRailAv"), DB.myAvatar, (DB.myName || "我").charAt(0));
+    setAv($("lqPAv"), DB.myAvatar, (DB.myName || "我").charAt(0));
+    var n = $("lqPName"); if(n) n.textContent = DB.myName || "用户";
+    var i = $("lqPId"); if(i) i.textContent = "iD: " + (DB.myId || "未设置") + "  ⌖ " + (DB.myRegion || "未设置");
+    refreshSlogan();
+    refreshMeView();
+  }
+  function recentChat(){
+    var best = null, bt = -1;
+    (DB.chats || []).forEach(function(c){
+      if(!c || (c.hiddenInList && (!c.msgs || !c.msgs.length))) return;
+      var l = c.msgs && c.msgs.length ? (c.msgs[c.msgs.length - 1].time || 0) : 0;
+      if(l > bt){ bt = l; best = c; }
+    });
+    return best;
+  }
+  function decorateChatList(){
+    if(!isLiquid()) return;
+    var c = recentChat();
+    var rn = $("lqRecentName");
+    if(rn) rn.textContent = "最近：" + (c ? (c.title || c.name || "新的聊天") : "暂无");
+    setAv($("lqRecentAv"), c && c.avatar, c ? (c.title || c.name || "?").charAt(0) : "");
+    var wrap = $("wxChatList"); if(!wrap) return;
+    Array.prototype.forEach.call(wrap.querySelectorAll(".lq-sec"), function(x){ x.remove(); });
+    var firstP = wrap.querySelector(".wx-chat-row.pinned");
+    var firstN = wrap.querySelector(".wx-chat-row:not(.pinned)");
+    if(firstP && firstN){
+      var a = document.createElement("div"); a.className = "lq-sec"; a.textContent = "置顶";
+      wrap.insertBefore(a, firstP);
+      var b = document.createElement("div"); b.className = "lq-sec"; b.textContent = "全部聊天";
+      wrap.insertBefore(b, firstN);
+    }
+  }
+  function openProfileRise(){
+    myProfileBackTarget = "mainView";
+    var v = $("myProfileView");
+    v.classList.add("lq-rise");
+    renderMyProfile();
+    showView("myProfileView", "enter");
+  }
+  function refreshMusic(){
+    var t = $("lqMusicTitle"), s = $("lqMusicSub");
+    var name = "";
+    T(function(){ var sg = ncmCurrentSong(); if(sg) name = sg.name || sg.title || ""; });
+    if(t) t.textContent = name || "音乐";
+    if(s) s.textContent = name ? "正在播放" : "点击下方进入音乐";
+  }
+
+  /* ---------- 主题面板（设置「主题」卡片 & 液态玻璃主题页共用） ---------- */
+  function opt(k, v, name, desc, on){
+    return '<div class="lq-tp-opt' + (on ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '"><b>' + name + '</b><small>' + desc + '</small></div>';
+  }
+  function applyHomeBg(){
+    var m = mv(); if(!m) return;
+    var bg = isLiquid() ? (cfg().homeBg || "") : "";
+    if(bg){
+      m.classList.add("lq-has-bg");
+      m.style.backgroundImage = "url(" + bg + ")";
+    }else{
+      m.classList.remove("lq-has-bg");
+      m.style.backgroundImage = "";
+    }
+  }
+  function buildThemePanel(box){
+    if(!box) return;
+    var c = cfg(), lq = isLiquid();
+    var extraHtml = "";
+    if(lq){
+      var hasBg = !!c.homeBg;
+      extraHtml =
+        '<div class="lq-tp-extra">' +
+          '<div class="toggle-row" data-lq-toggle="avatarBW" role="checkbox" aria-checked="' + (c.avatarBW ? "true" : "false") + '" tabindex="0">' +
+            '<span>名片头像为黑白</span>' +
+            '<div class="circle-chk' + (c.avatarBW ? " on" : "") + '">' + (c.avatarBW ? "✓" : "") + '</div>' +
+          '</div>' +
+          (c.cardDeleted ?
+            '<div class="setting-inline-row" data-lq-action="restoreCard" style="cursor:pointer">' +
+              '<span>恢复名片</span>' +
+              '<div class="lq-tp-bg-ops"><span>点击恢复</span><span class="wx-arrow">›</span></div>' +
+            '</div>' : '') +
+          '<div class="setting-inline-row" data-lq-action="homeBg" style="cursor:pointer">' +
+            '<span>主页背景设置</span>' +
+            '<div class="lq-tp-bg-ops">' +
+              '<span>' + (hasBg ? "已设置" : "导入图片") + '</span>' +
+              (hasBg ? '<button type="button" class="lq-tp-bg-clr" data-lq-action="clearHomeBg">清除</button>' : '<span class="wx-arrow">›</span>') +
+            '</div>' +
+          '</div>' +
+          '<div class="lq-tp-t">其他功能</div>' +
+          '<div class="toggle-row" data-lq-toggle="useNativeBubble" role="checkbox" aria-checked="' + (c.useNativeBubble ? "true" : "false") + '" tabindex="0">' +
+            '<span>使用原生气泡</span>' +
+            '<div class="circle-chk' + (c.useNativeBubble ? " on" : "") + '">' + (c.useNativeBubble ? "✓" : "") + '</div>' +
+          '</div>' +
+          '<div class="lq-tp-tip">关闭时默认使用液态玻璃「Glass」气泡，开启则使用原生气泡</div>' +
+        '</div>';
+    }else{
+      extraHtml =
+        '<div class="lq-tp-extra">' +
+          '<div class="lq-tp-t">气泡样式</div>' +
+          '<div class="toggle-row" data-lq-toggle="wxDefaultBubble" role="checkbox" aria-checked="' + (c.wxDefaultBubble ? "true" : "false") + '" tabindex="0">' +
+            '<span>使用默认气泡（WeChat）</span>' +
+            '<div class="circle-chk' + (c.wxDefaultBubble ? " on" : "") + '">' + (c.wxDefaultBubble ? "✓" : "") + '</div>' +
+          '</div>' +
+          '<div class="lq-tp-tip">开启后所有聊天使用 WeChat 默认气泡样式</div>' +
+        '</div>';
+    }
+    box.innerHTML = '<div class="lq-tp">' +
+      '<div class="lq-tp-t">界面主题</div><div class="lq-tp-grid">' +
+        opt("ui", "native", "WeChat原生主题", "经典微信样式 · 绑定 WeChat 气泡", !lq) +
+        opt("ui", "liquid", "液态玻璃主题", "日间白 / 夜间黑 · 绑定 Glass 气泡", lq) +
+      '</div>' +
+      extraHtml +
+    '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll(".lq-tp-opt"), function(o){
+      o.onclick = function(){
+        var k = o.getAttribute("data-k"), v = o.getAttribute("data-v");
+        if(k === "ui") setUI(v);
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-lq-toggle]"), function(row){
+      row.onclick = function(){
+        var key = row.getAttribute("data-lq-toggle");
+        if(key === "avatarBW"){
+          cfg().avatarBW = !cfg().avatarBW;
+          saveDB();
+          refreshPanels();
+          T(function(){ renderCard(false); });
+        }else if(key === "useNativeBubble"){
+          cfg().useNativeBubble = !cfg().useNativeBubble;
+          var targetBub = cfg().useNativeBubble ? "WeChat" : "Glass";
+          DB.appTheme = targetBub;
+          (DB.chats || []).forEach(function(ch){ if(ch) ch.theme = targetBub; });
+          applyAppTheme();
+          if(chatRoomOpen) T(function(){ applyChatThemeUI(curChat()); redraw(); });
+          saveDB();
+          refreshPanels();
+        }else if(key === "wxDefaultBubble"){
+          cfg().wxDefaultBubble = !cfg().wxDefaultBubble;
+          if(cfg().wxDefaultBubble){
+            DB.appTheme = "WeChat";
+            (DB.chats || []).forEach(function(ch){ if(ch) ch.theme = "WeChat"; });
+            applyAppTheme();
+            if(chatRoomOpen) T(function(){ applyChatThemeUI(curChat()); redraw(); });
+          }
+          saveDB();
+          refreshPanels();
+        }
+      };
+    });
+    var restoreRow = box.querySelector('[data-lq-action="restoreCard"]');
+    if(restoreRow){
+      restoreRow.onclick = function(){
+        cfg().cardDeleted = false;
+        saveDB();
+        renderCard(true);
+        refreshPanels();
+      };
+    }
+    var bgRow = box.querySelector('[data-lq-action="homeBg"]');
+    if(bgRow){
+      bgRow.onclick = function(){
+        var inp = $("lqHomeBgFile");
+        if(inp) inp.click();
+      };
+    }
+    var clrBtn = box.querySelector('[data-lq-action="clearHomeBg"]');
+    if(clrBtn){
+      clrBtn.onclick = function(e){
+        e.stopPropagation();
+        cfg().homeBg = "";
+        saveDB();
+        applyHomeBg();
+        refreshPanels();
+      };
+    }
+  }
+  function refreshPanels(){
+    var s = $("lqSettingsThemeHost"); if(s) buildThemePanel(s);
+    var h = $("lqThemeHost"); if(h && h.firstChild) buildThemePanel(h);
+  }
+  function setUI(v){
+    DB.uiTheme = (v === "liquid") ? "liquid" : "native";
+    if(DB.uiTheme === "native" && cfg().wxDefaultBubble){
+      DB.appTheme = "WeChat";
+      (DB.chats || []).forEach(function(c){ if(c) c.theme = "WeChat"; });
+      applyAppTheme();
+      if(chatRoomOpen) T(function(){ applyChatThemeUI(curChat()); redraw(); });
+    }else if(DB.uiTheme === "liquid" && !cfg().useNativeBubble){
+      DB.appTheme = "Glass";
+      (DB.chats || []).forEach(function(c){ if(c) c.theme = "Glass"; });
+      applyAppTheme();
+      if(chatRoomOpen) T(function(){ applyChatThemeUI(curChat()); redraw(); });
+    }
+    saveDB(); sync();
+    if(!isLiquid() && (SC.scene === "music" || SC.scene === "theme")) switchMainTab("chats");
+    refreshPanels();
+  }
+
+  /* ---------- 同步 ---------- */
+  function sync(){
+    cfg();
+    var on = isLiquid();
+    document.body.classList.toggle("ui-liquid", on);
+    document.body.classList.remove("bubble-glass");
+    applyHomeBg();
+    applyColorScheme(false);
+    if(on){
+      refreshProfile();
+      var sc = currentTab || "chats";
+      if(sc === "music" || sc === "theme") showExtra(sc);
+      else after(sc);
+      T(decorateChatList);
+    }else{
+      ["chats","contacts","discover","me","music","theme"].forEach(function(k){ document.body.classList.remove("lq-sc-" + k); });
+      if(currentTab === "me"){
+        var ho = $("mainHeaderOuter"); if(ho) ho.style.display = "none";
+      }
+      T(function(){ $("mainHeaderTitle").textContent = currentTab === "chats" ? appThemeName() : ({contacts:"通讯录",discover:"发现"}[currentTab] || appThemeName()); });
+    }
+  }
+
+  /* ---------- 「我的」页（内嵌于 #tabMe，参考 p1） ---------- */
+  function buildMeView(){
+    var tabMe = $("tabMe");
+    var scrollInner = tabMe ? tabMe.querySelector(".wx-scroll-inner") : null;
+    if(!scrollInner || $("lqMeInline")) return;
+
+    var wrap = document.createElement("div");
+    wrap.id = "lqMeInline";
+    wrap.innerHTML =
+      '<div class="lq-me-av" id="lqMeAv"></div>' +
+      '<div class="lq-album" id="lqAlbum"></div>' +
+      '<div class="lq-me-line"></div>' +
+      '<div class="lq-ents">' +
+        '<div class="lq-ent" id="lqEntFav"><span>收藏</span><i></i></div>' +
+        '<div class="lq-ent" id="lqEntMom"><span>朋友圈</span><i></i></div>' +
+        '<div class="lq-ent" id="lqEntSet"><span>设置</span><i></i></div>' +
+      '</div>' +
+      '<div class="lq-card-wrap" id="lqCardWrap">' +
+        '<div class="lq-card-ops" id="lqCardOps"><button type="button" id="lqCardSwap">切换</button></div>' +
+        '<div class="lq-card" id="lqCard"></div>' +
+      '</div>' +
+      '<input type="file" id="lqPhotoFile" accept="image/*" multiple hidden>';
+    scrollInner.appendChild(wrap);
+
+    var delMask = document.createElement("div");
+    delMask.id = "lqDelCardMask";
+    delMask.className = "lq-mask";
+    delMask.innerHTML =
+      '<div class="lq-box"><h4>确认删除吗？</h4>' +
+      '<div class="row"><button type="button" id="lqDelCancel">取消</button><button type="button" class="pri" id="lqDelOk">确认</button></div></div>';
+    document.body.appendChild(delMask);
+    $("lqDelCancel").onclick = function(){ delMask.classList.remove("on"); };
+    delMask.addEventListener("click", function(e){ if(e.target === delMask) delMask.classList.remove("on"); });
+    $("lqDelOk").onclick = function(){
+      delMask.classList.remove("on");
+      cfg().cardDeleted = true;
+      saveDB();
+      $("lqCardOps").classList.remove("on");
+      renderCard(false);
+      refreshPanels();
+    };
+
+    $("lqMeAv").onclick = function(){
+      myProfileBackTarget = "mainView";
+      renderMyProfile();
+      showView("myProfileView", "enter");
+    };
+    $("lqEntFav").onclick = function(){ openFavoritesView("mine", "mainView"); };
+    $("lqEntMom").onclick = function(){ openMomentsProfile("mainView", false); };
+    $("lqEntSet").onclick = function(){ $("meSettingsOpenBtn").click(); };
+    $("lqPhotoFile").onchange = function(){
+      var fs = Array.prototype.slice.call(this.files || []); this.value = "";
+      var left = fs.length; if(!left) return;
+      fs.forEach(function(f){
+        readImg(f, function(d){
+          var p = cfg().photos; if(p.length < 14) p.push(d);
+          if(--left === 0){ saveDB(); renderAlbum(); }
+        }, 900);
+      });
+    };
+    $("lqCardSwap").onclick = function(e){
+      e.stopPropagation();
+      var c = cfg(); c.cardMode = c.cardMode === "p3" ? "p4" : "p3"; c.cardDeleted = false;
+      saveDB(); $("lqCardOps").classList.remove("on"); renderCard(true);
+    };
+
+    /* 名片交互：点击两次弹出「确认删除吗？」；长按在正上方弹出「切换」 */
+    var cardEl = $("lqCard"), opsEl = $("lqCardOps");
+    var lpTimer = null, lpTriggered = false, lpStartX = 0, lpStartY = 0, lastTapAt = 0;
+    function clearLp(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } }
+    cardEl.addEventListener("pointerdown", function(e){
+      if(cfg().cardDeleted) return;
+      lpTriggered = false;
+      lpStartX = e.clientX; lpStartY = e.clientY;
+      clearLp();
+      lpTimer = setTimeout(function(){
+        lpTimer = null;
+        lpTriggered = true;
+        opsEl.classList.add("on");
+      }, 480);
+    });
+    cardEl.addEventListener("pointermove", function(e){
+      if(!lpTimer) return;
+      if(Math.abs(e.clientX - lpStartX) > 10 || Math.abs(e.clientY - lpStartY) > 10) clearLp();
+    });
+    cardEl.addEventListener("pointerup", clearLp);
+    cardEl.addEventListener("pointercancel", clearLp);
+    cardEl.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    cardEl.addEventListener("click", function(e){
+      if(cfg().cardDeleted) return;
+      if(lpTriggered){ lpTriggered = false; lastTapAt = 0; return; }
+      var now = Date.now();
+      if(now - lastTapAt <= 420){
+        lastTapAt = 0;
+        opsEl.classList.remove("on");
+        delMask.classList.add("on");
+      }else{
+        lastTapAt = now;
+      }
+    });
+    document.addEventListener("click", function(e){
+      if(!opsEl.classList.contains("on")) return;
+      if(!opsEl.contains(e.target) && !cardEl.contains(e.target)) opsEl.classList.remove("on");
+    });
+  }
+  function openMe(){
+    switchMainTab("me");
+  }
+  function refreshMeView(){
+    if(!$("lqMeInline")) return;
+    setAv($("lqMeAv"), DB.myAvatar, (DB.myName || "我").charAt(0));
+    renderAlbum(); renderCard(false);
+  }
+  var DEF_TILE_SVG = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-4 4-2.5-2.5L3 19"/></svg>';
+  function renderAlbum(){
+    var box = $("lqAlbum"); if(!box) return;
+    var ph = cfg().photos;
+    box.innerHTML = "";
+    var tr = document.createElement("div"); tr.className = "lq-track flow";
+    function tile(url, idx){
+      var t = document.createElement("div"); t.className = "lq-tile";
+      if(url){
+        t.style.backgroundImage = "url(" + url + ")";
+        t.onclick = function(){
+          if(confirm("删除这张相册图片吗？")){ cfg().photos.splice(idx, 1); saveDB(); renderAlbum(); }
+        };
+      }else{
+        t.classList.add("ph-def");
+        t.innerHTML = DEF_TILE_SVG;
+        t.onclick = function(){ $("lqPhotoFile").click(); };
+      }
+      return t;
+    }
+    var base = [];
+    if(ph.length >= 2){
+      ph.forEach(function(u, i){ base.push({u: u, i: i}); });
+      while(base.length < 5){
+        ph.forEach(function(u, i){ if(base.length < 6) base.push({u: u, i: i}); });
+      }
+    }else{
+      ph.forEach(function(u, i){ base.push({u: u, i: i}); });
+      while(base.length < 5) base.push({u: "", i: -1});
+    }
+    for(var r = 0; r < 2; r++){
+      base.forEach(function(item){ tr.appendChild(tile(item.u, item.i)); });
+    }
+    tr.style.setProperty("--dur", Math.max(22, base.length * 6) + "s");
+    box.appendChild(tr);
+  }
+  function lineHtml(arr, pre){
+    var h = "";
+    for(var i = 0; i < 7; i++) h += '<span class="lq-line" data-f="' + pre + i + '" contenteditable="plaintext-only">' + esc(arr[i] || "") + '</span>';
+    return h;
+  }
+  function renderCard(flip){
+    var c = cfg(), box = $("lqCard"), wrap = $("lqCardWrap"); if(!box) return;
+    box.classList.remove("flip", "c4", "empty");
+    if(c.cardDeleted){
+      if(wrap) wrap.classList.add("hidden");
+      box.innerHTML = "";
+      box.onclick = null;
+      return;
+    }
+    if(wrap) wrap.classList.remove("hidden");
+    box.onclick = null;
+    if(c.cardMode === "p3"){
+      var d = c.card3;
+      box.innerHTML =
+        '<div class="t"><span data-f="title" contenteditable="plaintext-only">' + esc(d.title || "Wanted") + '</span></div>' +
+        '<div class="hd"><span class="d"><span data-f="date" contenteditable="plaintext-only">' + esc(d.date || "Date") + '</span></span>' +
+        '<span class="w"><span data-f="who" contenteditable="plaintext-only">' + esc(d.who || "you") + '</span></span></div>' +
+        lineHtml(d.lines, "l");
+    }else{
+      var e = c.card4;
+      var av = DB.myAvatar ? ' style="background-image:url(' + DB.myAvatar + ')"' : "";
+      box.classList.add("c4");
+      box.innerHTML =
+        '<div class="l"><div class="ph' + (c.avatarBW ? " bw" : "") + '"' + av + '></div><div class="nm"><span data-f="name" contenteditable="plaintext-only">' + esc(e.name || "Name") + '</span></div></div>' +
+        '<div class="r"><div class="t"><span data-f="title" contenteditable="plaintext-only">' + esc(e.title || "Wanted") + '</span></div>' + lineHtml(e.lines, "l") + '</div>';
+    }
+    Array.prototype.forEach.call(box.querySelectorAll("[data-f]"), function(el){
+      el.addEventListener("keydown", function(ev){ if(ev.key === "Enter") ev.preventDefault(); });
+      el.addEventListener("input", function(){
+        var o = c.cardMode === "p3" ? c.card3 : c.card4, f = el.getAttribute("data-f"), t = el.textContent;
+        if(f.charAt(0) === "l" && /^l\d$/.test(f)){ o.lines[+f.charAt(1)] = t; }
+        else o[f] = t;
+        saveDB();
+      });
+    });
+    if(flip){ void box.offsetWidth; box.classList.add("flip"); }
+  }
+
+  /* ---------- 退出确认 ---------- */
+  function buildQuit(){
+    var q = document.createElement("div"); q.id = "lqQuit"; q.className = "lq-mask";
+    q.innerHTML = '<div class="lq-box"><h4>确定要退出吗？</h4><p>聊天数据已保存在本机，不会丢失。</p>' +
+      '<div class="row"><button type="button" id="lqQCancel">取消</button><button type="button" class="pri" id="lqQOk">退出</button></div>' +
+      '<div class="row"><button type="button" id="lqQReload">重启页面</button><button type="button" id="lqQClear">清除缓存</button></div></div>';
+    document.body.appendChild(q);
+    var s = document.createElement("div"); s.id = "lqQuitScreen";
+    s.innerHTML = '<div style="font-size:20px;font-weight:600">已退出</div><div style="font-size:13px;color:var(--lq-sub)">数据已保存在本机</div><button type="button" class="lq-btn" id="lqReenter">重新进入</button>';
+    document.body.appendChild(s);
+    $("lqQCancel").onclick = function(){ q.classList.remove("on"); };
+    q.addEventListener("click", function(e){ if(e.target === q) q.classList.remove("on"); });
+    $("lqQOk").onclick = function(){
+      q.classList.remove("on"); T(saveDB); s.classList.add("on");
+      try{ window.close(); }catch(e){}
+    };
+    $("lqReenter").onclick = function(){ s.classList.remove("on"); };
+    $("lqQReload").onclick = function(){ T(saveDB); location.reload(); };
+    $("lqQClear").onclick = safeClearCache;
+  }
+  function safeClearCache(){
+    T(saveDB);
+    var tasks = [];
+    if(window.caches && caches.keys) tasks.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }));
+    if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations) tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
+    Promise.all(tasks).catch(function(){}).then(function(){
+      location.replace(location.href.split("?")[0].split("#")[0] + "?_t=" + Date.now());
+    });
+  }
+
+  /* ---------- 设置页追加项 ---------- */
+  function addSettingsBits(){
+    var hard = $("sHardReload"); if(!hard || $("sSafeClear")) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn sec"; b.id = "sSafeClear";
+    b.textContent = "清除缓存（保留聊天数据）"; b.onclick = safeClearCache;
+    hard.parentNode.insertBefore(b, hard);
+  }
+
+  /* ---------- 挂钩已有函数 ---------- */
+  var _smt = switchMainTab;
+  switchMainTab = function(t){
+    ["tabMusic","tabTheme"].forEach(function(id){ var e = $(id); if(e) e.classList.remove("active"); });
+    _smt(t);
+    if(isLiquid()){
+      if(t === "me") refreshMeView();
+      after(t);
+    }
+  };
+  var _rwcl = renderWxChatList;
+  renderWxChatList = function(){ _rwcl.apply(this, arguments); T(decorateChatList); };
+  var _rmp = renderMePage;
+  renderMePage = function(){ _rmp.apply(this, arguments); T(refreshProfile); };
+  var _aat = applyAppTheme;
+  applyAppTheme = function(){ _aat.apply(this, arguments); if($("lqRail")) T(function(){ sync(); refreshPanels(); }); };
+  var _sv = showView;
+  showView = function(id, dir){
+    _sv.apply(this, arguments);
+    if(id === "mainView"){
+      setTimeout(function(){ var v = $("myProfileView"); if(v) v.classList.remove("lq-rise"); }, 300);
+    }
+  };
+
+  /* ---------- 启动 ---------- */
+  T(function(){
+    build();
+    addSettingsBits();
+    sync();
+    if(typeof renderWxChatList === "function") renderWxChatList();
+  });
+})();
+
 </script>
 </body>
 </html>
