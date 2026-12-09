@@ -600,6 +600,30 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
   width:100%;height:100%;object-fit:cover;display:block;pointer-events:none
 }
 
+.wx-sticker-slot.sel .wx-sticker-cell-inner{outline:2px solid #07c160;outline-offset:-2px}
+.wx-sticker-slot.sel .wx-sticker-cell-inner::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.wx-sticker-check{
+  position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);z-index:2;
+  display:none;align-items:center;justify-content:center;color:#fff;font-size:13px;line-height:1;pointer-events:none
+}
+.wx-drawer-panel.st-multi .wx-sticker-check{display:flex}
+.wx-sticker-slot.sel .wx-sticker-check{background:#07c160;border-color:#07c160}
+.wx-drawer-panel.st-multi .wx-sticker-slot.is-add{opacity:.3}
+.wx-sticker-subhd .st-sub-btn{color:#07c160;font-size:13px;margin-left:14px;cursor:pointer}
+.wx-sticker-multibar{
+  display:none;flex:none;align-items:center;justify-content:space-around;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid #2a2a2e;background:#191919
+}
+.wx-drawer-panel.st-multi .wx-sticker-multibar{display:flex}
+.wx-sticker-multibar button{
+  border:0;background:#2c2c2e;color:#f2f2f2;border-radius:8px;height:34px;min-width:72px;
+  padding:0 14px;font-size:14px;font-family:inherit;cursor:pointer
+}
+.wx-sticker-multibar button.danger{color:#fa5151}
+.wx-sticker-multibar button:disabled{opacity:.35;cursor:default}
+
 .st-batch-list{
   max-height:48vh;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-right:2px
 }
@@ -2510,6 +2534,9 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
   #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-tabs{border-bottom-color:#e5e5e5}
   #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-tab.active{background:#e5e5ea;color:#111}
   #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-cell-inner{background:#ffffff;border-color:#e5e5ea}
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-multibar{background:#f7f7f7;border-top-color:#e5e5e5}
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-multibar button{background:#ffffff;color:#111}
+  #chatView.theme-wechat:not(.theme-talkmaker) .wx-sticker-multibar button.danger{color:#fa5151}
 
   /* ==================== p3: Talkmaker 日间 ==================== */
   #chatView.theme-talkmaker{
@@ -3199,9 +3226,14 @@ body.app-talkmaker #chatView:not(.theme-wechat):not(.theme-talkmaker){--blue:#0a
         <div class="wx-sticker-tabs" id="wxStickerTabs"></div>
         <div class="wx-sticker-subhd">
           <span id="wxStickerCatTitle">添加的单个表情</span>
-          <span style="font-size:11px;color:#6e6e74">长按表情可删除或移动</span>
+          <span id="wxStickerHint" style="font-size:11px;color:#6e6e74">长按表情可多选，批量删除或移动</span>
         </div>
         <div class="wx-sticker-grid" id="wxStickerGrid"></div>
+        <div class="wx-sticker-multibar" id="wxStickerMultiBar">
+          <button type="button" id="wxStickerMultiRemark">改备注</button>
+          <button type="button" id="wxStickerMultiMove">移动</button>
+          <button type="button" class="danger" id="wxStickerMultiDel">删除</button>
+        </div>
       </div>
 
       <div class="wx-drawer-panel" id="wxTmDrawer">
@@ -9810,6 +9842,7 @@ $("wxActionSheet").onclick = function(e){
 
 function closeWxDrawers(){
   wxActiveDrawer = "";
+  if(typeof exitStickerMulti === "function") exitStickerMulti();
   $("wxStickerDrawer").classList.remove("on");
   $("wxPlusDrawer").classList.remove("on");
   var _tmd = $("wxTmDrawer"); if(_tmd) _tmd.classList.remove("on");
@@ -10088,7 +10121,8 @@ function attachStickerLongPress(slotEl, st){
     timer = setTimeout(function(){
       timer = null;
       longPressed = true;
-      openStickerManageSheet(st);
+      if(!stickerMultiMode) enterStickerMulti(st);
+      else toggleStickerSel(st.id);
     }, 450);
   }
 
@@ -10102,12 +10136,20 @@ function attachStickerLongPress(slotEl, st){
   slotEl.addEventListener("mouseleave", clearT);
   slotEl.addEventListener("contextmenu", function(e){
     e.preventDefault();
-    openStickerManageSheet(st);
+    if(longPressed) return;
+    longPressed = true;
+    clearT();
+    if(!stickerMultiMode) enterStickerMulti(st);
+    else toggleStickerSel(st.id);
   });
 
   slotEl.onclick = function(){
     if(longPressed){
       longPressed = false;
+      return;
+    }
+    if(stickerMultiMode){
+      toggleStickerSel(st.id);
       return;
     }
     if(sending) return;
@@ -10130,12 +10172,13 @@ function renderWxStickers(){
   grid.innerHTML = "";
 
   var addSlot = document.createElement("div");
-  addSlot.className = "wx-sticker-slot";
+  addSlot.className = "wx-sticker-slot is-add";
   var addInner = document.createElement("div");
   addInner.className = "wx-sticker-add-inner";
   addInner.textContent = "+";
   addSlot.appendChild(addInner);
   addSlot.onclick = function(){
+    if(stickerMultiMode) return;
     openWxActionSheet([
       {
         label: "相册导入",
@@ -10165,6 +10208,8 @@ function renderWxStickers(){
     var slot = document.createElement("div");
     slot.className = "wx-sticker-slot";
     slot.title = st.remark || "";
+    slot.setAttribute("data-sid", st.id);
+    if(stickerSelected[st.id]) slot.classList.add("sel");
 
     var inner = document.createElement("div");
     inner.className = "wx-sticker-cell-inner";
@@ -10172,11 +10217,162 @@ function renderWxStickers(){
     im.src = st.url;
     inner.appendChild(im);
     slot.appendChild(inner);
+    var chk = document.createElement("div");
+    chk.className = "wx-sticker-check";
+    chk.textContent = "✓";
+    slot.appendChild(chk);
 
     attachStickerLongPress(slot, st);
     grid.appendChild(slot);
   });
+  updateStickerMultiUI();
 }
+
+/* ===== 表情包多选（长按进入，批量删除 / 移动 / 单个改备注） ===== */
+var stickerMultiMode = false;
+var stickerSelected = {};
+
+function stickerSelCount(){ return Object.keys(stickerSelected).length; }
+
+function enterStickerMulti(st){
+  stickerMultiMode = true;
+  stickerSelected = {};
+  if(st && st.id) stickerSelected[st.id] = true;
+  var g = $("wxStickerGrid");
+  if(g) Array.prototype.forEach.call(g.querySelectorAll(".wx-sticker-slot[data-sid]"), function(el){
+    el.classList.toggle("sel", !!stickerSelected[el.getAttribute("data-sid")]);
+  });
+  updateStickerMultiUI();
+}
+
+function exitStickerMulti(){
+  if(!stickerMultiMode && !stickerSelCount()) return;
+  stickerMultiMode = false;
+  stickerSelected = {};
+  var g = $("wxStickerGrid");
+  if(g) Array.prototype.forEach.call(g.querySelectorAll(".wx-sticker-slot.sel"), function(el){ el.classList.remove("sel"); });
+  updateStickerMultiUI();
+}
+
+function toggleStickerSel(id){
+  if(!id) return;
+  if(stickerSelected[id]) delete stickerSelected[id]; else stickerSelected[id] = true;
+  var g = $("wxStickerGrid");
+  if(g) Array.prototype.forEach.call(g.querySelectorAll(".wx-sticker-slot[data-sid]"), function(el){
+    if(el.getAttribute("data-sid") === id) el.classList.toggle("sel", !!stickerSelected[id]);
+  });
+  updateStickerMultiUI();
+}
+
+function currentCatStickers(){
+  return (DB.stickers || []).filter(function(st){
+    return st && st.url && (st.catId || "default") === activeStickerCatId;
+  });
+}
+
+function updateStickerMultiUI(){
+  var drawer = $("wxStickerDrawer");
+  if(!drawer) return;
+  drawer.classList.toggle("st-multi", !!stickerMultiMode);
+  var hd = document.querySelector("#wxStickerDrawer .wx-sticker-subhd");
+  var hint = $("wxStickerHint");
+  var extra = $("wxStickerMultiHd");
+  if(!stickerMultiMode){
+    if(hint) hint.style.display = "";
+    if(extra) extra.style.display = "none";
+    return;
+  }
+  if(hint) hint.style.display = "none";
+  if(!extra && hd){
+    extra = document.createElement("span");
+    extra.id = "wxStickerMultiHd";
+    extra.style.cssText = "display:flex;align-items:center;font-size:12px";
+    hd.appendChild(extra);
+  }
+  if(extra){
+    extra.style.display = "flex";
+    var n = stickerSelCount();
+    var list = currentCatStickers();
+    var allOn = list.length > 0 && list.every(function(st){ return stickerSelected[st.id]; });
+    extra.innerHTML = "";
+    var cnt = document.createElement("span");
+    cnt.textContent = "已选 " + n + " 个";
+    extra.appendChild(cnt);
+    var b1 = document.createElement("span");
+    b1.className = "st-sub-btn";
+    b1.textContent = allOn ? "取消全选" : "全选";
+    b1.onclick = function(){
+      list.forEach(function(st){ if(allOn) delete stickerSelected[st.id]; else stickerSelected[st.id] = true; });
+      var g = $("wxStickerGrid");
+      if(g) Array.prototype.forEach.call(g.querySelectorAll(".wx-sticker-slot[data-sid]"), function(el){
+        el.classList.toggle("sel", !!stickerSelected[el.getAttribute("data-sid")]);
+      });
+      updateStickerMultiUI();
+    };
+    extra.appendChild(b1);
+    var b2 = document.createElement("span");
+    b2.className = "st-sub-btn";
+    b2.textContent = "完成";
+    b2.onclick = exitStickerMulti;
+    extra.appendChild(b2);
+  }
+  var n2 = stickerSelCount();
+  $("wxStickerMultiMove").disabled = n2 === 0;
+  $("wxStickerMultiDel").disabled = n2 === 0;
+  $("wxStickerMultiRemark").disabled = n2 !== 1;
+}
+
+$("wxStickerMultiDel").onclick = function(){
+  var n = stickerSelCount();
+  if(!n) return;
+  if(!confirm("确定删除选中的 " + n + " 个表情包吗？")) return;
+  DB.stickers = (DB.stickers || []).filter(function(x){ return x && !stickerSelected[x.id]; });
+  saveDB();
+  stickerMultiMode = false;
+  stickerSelected = {};
+  renderWxStickers();
+};
+
+$("wxStickerMultiMove").onclick = function(){
+  var n = stickerSelCount();
+  if(!n) return;
+  var targets = [{id: "default", name: "默认（单个表情）"}].concat(DB.stickerCategories || []);
+  var moveOpts = targets
+    .filter(function(t){ return t.id !== activeStickerCatId; })
+    .map(function(t){
+      return {
+        label: "移至：" + t.name,
+        action: function(){
+          (DB.stickers || []).forEach(function(x){
+            if(x && stickerSelected[x.id]) x.catId = t.id;
+          });
+          saveDB();
+          stickerMultiMode = false;
+          stickerSelected = {};
+          renderWxStickers();
+        }
+      };
+    });
+  if(!moveOpts.length){
+    alert("请先点击标签栏最右边的 + 新建一个表情分类");
+    return;
+  }
+  openWxActionSheet(moveOpts);
+};
+
+$("wxStickerMultiRemark").onclick = function(){
+  var ids = Object.keys(stickerSelected);
+  if(ids.length !== 1) return;
+  var st = (DB.stickers || []).find(function(x){ return x && x.id === ids[0]; });
+  if(!st) return;
+  openTextPrompt("修改表情包备注", st.remark || "", false, "输入新备注", function(v){
+    var nn = (v || "").trim();
+    if(!nn) return;
+    st.remark = nn;
+    saveDB();
+    renderWxStickers();
+  });
+};
 
 function openStickerBatchRemarkModal(items){
   pendingBatchStickers = items;
