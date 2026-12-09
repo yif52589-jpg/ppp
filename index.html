@@ -3449,12 +3449,15 @@ body.ui-liquid #lqMeInline{display:flex;flex-direction:column;flex:1;color:var(-
 .lq-card.c4 .nm{font-size:12px;opacity:.85}
 
 /* ==================== Glass 聊天气泡美化 ==================== */
+#chatView.has-bg,#hisChatDetailView.has-bg{
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
 #chatView.theme-glass{
   --gl-bg:#101012;--gl-hd:#161618;--gl-fg:#f2f2f2;--gl-sub:rgba(255,255,255,.46);
   --gl-bub-bg:rgba(8,8,10,.5);--gl-bub-fg:#f2f2f2;--gl-bub-bd:rgba(255,255,255,.46);
   --gl-line:rgba(255,255,255,.48);--gl-av-bg:#2f2f32;--gl-av-fg:#ddd;
   --gl-in-bg:rgba(255,255,255,.08);
-  background:var(--gl-bg);color:var(--gl-fg)
+  background-color:var(--gl-bg);color:var(--gl-fg)
 }
 @media (prefers-color-scheme: light){
   body:not(.lq-mode-dark) #chatView.theme-glass{
@@ -3613,6 +3616,142 @@ body.lq-mode-dark #chatView.theme-glass{
   font-size:14px;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.12);color:#fff
 }
 .bg-crop-btns button.pri{background:#fff;color:#111;border-color:#fff;font-weight:600}
+
+/* ==================== char 视角（他的软件）同步液态玻璃样式（无听歌） ==================== */
+#lqHisRail,#lqHisRecent,#lqHisPCard,#lqHisMeInline{display:none}
+body.ui-liquid #hisAppMainView .wx-tabbar,
+body.ui-liquid #lqHisRecent,body.ui-liquid #lqHisPCard,
+body.ui-liquid #lqHisRail .lq-slogan{
+  background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2));
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid var(--lq-bd);
+  box-shadow:inset 0 1px 0 var(--lq-hi),inset 0 -1px 0 rgba(0,0,0,.05),var(--lq-sh)
+}
+body.ui-liquid #hisAppMainView.active,
+body.ui-liquid #hisAppMainView.enter-rtl,
+body.ui-liquid #hisAppMainView.exit-ltr{
+  display:grid;grid-template-columns:60px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+  background:
+    radial-gradient(120% 55% at 0% 0%,rgba(140,160,130,.20),transparent 62%),
+    radial-gradient(90% 50% at 100% 100%,rgba(150,150,170,.20),transparent 62%),var(--lq-bg)
+}
+body.ui-liquid #hisAppMainView.lq-has-bg{
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+  --lq-glass:rgba(30,30,33,.36);--lq-glass2:rgba(18,18,20,.22)
+}
+body.ui-liquid.lq-mode-light #hisAppMainView.lq-has-bg{
+  --lq-glass:rgba(255,255,255,.42);--lq-glass2:rgba(255,255,255,.24)
+}
+body.ui-liquid #hisAppMainView.lq-has-bg .wx-chat-row,
+body.ui-liquid #hisAppMainView.lq-has-bg .wx-group,
+body.ui-liquid #hisAppMainView.lq-has-bg .wx-tabbar,
+body.ui-liquid #hisAppMainView.lq-has-bg #lqHisRecent,
+body.ui-liquid #hisAppMainView.lq-has-bg #lqHisPCard,
+body.ui-liquid #hisAppMainView.lq-has-bg #lqHisRail,
+body.ui-liquid #hisAppMainView.lq-has-bg #lqHisRail .lq-slogan,
+body.ui-liquid #hisAppMainView.lq-has-bg .wx-search-input{
+  -webkit-backdrop-filter:blur(10px) saturate(145%);backdrop-filter:blur(10px) saturate(145%)
+}
+body.ui-liquid #lqHisRail{
+  display:flex;grid-column:1;grid-row:1/-1;z-index:6;min-height:0;
+  flex-direction:column;align-items:center;padding:10px 0 10px;gap:0;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  background:linear-gradient(180deg,var(--lq-glass2),transparent);border-right:1px solid var(--lq-bd)
+}
+#lqHisRail::-webkit-scrollbar{display:none}
+#lqHisRail>*{flex-shrink:0}
+#lqHisRail .lq-av{width:46px;height:46px;border-radius:50%;background:#2f2f32 center/cover;flex:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#ddd;font-weight:600;font-size:16px;
+  box-shadow:0 0 0 1.5px var(--lq-bd),var(--lq-sh);transition:transform .45s var(--lq-spring)}
+#lqHisRail .lq-av:active{transform:scale(.88)}
+#lqHisRail .lq-nav{position:relative;margin:10px 0 12px;width:100%;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none}
+#lqHisRail .lq-nbtn{width:100%;height:44px;background:none;border:0;display:flex;align-items:center;justify-content:center;
+  color:var(--lq-sub);cursor:pointer;position:relative;z-index:1;transition:color .2s,transform .4s var(--lq-spring)}
+#lqHisRail .lq-nbtn svg,#lqHisRail .lq-bbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lqHisRail .lq-nbtn.on{color:var(--lq-text)}
+#lqHisRail .lq-nbtn:active,#lqHisRail .lq-bbtn:active{transform:scale(.82)}
+#lqHisRail .lq-rind{position:absolute;left:50%;top:3px;width:38px;height:38px;margin-left:-19px;border-radius:50%;
+  background:var(--lq-ind);box-shadow:inset 0 1px 0 var(--lq-hi);z-index:0;pointer-events:none;
+  transform:translateY(calc(var(--j,0)*44px));transition:transform .55s var(--lq-spring),opacity .2s}
+#lqHisRail .lq-rind.dragging{transition:none}
+#lqHisRail .lq-rind.dragging::before{transform:scale(.9,1.16)}
+#lqHisRail .lq-rind.none{opacity:0}
+#lqHisRail .lq-rind::before{content:"";position:absolute;inset:0;border-radius:50%;transition:transform .2s ease}
+#lqHisRail .lq-rind.go::before{animation:lqSquishY .55s ease}
+#lqHisRail .lq-slogan{margin:auto 0 10px;width:30px;padding:14px 0;border-radius:15px;cursor:default;
+  display:flex;align-items:center;justify-content:center;max-height:146px;overflow:hidden}
+#lqHisRail .lq-slogan span{writing-mode:vertical-rl;font:500 11px ui-monospace,Menlo,Consolas,monospace;
+  letter-spacing:.16em;color:var(--lq-text);white-space:nowrap}
+#lqHisRail .lq-bbtn{width:100%;height:38px;background:none;border:0;color:var(--lq-sub);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:transform .4s var(--lq-spring)}
+
+body.ui-liquid #hisHeaderOuter{grid-column:2;grid-row:1;height:auto;background:transparent;border:0;overflow:visible}
+body.ui-liquid #hisHeaderOuter .wx-header{height:auto;min-height:52px;background:transparent;padding:12px 14px 4px 4px;align-items:center;justify-content:flex-start;gap:4px}
+body.ui-liquid #hisAppHeaderTitle{
+  position:static;transform:none;pointer-events:auto;
+  font:700 28px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-.4px;color:var(--lq-text);padding-left:2px
+}
+body.ui-liquid #hisSearchBtn{display:none}
+body.ui-liquid #hisSearchWrap{grid-column:2;grid-row:2;background:transparent;border:0;padding:4px 14px 8px}
+body.ui-liquid #hisAppMainView.lq-his-sc-chats #hisSearchWrap,
+body.ui-liquid #hisAppMainView.lq-his-sc-contacts #hisSearchWrap{display:block}
+body.ui-liquid #hisAppMainView.lq-his-sc-chats #hisTabChats .wx-scroll-inner{
+  display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;
+  padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))
+}
+body.ui-liquid #hisAppMainView.lq-his-sc-chats #lqHisRecent{
+  display:flex;align-items:center;gap:14px;margin:4px 14px 6px;padding:12px 14px;border-radius:26px;cursor:pointer;flex:none;
+  border-color:var(--lq-hi)
+}
+#lqHisRecent .lq-ra{width:54px;height:54px;border-radius:50%;background:#2f2f32 center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:#ddd;font-size:18px;font-weight:600}
+#lqHisRecent .lq-rt{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--lq-text)}
+#lqHisRecent .lq-rt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lqHisRecentName{font-weight:600;font-size:14.5px}
+#lqHisRecentScene{font-size:12.5px;color:var(--lq-sub)}
+body.ui-liquid #hisAppMainView.lq-his-sc-chats #lqHisPCard{
+  display:flex;position:static;margin:auto 14px 8px;padding:0 10px 0 8px;
+  height:52px;border-radius:26px;align-items:center;gap:10px;cursor:pointer;flex:none
+}
+#lqHisPCard .lq-pav{width:38px;height:38px;border-radius:50%;background:#2f2f32 center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:#ddd;font-size:14px}
+#lqHisPCard .lq-pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--lq-text);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#lqHisPCard .lq-pinfo::-webkit-scrollbar{display:none}
+#lqHisPCard .lq-pinfo div{white-space:nowrap}
+#lqHisPCard .lq-pinfo .n{font-size:13.5px;font-weight:600}
+
+body.ui-liquid #hisAppMainView .wx-tabbar{
+  position:absolute;left:68px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  height:48px;border-radius:24px;padding:0 4px;z-index:7;align-items:center;
+  touch-action:none;user-select:none
+}
+body.ui-liquid #hisAppMainView .wx-tab{height:48px;padding:0;color:var(--lq-sub);position:relative;z-index:1}
+body.ui-liquid #hisAppMainView .wx-tab span:not(.wx-tab-badge){display:none}
+body.ui-liquid #hisAppMainView .wx-tab svg{width:22px;height:22px}
+body.ui-liquid #hisAppMainView .wx-tab.active{color:var(--lq-text)}
+body.ui-liquid #hisAppMainView .wx-tab:active .wx-tab-ico-wrap{transform:scale(.82)}
+body.ui-liquid #hisAppMainView .wx-tab-ico-wrap{transition:transform .4s var(--lq-spring)}
+body.ui-liquid #hisAppMainView .wx-tab.active .wx-tab-ico-wrap{animation:lqPop .5s var(--lq-spring)}
+#hisAppMainView .lq-ind{display:none}
+body.ui-liquid #hisAppMainView .lq-ind{
+  display:block;position:absolute;top:0;bottom:0;left:4px;width:calc((100% - 8px)/4);z-index:0;pointer-events:none;
+  transform:translateX(calc(var(--i,0)*100%));transition:transform .55s var(--lq-spring),opacity .2s
+}
+body.ui-liquid #hisAppMainView .lq-ind.dragging{transition:none}
+body.ui-liquid #hisAppMainView .lq-ind.dragging::before{transform:scale(1.22,.88)}
+body.ui-liquid #hisAppMainView .lq-ind.none{opacity:0}
+body.ui-liquid #hisAppMainView .lq-ind::before{
+  content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
+  background:var(--lq-ind);box-shadow:inset 0 1px 0 var(--lq-hi);transition:transform .2s ease
+}
+body.ui-liquid #hisAppMainView .lq-ind.go::before{animation:lqSquishX .55s ease}
+
+body.ui-liquid #hisTabMe .me-card-wrap,
+body.ui-liquid #hisTabMe .wx-scroll-inner > .wx-group{display:none}
+body.ui-liquid #hisTabMe .wx-scroll-inner{
+  display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;
+  padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))
+}
+body.ui-liquid #lqHisMeInline{display:flex;flex-direction:column;flex:1;color:var(--lq-text)}
 
 </style>
 </head>
@@ -22780,6 +22919,254 @@ window.addEventListener("pagehide", function(){
     });
   }
 
+  /* ---------- char 视角（他的软件）液态玻璃同步（无听歌） ---------- */
+  var HIS_NAV_IDX = {contacts: 0, chats: 1, discover: 2};
+  var HIS_PILL_IDX = {chats: 0, contacts: 1, discover: 2, me: 3};
+  var HIS_DISCOVER_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><polygon points="15.2 8.8 13.3 13.3 8.8 15.2 10.7 10.7 15.2 8.8" fill="currentColor" stroke="none"/></svg>';
+
+  function buildHisLiquid(){
+    var hv = $("hisAppMainView"); if(!hv || $("lqHisRail")) return;
+
+    var rail = document.createElement("aside");
+    rail.id = "lqHisRail";
+    rail.innerHTML =
+      '<div class="lq-av" id="lqHisRailAv"></div>' +
+      '<div class="lq-nav" id="lqHisNav"><div class="lq-rind none" id="lqHisRind"></div>' +
+        '<button type="button" class="lq-nbtn" data-his-sc="contacts" aria-label="通讯录">' + ICON.contacts + '</button>' +
+        '<button type="button" class="lq-nbtn" data-his-sc="chats" aria-label="聊天列表">' + ICON.chats + '</button>' +
+        '<button type="button" class="lq-nbtn" data-his-sc="discover" aria-label="发现">' + HIS_DISCOVER_SVG + '</button>' +
+      '</div>' +
+      '<div class="lq-slogan"><span id="lqHisSloganTx"></span></div>' +
+      '<button type="button" class="lq-bbtn" id="lqHisRailSet" aria-label="设置">' + ICON.gear + '</button>' +
+      '<button type="button" class="lq-bbtn" id="lqHisRailBack" aria-label="返回">' + ICON.power + '</button>';
+    hv.insertBefore(rail, hv.firstChild);
+
+    var tb = hv.querySelector(".wx-tabbar");
+    if(tb){
+      var ind = document.createElement("div"); ind.className = "lq-ind"; ind.id = "lqHisInd";
+      tb.insertBefore(ind, tb.firstChild);
+    }
+
+    var chatsTab = $("hisTabChats");
+    var chatsInner = chatsTab ? chatsTab.querySelector(".wx-scroll-inner") : null;
+    if(chatsInner){
+      var rc = document.createElement("div"); rc.id = "lqHisRecent";
+      rc.innerHTML = '<div class="lq-ra" id="lqHisRecentAv"></div><div class="lq-rt"><div id="lqHisRecentName">最近：</div><div id="lqHisRecentScene">当前界面：聊天列表</div></div>';
+      chatsInner.insertBefore(rc, chatsInner.firstChild);
+      var hr = document.createElement("div"); hr.className = "lq-hr lq-only";
+      chatsInner.insertBefore(hr, $("hisChatList"));
+
+      var pc = document.createElement("div"); pc.id = "lqHisPCard";
+      pc.innerHTML = '<div class="lq-pav" id="lqHisPAv"></div><div class="lq-pinfo"><div class="n" id="lqHisPName"></div><div id="lqHisPId"></div></div>' +
+        '<button type="button" class="lq-dn-sw" id="lqHisThemeSwitch" aria-label="日夜间切换"><span class="lq-dn-knob">' + ICON.sun + ICON.moon + '</span></button>';
+      chatsInner.appendChild(pc);
+    }
+
+    var meTab = $("hisTabMe");
+    var meInner = meTab ? meTab.querySelector(".wx-scroll-inner") : null;
+    if(meInner){
+      var hm = document.createElement("div"); hm.id = "lqHisMeInline";
+      hm.innerHTML =
+        '<div class="lq-me-av" id="lqHisMeAv"></div>' +
+        '<div class="lq-album" id="lqHisAlbum"></div>' +
+        '<div class="lq-me-line"></div>' +
+        '<div class="lq-ents">' +
+          '<div class="lq-ent" id="lqHisEntFav"><span>收藏</span><i></i></div>' +
+          '<div class="lq-ent" id="lqHisEntMom"><span>朋友圈</span><i></i></div>' +
+          '<div class="lq-ent" id="lqHisEntSet"><span>设置</span><i></i></div>' +
+        '</div>' +
+        '<div class="lq-card-wrap" id="lqHisCardWrap">' +
+          '<div class="lq-card c4" id="lqHisCard"></div>' +
+        '</div>';
+      meInner.appendChild(hm);
+    }
+
+    Array.prototype.forEach.call(rail.querySelectorAll(".lq-nbtn"), function(b){
+      b.onclick = function(){ switchHisSubTab(b.getAttribute("data-his-sc")); };
+    });
+    $("lqHisRailAv").onclick = function(){ switchHisSubTab("me"); };
+    $("lqHisRailSet").onclick = function(){ if($("hisMeSettingsOpenBtn")) $("hisMeSettingsOpenBtn").click(); };
+    $("lqHisRailBack").onclick = function(){ if($("backFromHisMainBtn")) $("backFromHisMainBtn").click(); };
+    if($("lqHisPCard")) $("lqHisPCard").onclick = function(){ if($("hisMeProfileBtn")) $("hisMeProfileBtn").click(); };
+    if($("lqHisMeAv")) $("lqHisMeAv").onclick = function(){ if($("hisMeProfileBtn")) $("hisMeProfileBtn").click(); };
+    if($("lqHisEntFav")) $("lqHisEntFav").onclick = function(){ if($("hisMeFavBtn")) $("hisMeFavBtn").click(); };
+    if($("lqHisEntMom")) $("lqHisEntMom").onclick = function(){ if($("hisMeMomentsBtn")) $("hisMeMomentsBtn").click(); };
+    if($("lqHisEntSet")) $("lqHisEntSet").onclick = function(){ if($("hisMeSettingsOpenBtn")) $("hisMeSettingsOpenBtn").click(); };
+    if($("lqHisRecent")) $("lqHisRecent").onclick = function(){
+      var firstRow = $("hisChatList") ? $("hisChatList").querySelector(".wx-chat-row") : null;
+      if(firstRow) firstRow.click();
+    };
+    if($("lqHisThemeSwitch")){
+      $("lqHisThemeSwitch").onclick = function(e){
+        e.stopPropagation();
+        cfg().colorScheme = isEffectiveDark() ? "light" : "dark";
+        saveDB();
+        applyColorScheme(true);
+        syncHisThemeSwitch(true);
+      };
+    }
+
+    /* 底部横向滑动切换 */
+    if(tb && $("lqHisInd")){
+      var hisTabs = ["chats","contacts","discover","me"], hInd = $("lqHisInd");
+      var ha = false, hd = false, hsx = 0, hli = 0, hsup = 0;
+      function hPos(cx){
+        var r = tb.getBoundingClientRect();
+        var raw = ((cx - r.left - 4) / Math.max(1, r.width - 8)) * 4 - 0.5;
+        return Math.max(0, Math.min(3, raw));
+      }
+      tb.addEventListener("pointerdown", function(e){
+        if(!isLiquid() || (e.pointerType === "mouse" && e.button !== 0)) return;
+        ha = true; hd = false; hsx = e.clientX; hli = Math.round(hPos(e.clientX));
+        if(tb.setPointerCapture){ try{ tb.setPointerCapture(e.pointerId); }catch(err){} }
+      });
+      tb.addEventListener("pointermove", function(e){
+        if(!ha || !isLiquid()) return;
+        if(!hd && Math.abs(e.clientX - hsx) > 6){ hd = true; hInd.classList.remove("none","go"); hInd.classList.add("dragging"); }
+        if(!hd) return;
+        var v = hPos(e.clientX); hInd.style.setProperty("--i", v.toFixed(3));
+        var idx = Math.round(v);
+        if(idx !== hli){
+          hli = idx;
+          var els = tb.querySelectorAll(".wx-tab");
+          for(var i = 0; i < els.length; i++) els[i].classList.toggle("active", i === idx);
+        }
+      });
+      function hEnd(e){
+        if(!ha) return; ha = false;
+        if(!hd) return; hd = false; hInd.classList.remove("dragging");
+        var idx = Math.round(hPos(e.clientX)); hInd.style.setProperty("--i", idx);
+        hsup = Date.now() + 260; switchHisSubTab(hisTabs[idx]);
+      }
+      tb.addEventListener("pointerup", hEnd);
+      tb.addEventListener("pointercancel", hEnd);
+      tb.addEventListener("click", function(e){ if(Date.now() < hsup){ e.preventDefault(); e.stopPropagation(); } }, true);
+    }
+
+    /* 左侧纵向滑动切换 */
+    var hNav = $("lqHisNav"), hRind = $("lqHisRind");
+    if(hNav && hRind){
+      var hScs = ["contacts","chats","discover"];
+      var na = false, nd = false, nsy = 0, nli = 0, nsup = 0;
+      function nPos(cy){
+        var r = hNav.getBoundingClientRect();
+        var raw = ((cy - r.top) / Math.max(1, r.height)) * 3 - 0.5;
+        return Math.max(0, Math.min(2, raw));
+      }
+      hNav.addEventListener("pointerdown", function(e){
+        if(!isLiquid() || (e.pointerType === "mouse" && e.button !== 0)) return;
+        na = true; nd = false; nsy = e.clientY; nli = Math.round(nPos(e.clientY));
+        if(hNav.setPointerCapture){ try{ hNav.setPointerCapture(e.pointerId); }catch(err){} }
+      });
+      hNav.addEventListener("pointermove", function(e){
+        if(!na || !isLiquid()) return;
+        if(!nd && Math.abs(e.clientY - nsy) > 6){ nd = true; hRind.classList.remove("none","go"); hRind.classList.add("dragging"); }
+        if(!nd) return;
+        var v = nPos(e.clientY); hRind.style.setProperty("--j", v.toFixed(3));
+        var idx = Math.round(v);
+        if(idx !== nli){
+          nli = idx;
+          var btns = hNav.querySelectorAll(".lq-nbtn");
+          for(var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", i === idx);
+        }
+      });
+      function nEnd(e){
+        if(!na) return; na = false;
+        if(!nd) return; nd = false; hRind.classList.remove("dragging");
+        var idx = Math.round(nPos(e.clientY)); hRind.style.setProperty("--j", idx);
+        nsup = Date.now() + 260; switchHisSubTab(hScs[idx]);
+      }
+      hNav.addEventListener("pointerup", nEnd);
+      hNav.addEventListener("pointercancel", nEnd);
+      hNav.addEventListener("click", function(e){ if(Date.now() < nsup){ e.preventDefault(); e.stopPropagation(); } }, true);
+    }
+  }
+
+  function syncHisThemeSwitch(animate){
+    var sw = $("lqHisThemeSwitch"); if(!sw) return;
+    var dark = isEffectiveDark();
+    sw.classList.toggle("is-dark", dark);
+    sw.setAttribute("aria-pressed", dark ? "true" : "false");
+    if(animate){ sw.classList.remove("anim"); void sw.offsetWidth; sw.classList.add("anim"); }
+  }
+  function syncHisHomeBg(){
+    var hv = $("hisAppMainView"); if(!hv) return;
+    var bg = isLiquid() ? (cfg().homeBg || "") : "";
+    if(bg){ hv.classList.add("lq-has-bg"); hv.style.backgroundImage = "url(" + bg + ")"; }
+    else { hv.classList.remove("lq-has-bg"); hv.style.backgroundImage = ""; }
+  }
+  function refreshHisLiquid(chat){
+    var c = chat || (typeof viewingHisChatId !== "undefined" && DB.chats ? DB.chats.find(function(x){ return x.id === viewingHisChatId; }) : null);
+    if(!c || !$("lqHisRail")) return;
+    var nm = c.name || c.title || "对方";
+    var ch = nm.charAt(0);
+    setAv($("lqHisRailAv"), c.avatar, ch);
+    setAv($("lqHisPAv"), c.avatar, ch);
+    setAv($("lqHisMeAv"), c.avatar, ch);
+    if($("lqHisPName")) $("lqHisPName").textContent = nm;
+    if($("lqHisPId")) $("lqHisPId").textContent = "iD: " + (c.charId || "未设置");
+    if($("lqHisSloganTx")) $("lqHisSloganTx").textContent = cfg().slogan;
+    syncHisThemeSwitch(false);
+    syncHisHomeBg();
+
+    /* 最近聊天（取他的列表第一项） */
+    var firstRow = $("hisChatList") ? $("hisChatList").querySelector(".wx-chat-row") : null;
+    var rName = firstRow && firstRow.querySelector(".wx-chat-name") ? firstRow.querySelector(".wx-chat-name").textContent : (DB.myName || "用户");
+    var rAvEl = firstRow ? firstRow.querySelector(".wx-av") : null;
+    var rBg = rAvEl && rAvEl.style.backgroundImage && rAvEl.style.backgroundImage !== "none" ? rAvEl.style.backgroundImage.replace(/^url\(["']?/, "").replace(/["']?\)$/, "") : "";
+    if($("lqHisRecentName")) $("lqHisRecentName").textContent = "最近：" + rName;
+    setAv($("lqHisRecentAv"), rBg, rName.charAt(0));
+
+    /* 他的滚动灰色相册 */
+    var alb = $("lqHisAlbum");
+    if(alb && !alb.firstChild){
+      var tr = document.createElement("div"); tr.className = "lq-track flow";
+      for(var r = 0; r < 10; r++){
+        var t = document.createElement("div"); t.className = "lq-tile ph-def";
+        t.innerHTML = DEF_TILE_SVG;
+        tr.appendChild(t);
+      }
+      tr.style.setProperty("--dur", "28s");
+      alb.appendChild(tr);
+    }
+
+    /* 他的名片 */
+    var hc = $("lqHisCard");
+    if(hc){
+      var avSt = c.avatar ? ' style="background-image:url(' + c.avatar + ')"' : "";
+      var lines = "";
+      for(var i = 0; i < 7; i++) lines += '<span class="lq-line"></span>';
+      hc.innerHTML =
+        '<div class="l"><div class="ph' + (cfg().avatarBW ? " bw" : "") + '"' + avSt + '></div><div class="nm">' + esc(nm) + '</div></div>' +
+        '<div class="r"><div class="t">Wanted</div>' + lines + '</div>';
+    }
+  }
+  function syncHisAfter(tabName){
+    var hv = $("hisAppMainView"); if(!hv || !isLiquid()) return;
+    ["chats","contacts","discover","me"].forEach(function(k){ hv.classList.toggle("lq-his-sc-" + k, k === tabName); });
+    if(tabName === "me"){
+      var ho = $("hisHeaderOuter"); if(ho) ho.style.display = "block";
+    }
+    var ht = $("hisAppHeaderTitle");
+    if(ht){
+      ht.textContent = (tabName === "chats" || tabName === "me") ? (cfg().chatTitle || "WeChat") : ({contacts:"通讯录",discover:"发现"}[tabName] || "WeChat");
+    }
+    var rv = HIS_NAV_IDX[tabName], rind = $("lqHisRind");
+    if(rind){
+      if(rv == null) rind.classList.add("none");
+      else { rind.classList.remove("none"); rind.style.setProperty("--j", rv); rind.classList.remove("go"); void rind.offsetWidth; rind.classList.add("go"); }
+    }
+    Array.prototype.forEach.call(hv.querySelectorAll("#lqHisNav .lq-nbtn"), function(x){
+      x.classList.toggle("on", x.getAttribute("data-his-sc") === tabName);
+    });
+    var pv = HIS_PILL_IDX[tabName], ind = $("lqHisInd");
+    if(ind){
+      if(pv == null) ind.classList.add("none");
+      else { ind.classList.remove("none"); ind.style.setProperty("--i", pv); ind.classList.remove("go"); void ind.offsetWidth; ind.classList.add("go"); }
+    }
+    var rs = $("lqHisRecentScene"); if(rs) rs.textContent = "当前界面：" + (SC_NAME[tabName] || "聊天列表");
+  }
+
   /* ---------- 设置页追加项 ---------- */
   function addSettingsBits(){
     var hard = $("sHardReload"); if(!hard || $("sSafeClear")) return;
@@ -22803,18 +23190,29 @@ window.addEventListener("pagehide", function(){
   var _rmp = renderMePage;
   renderMePage = function(){ _rmp.apply(this, arguments); T(refreshProfile); };
   var _aat = applyAppTheme;
-  applyAppTheme = function(){ _aat.apply(this, arguments); if($("lqRail")) T(function(){ sync(); refreshPanels(); }); };
+  applyAppTheme = function(){ _aat.apply(this, arguments); if($("lqRail")) T(function(){ sync(); refreshPanels(); syncHisHomeBg(); syncHisThemeSwitch(false); }); };
+  if(typeof switchHisSubTab === "function"){
+    var _shst = switchHisSubTab;
+    switchHisSubTab = function(t){ _shst.apply(this, arguments); T(function(){ syncHisAfter(t); refreshHisLiquid(); }); };
+  }
+  if(typeof renderHisAppMainContent === "function"){
+    var _rham = renderHisAppMainContent;
+    renderHisAppMainContent = function(c){ _rham.apply(this, arguments); T(function(){ refreshHisLiquid(c); syncHisAfter(activeHisTab || "chats"); }); };
+  }
   var _sv = showView;
   showView = function(id, dir){
     _sv.apply(this, arguments);
     if(id === "mainView"){
       setTimeout(function(){ var v = $("myProfileView"); if(v) v.classList.remove("lq-rise"); }, 300);
+    }else if(id === "hisAppMainView"){
+      T(function(){ refreshHisLiquid(); syncHisAfter(activeHisTab || "chats"); });
     }
   };
 
   /* ---------- 启动 ---------- */
   T(function(){
     build();
+    buildHisLiquid();
     addSettingsBits();
     sync();
     if(typeof renderWxChatList === "function") renderWxChatList();
