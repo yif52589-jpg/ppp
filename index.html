@@ -3756,6 +3756,21 @@ body.ui-liquid #lqHisMeInline{display:flex;flex-direction:column;flex:1;color:va
 </style>
 </head>
 <body>
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem("lq-ui-theme");
+    if(!t){
+      var raw = localStorage.getItem("phone-chat-v8");
+      if(raw && raw.indexOf('"uiTheme":"liquid"') !== -1) t = "liquid";
+    }
+    if(t === "liquid") document.body.classList.add("ui-liquid", "lq-sc-chats");
+    var cs = localStorage.getItem("lq-color-scheme");
+    if(cs === "light") document.body.classList.add("lq-mode-light");
+    else if(cs === "dark") document.body.classList.add("lq-mode-dark");
+  }catch(e){}
+})();
+</script>
 <div id="app">
 
   <!-- 顶部应用内提示横幅 -->
@@ -17521,8 +17536,22 @@ $("gsSaveBtn").onclick = function(){
 $("sExport").onclick = function(){
   collectGlobalPanelToDB();
   if(typeof ensureMusicDefaults === "function") ensureMusicDefaults();
+  var hisPhones = {};
+  (DB.chats || []).forEach(function(c){
+    if(c && c.hisAppData && typeof c.hisAppData === "object"){
+      hisPhones[c.id] = {
+        chatId: c.id,
+        name: c.name || c.title || "对方",
+        charId: c.charId || "",
+        hisAppData: JSON.parse(JSON.stringify(c.hisAppData))
+      };
+    }
+  });
   var exportData = Object.assign({}, DB, {
-    musicData: DB.musicData ? JSON.parse(JSON.stringify(DB.musicData)) : {}
+    chats: Array.isArray(DB.chats) ? JSON.parse(JSON.stringify(DB.chats)) : [],
+    hisPhones: hisPhones,
+    musicData: DB.musicData ? JSON.parse(JSON.stringify(DB.musicData)) : {},
+    lq: DB.lq ? JSON.parse(JSON.stringify(DB.lq)) : {}
   });
   var backup = {
     app: "phone-chat-backup",
@@ -17545,7 +17574,7 @@ $("sExport").onclick = function(){
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url);}, 1500);
-    if(typeof showMiniToast === "function") showMiniToast("已导出资料备份（含音乐数据）");
+    if(typeof showMiniToast === "function") showMiniToast("已导出资料备份（含 char 手机与音乐数据）");
   }catch(e){}
 };
 
@@ -17554,6 +17583,7 @@ function applyPartialImport(payload){
   var globalKeys = [
     "myName", "myId", "myGender", "myRegion", "mySignature", "myPatSuffix", "myAvatar", "momentsCover", "momentsVisibility", "momentsVisibilitySetByUser", "momentsAllowLikeView", "momentsPosts", "userPersonas", "favorites", "stickers", "stickerCategories",
     "notifyEnabled", "notifyPrompt", "notifySoundUrl",
+    "uiTheme", "appTheme",
     "apiUrl", "apiKey", "apiModel", "models",
     "api2Url", "api2Key", "api2Model", "api2Models",
     "visionEnabled", "visionMode", "visionApiFormat", "visionApiUrl", "visionApiKey", "visionApiModel", "visionModels", "visionPrompt", "visionMaxImages",
@@ -17571,6 +17601,10 @@ function applyPartialImport(payload){
       hasAnyGlobal = true;
     }
   });
+  if(payload.lq && typeof payload.lq === "object"){
+    DB.lq = Object.assign({}, DB.lq || {}, JSON.parse(JSON.stringify(payload.lq)));
+    hasAnyGlobal = true;
+  }
   if(hasAnyGlobal) updatedSections.push("设置/人设");
 
   if(payload.musicData && typeof payload.musicData === "object"){
@@ -17580,6 +17614,7 @@ function applyPartialImport(payload){
     updatedSections.push("音乐数据");
   }
 
+  var importedHisCount = 0;
   if(Array.isArray(payload.chats) && payload.chats.length){
     var totalImportedMsgs = 0;
     payload.chats.forEach(function(c){
@@ -17595,15 +17630,27 @@ function applyPartialImport(payload){
         if(typeof c.title === "string" && c.title.trim()) existing.title = c.title.trim();
         if(typeof c.name === "string" && c.name.trim()) existing.name = c.name.trim();
         if(typeof c.avatar === "string" && c.avatar.trim()) existing.avatar = c.avatar;
+        if(typeof c.bgImg === "string") existing.bgImg = c.bgImg;
+        if(typeof c.theme === "string" && c.theme.trim()) existing.theme = c.theme.trim();
+        if(typeof c.charId === "string") existing.charId = c.charId;
+        if(typeof c.charPatSuffix === "string") existing.charPatSuffix = c.charPatSuffix;
         if(typeof c.charPersona === "string" && c.charPersona.trim()) existing.charPersona = c.charPersona;
+        if(typeof c.cotPrompt === "string") existing.cotPrompt = c.cotPrompt;
+        if(typeof c.showCot === "boolean") existing.showCot = c.showCot;
+        if(Array.isArray(c.extraReqs)) existing.extraReqs = JSON.parse(JSON.stringify(c.extraReqs));
         if(typeof c.worldView === "string" && c.worldView.trim()) existing.worldView = c.worldView;
         if(typeof c.summary === "string" && c.summary.trim()) existing.summary = c.summary;
         if(typeof c.roundCount === "number") existing.roundCount = c.roundCount;
+        if(c.hisAppData && typeof c.hisAppData === "object"){
+          existing.hisAppData = JSON.parse(JSON.stringify(c.hisAppData));
+          importedHisCount++;
+        }
         totalImportedMsgs += existing.msgs.length;
       }else{
-        var clone = Object.assign(makeChat(c.title || "导入聊天", c.name || "对方"), c);
+        var clone = Object.assign(makeChat(c.title || "导入聊天", c.name || "对方"), JSON.parse(JSON.stringify(c)));
         clone.id = c.id || ("c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
         clone.hiddenInList = false;
+        if(clone.hisAppData && typeof clone.hisAppData === "object") importedHisCount++;
         DB.chats.push(clone);
         totalImportedMsgs += clone.msgs.length;
       }
@@ -17613,6 +17660,21 @@ function applyPartialImport(payload){
     }
     updatedSections.push("聊天记录（" + totalImportedMsgs + " 条）");
   }
+
+  if(payload.hisPhones && typeof payload.hisPhones === "object"){
+    Object.keys(payload.hisPhones).forEach(function(cid){
+      var entry = payload.hisPhones[cid];
+      if(!entry || !entry.hisAppData || typeof entry.hisAppData !== "object") return;
+      var target = DB.chats.find(function(x){
+        return x && ((x.id && x.id === cid) || (entry.name && (x.name === entry.name || x.title === entry.name)));
+      });
+      if(target && !target.hisAppData){
+        target.hisAppData = JSON.parse(JSON.stringify(entry.hisAppData));
+        importedHisCount++;
+      }
+    });
+  }
+  if(importedHisCount) updatedSections.push("char 手机资料（" + importedHisCount + " 份）");
 
   ensureSumDefaults();
   return updatedSections;
@@ -17638,6 +17700,7 @@ $("importFile").onchange = function(){
       if(!sections.length) return;
 
       saveDB();
+      if(typeof applyAppTheme === "function") applyAppTheme();
       syncGlobalPanelFromDB();
       renderWxChatList();
       renderWxContacts();
@@ -22141,7 +22204,12 @@ window.addEventListener("pagehide", function(){
     if(c.colorScheme !== "light" && c.colorScheme !== "dark") c.colorScheme = "auto";
     return c;
   }
-  function isLiquid(){ return DB.uiTheme === "liquid"; }
+  function isLiquid(){
+    if(DB.uiTheme === "liquid") return true;
+    if(DB.uiTheme === "native") return false;
+    try{ if(localStorage.getItem("lq-ui-theme") === "liquid"){ DB.uiTheme = "liquid"; return true; } }catch(e){}
+    return false;
+  }
   function mv(){ return $("mainView"); }
   function isEffectiveDark(){
     var s = cfg().colorScheme;
@@ -22151,6 +22219,7 @@ window.addEventListener("pagehide", function(){
   }
   function applyColorScheme(animate){
     var s = cfg().colorScheme;
+    try{ localStorage.setItem("lq-color-scheme", s || "auto"); }catch(e){}
     document.body.classList.toggle("lq-mode-light", s === "light");
     document.body.classList.toggle("lq-mode-dark", s === "dark");
     var dark = isEffectiveDark();
@@ -22678,6 +22747,7 @@ window.addEventListener("pagehide", function(){
   function sync(){
     cfg();
     var on = isLiquid();
+    try{ localStorage.setItem("lq-ui-theme", on ? "liquid" : "native"); }catch(e){}
     document.body.classList.toggle("ui-liquid", on);
     document.body.classList.remove("bubble-glass");
     applyHomeBg();
