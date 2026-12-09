@@ -3131,34 +3131,44 @@ body.ui-liquid .info-members-box{
   border:1px solid var(--lq-bd);
   box-shadow:inset 0 1px 0 var(--lq-hi),inset 0 -1px 0 rgba(0,0,0,.05),var(--lq-sh)
 }
-/* 设置自定义主页背景后，液态玻璃区域采用约 40% 轻透模糊效果 */
-body.ui-liquid #mainView.lq-has-bg{
-  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+/* 设置自定义主页背景后，液态玻璃区域采用约 40% 轻透模糊效果，首帧即生效无闪烁 */
+body.ui-liquid.lq-has-bg{
   --lq-glass:rgba(30,30,33,.36);--lq-glass2:rgba(18,18,20,.22)
 }
 @media (prefers-color-scheme: light){
-  body.ui-liquid:not(.lq-mode-dark) #mainView.lq-has-bg{
+  body.ui-liquid.lq-has-bg:not(.lq-mode-dark){
     --lq-glass:rgba(255,255,255,.42);--lq-glass2:rgba(255,255,255,.24)
   }
 }
-body.ui-liquid.lq-mode-light #mainView.lq-has-bg{
+body.ui-liquid.lq-has-bg.lq-mode-light{
   --lq-glass:rgba(255,255,255,.42);--lq-glass2:rgba(255,255,255,.24)
 }
-body.ui-liquid.lq-mode-dark #mainView.lq-has-bg{
+body.ui-liquid.lq-has-bg.lq-mode-dark{
   --lq-glass:rgba(30,30,33,.36);--lq-glass2:rgba(18,18,20,.22)
 }
-body.ui-liquid #mainView.lq-has-bg .wx-chat-row,
-body.ui-liquid #mainView.lq-has-bg .wx-group,
-body.ui-liquid #mainView.lq-has-bg .wx-fav-pin-bar,
-body.ui-liquid #mainView.lq-has-bg .wx-tabbar,
-body.ui-liquid #mainView.lq-has-bg #lqRecent,
-body.ui-liquid #mainView.lq-has-bg #lqPCard,
-body.ui-liquid #mainView.lq-has-bg #lqRail,
-body.ui-liquid #mainView.lq-has-bg #lqRail .lq-slogan,
-body.ui-liquid #mainView.lq-has-bg .lq-music,
-body.ui-liquid #mainView.lq-has-bg .lq-tp-opt,
-body.ui-liquid #mainView.lq-has-bg .wx-search-input{
-  -webkit-backdrop-filter:blur(10px) saturate(145%);backdrop-filter:blur(10px) saturate(145%)
+body.ui-liquid.lq-has-bg #mainView,
+body.ui-liquid.lq-has-bg #hisAppMainView{
+  background-image:var(--lq-home-bg-url)!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+body.ui-liquid.lq-has-bg .wx-chat-row,
+body.ui-liquid.lq-has-bg .wx-group,
+body.ui-liquid.lq-has-bg .wx-fav-pin-bar,
+body.ui-liquid.lq-has-bg #mainView .wx-tabbar,
+body.ui-liquid.lq-has-bg #hisAppMainView .wx-tabbar,
+body.ui-liquid.lq-has-bg #lqRecent,
+body.ui-liquid.lq-has-bg #lqHisRecent,
+body.ui-liquid.lq-has-bg #lqPCard,
+body.ui-liquid.lq-has-bg #lqHisPCard,
+body.ui-liquid.lq-has-bg #lqRail,
+body.ui-liquid.lq-has-bg #lqHisRail,
+body.ui-liquid.lq-has-bg #lqRail .lq-slogan,
+body.ui-liquid.lq-has-bg #lqHisRail .lq-slogan,
+body.ui-liquid.lq-has-bg .lq-music,
+body.ui-liquid.lq-has-bg .lq-tp-opt,
+body.ui-liquid.lq-has-bg .wx-search-input{
+  -webkit-backdrop-filter:blur(10px) saturate(145%);backdrop-filter:blur(10px) saturate(145%);
+  transform:translateZ(0)
 }
 
 #lqRail,#lqRecent,#lqPCard,.lq-only{display:none}
@@ -3447,6 +3457,25 @@ body.ui-liquid #lqMeInline{display:flex;flex-direction:column;flex:1;color:var(-
 .lq-card.c4 .r{flex:1;min-width:0}
 .lq-card.c4 .t{margin-bottom:8px}
 .lq-card.c4 .nm{font-size:12px;opacity:.85}
+/* 设置自定义主页背景后，名片底图采用水平运动模糊而非纯黑或高斯模糊 */
+body.ui-liquid.lq-has-bg .lq-card{
+  background:transparent;overflow:hidden
+}
+body.ui-liquid.lq-has-bg .lq-card::before{
+  content:"";position:absolute;inset:-28px;z-index:0;pointer-events:none;
+  background-image:var(--lq-home-bg-url);background-size:cover;background-position:center;
+  filter:url(#lqMotionBlur);transform:translateZ(0)
+}
+body.ui-liquid.lq-has-bg .lq-card::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:rgba(10,10,12,.26)
+}
+@media (prefers-color-scheme: light){
+  body.ui-liquid.lq-has-bg:not(.lq-mode-dark) .lq-card::after{background:rgba(255,255,255,.30)}
+}
+body.ui-liquid.lq-has-bg.lq-mode-light .lq-card::after{background:rgba(255,255,255,.30)}
+body.ui-liquid.lq-has-bg.lq-mode-dark .lq-card::after{background:rgba(10,10,12,.26)}
+body.ui-liquid.lq-has-bg .lq-card>*{position:relative;z-index:1}
 
 /* ==================== Glass 聊天气泡美化 ==================== */
 #chatView.has-bg,#hisChatDetailView.has-bg{
@@ -3756,6 +3785,13 @@ body.ui-liquid #lqHisMeInline{display:flex;flex-direction:column;flex:1;color:va
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true">
+  <defs>
+    <filter id="lqMotionBlur" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="18 0.5" edgeMode="duplicate"/>
+    </filter>
+  </defs>
+</svg>
 <script>
 (function(){
   try{
@@ -3764,7 +3800,14 @@ body.ui-liquid #lqHisMeInline{display:flex;flex-direction:column;flex:1;color:va
       var raw = localStorage.getItem("phone-chat-v8");
       if(raw && raw.indexOf('"uiTheme":"liquid"') !== -1) t = "liquid";
     }
-    if(t === "liquid") document.body.classList.add("ui-liquid", "lq-sc-chats");
+    if(t === "liquid"){
+      document.body.classList.add("ui-liquid", "lq-sc-chats");
+      var hbg = localStorage.getItem("lq-home-bg");
+      if(hbg){
+        document.documentElement.style.setProperty("--lq-home-bg-url", "url(" + hbg + ")");
+        document.body.classList.add("lq-has-bg");
+      }
+    }
     var cs = localStorage.getItem("lq-color-scheme");
     if(cs === "light") document.body.classList.add("lq-mode-light");
     else if(cs === "dark") document.body.classList.add("lq-mode-dark");
@@ -22299,10 +22342,15 @@ window.addEventListener("pagehide", function(){
       if(!f) return;
       readImg(f, function(d){
         cfg().homeBg = d;
-        saveDB();
         applyHomeBg();
         refreshPanels();
-      }, 1200);
+        requestAnimationFrame(function(){
+          setTimeout(function(){
+            try{ localStorage.setItem("lq-home-bg", d); }catch(e){}
+            saveDB();
+          }, 60);
+        });
+      }, 960);
     };
     $("app").appendChild(bgInp);
 
@@ -22599,14 +22647,21 @@ window.addEventListener("pagehide", function(){
     return '<div class="lq-tp-opt' + (on ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '"><b>' + name + '</b><small>' + desc + '</small></div>';
   }
   function applyHomeBg(){
-    var m = mv(); if(!m) return;
-    var bg = isLiquid() ? (cfg().homeBg || "") : "";
-    if(bg){
-      m.classList.add("lq-has-bg");
-      m.style.backgroundImage = "url(" + bg + ")";
+    var on = isLiquid();
+    var bg = cfg().homeBg || "";
+    if(on && !bg){
+      try{
+        var cached = localStorage.getItem("lq-home-bg");
+        if(cached){ bg = cached; cfg().homeBg = cached; }
+      }catch(e){}
+    }
+    if(on && bg){
+      document.documentElement.style.setProperty("--lq-home-bg-url", "url(" + bg + ")");
+      document.body.classList.add("lq-has-bg");
+      try{ localStorage.setItem("lq-home-bg", bg); }catch(e){}
     }else{
-      m.classList.remove("lq-has-bg");
-      m.style.backgroundImage = "";
+      document.body.classList.remove("lq-has-bg");
+      document.documentElement.style.removeProperty("--lq-home-bg-url");
     }
   }
   function buildThemePanel(box){
@@ -22715,6 +22770,7 @@ window.addEventListener("pagehide", function(){
       clrBtn.onclick = function(e){
         e.stopPropagation();
         cfg().homeBg = "";
+        try{ localStorage.removeItem("lq-home-bg"); }catch(err){}
         saveDB();
         applyHomeBg();
         refreshPanels();
