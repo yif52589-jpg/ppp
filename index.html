@@ -3058,11 +3058,68 @@ body.lq-mode-dark{
   color:#f2f2f2
 }
 body.lq-mode-light .wx-chat-name,body.lq-mode-light .wx-cell-title,body.lq-mode-light .wx-header h1,
-body.lq-mode-light .fold-entry-title,body.lq-mode-light .toggle-row,body.lq-mode-light .setting-inline-row{color:#111}
+body.lq-mode-light .fold-entry-title,body.lq-mode-light .toggle-row,body.lq-mode-light .setting-inline-row,
+body.lq-mode-light .ib.back-btn{color:#111}
 body.lq-mode-dark .wx-chat-name,body.lq-mode-dark .wx-cell-title,body.lq-mode-dark .wx-header h1,
-body.lq-mode-dark .fold-entry-title,body.lq-mode-dark .toggle-row,body.lq-mode-dark .setting-inline-row{color:#f2f2f2}
+body.lq-mode-dark .fold-entry-title,body.lq-mode-dark .toggle-row,body.lq-mode-dark .setting-inline-row,
+body.lq-mode-dark .ib.back-btn{color:#f2f2f2}
 body.lq-mode-light .fold-entry-card,body.lq-mode-light .p-card{background:#fff;border-color:#e5e5ea;color:#111}
 body.lq-mode-dark .fold-entry-card,body.lq-mode-dark .p-card{background:#1e1e1e;border-color:#262626;color:#f2f2f2}
+/* p1 设置中按钮在日间模式改为白色背景 */
+body.lq-mode-light #settingsView .p-card .btn.sec,
+body.lq-mode-light #settingsView .p-card .btn.g{
+  background:#ffffff!important;border:1px solid #e2e2e8!important;color:#111111!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.04)
+}
+body.lq-mode-light #settingsView .p-card .btn.g{color:#e53935!important}
+@media (prefers-color-scheme: light){
+  body:not(.lq-mode-dark) #settingsView .p-card .btn.sec,
+  body:not(.lq-mode-dark) #settingsView .p-card .btn.g{
+    background:#ffffff!important;border:1px solid #e2e2e8!important;color:#111111!important;
+    box-shadow:0 1px 3px rgba(0,0,0,.04)
+  }
+  body:not(.lq-mode-dark) #settingsView .p-card .btn.g{color:#e53935!important}
+}
+/* p2 搜索框在日间模式改为白色背景 */
+body.ui-liquid.lq-mode-light .wx-search-input{
+  background-color:#ffffff!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E"),linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,255,255,.88))!important;
+  color:#111111!important
+}
+body.ui-liquid.lq-mode-light .wx-search-input::placeholder{color:#8e8e93}
+@media (prefers-color-scheme: light){
+  body.ui-liquid:not(.lq-mode-dark) .wx-search-input{
+    background-color:#ffffff!important;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E"),linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,255,255,.88))!important;
+    color:#111111!important
+  }
+}
+/* p3 通讯录字母栏在日间模式改为白色背景 */
+body.lq-mode-light .cx-letter{background:#ffffff!important;color:#6e6e73!important}
+@media (prefers-color-scheme: light){
+  body:not(.lq-mode-dark) .cx-letter{background:#ffffff!important;color:#6e6e73!important}
+}
+/* p2 右上角「发起群聊 / 添加好友」弹窗：液态玻璃 + Q 弹展开动效 */
+body.ui-liquid .wx-pop-mask{background:rgba(0,0,0,.14);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ui-liquid .wx-pop-menu{
+  background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid var(--lq-bd)!important;border-radius:22px!important;
+  box-shadow:inset 0 1px 0 var(--lq-hi),0 14px 36px rgba(0,0,0,.22)!important;
+  padding:6px!important;transform-origin:top right;
+  animation:lqPopBounce .48s cubic-bezier(.34,1.56,.64,1) both!important
+}
+body.ui-liquid .wx-pop-menu button{
+  color:var(--lq-text)!important;border-radius:16px;padding:11px 16px;
+  transition:transform .3s var(--lq-spring),background .2s ease
+}
+body.ui-liquid .wx-pop-menu button:active{background:var(--lq-ind)!important;transform:scale(.94)}
+@keyframes lqPopBounce{
+  0%{opacity:0;transform:scale(.55,.42) translateY(-10px)}
+  58%{opacity:1;transform:scale(1.05,1.04) translateY(2px)}
+  82%{transform:scale(.98,.99) translateY(0)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
+}
 
 .lq-glass,
 body.ui-liquid .wx-chat-row,body.ui-liquid .wx-group,body.ui-liquid .wx-fav-pin-bar,
@@ -3519,6 +3576,43 @@ body.lq-mode-dark #chatView.theme-glass{
   -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
   border-top:1px solid var(--lq-bd);border-radius:18px 18px 0 0;margin-top:6px
 }
+
+/* 聊天背景图片裁剪弹窗 */
+#bgCropMask{
+  position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.86);
+  display:none;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;user-select:none
+}
+#bgCropMask.on{display:flex}
+.bg-crop-hd{width:100%;max-width:360px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600}
+.bg-crop-hd small{font-size:11.5px;font-weight:400;color:rgba(255,255,255,.6)}
+.bg-crop-stage{
+  position:relative;overflow:hidden;border-radius:18px;
+  border:1.5px solid rgba(255,255,255,.72);background:#000;
+  touch-action:none;cursor:grab;box-shadow:0 12px 40px rgba(0,0,0,.6)
+}
+.bg-crop-stage:active{cursor:grabbing}
+.bg-crop-stage img{
+  position:absolute;left:50%;top:50%;max-width:none;max-height:none;
+  pointer-events:none;transform-origin:center center;will-change:transform
+}
+.bg-crop-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(to right,rgba(255,255,255,.16) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(255,255,255,.16) 1px,transparent 1px);
+  background-size:33.333% 33.333%
+}
+.bg-crop-ctrl{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+.bg-crop-zoom{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.75)}
+.bg-crop-zoom input{flex:1;accent-color:#fff}
+.bg-crop-btns{display:flex;gap:10px}
+.bg-crop-btns button{
+  flex:1;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:10px 0;
+  font-size:14px;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.12);color:#fff
+}
+.bg-crop-btns button.pri{background:#fff;color:#111;border-color:#fff;font-weight:600}
 
 </style>
 </head>
@@ -8078,17 +8172,146 @@ $("infoBgBtn").onclick = function(){
   }
   $("bgfile").click();
 };
+var _bgCropState = null;
+function ensureBgCropModal(){
+  if($("bgCropMask")) return $("bgCropMask");
+  var m = document.createElement("div");
+  m.id = "bgCropMask";
+  m.innerHTML =
+    '<div class="bg-crop-hd"><span>裁剪聊天背景</span><small>拖动位置 · 双指或滑块缩放</small></div>' +
+    '<div class="bg-crop-stage" id="bgCropStage"><img id="bgCropImg" alt=""><div class="bg-crop-grid"></div></div>' +
+    '<div class="bg-crop-ctrl">' +
+      '<div class="bg-crop-zoom"><span>缩放</span><input type="range" id="bgCropSlider" min="0.5" max="3.5" step="0.01" value="1"><span id="bgCropPct">100%</span></div>' +
+      '<div class="bg-crop-btns">' +
+        '<button type="button" id="bgCropCancel">取消</button>' +
+        '<button type="button" id="bgCropReset">重置</button>' +
+        '<button type="button" class="pri" id="bgCropOk">确认裁剪</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(m);
+
+  var stage = $("bgCropStage"), img = $("bgCropImg"), slider = $("bgCropSlider"), pct = $("bgCropPct");
+  function paint(){
+    if(!_bgCropState) return;
+    var s = _bgCropState;
+    img.style.transform = "translate(-50%,-50%) translate(" + s.tx.toFixed(1) + "px," + s.ty.toFixed(1) + "px) scale(" + (s.baseScale * s.zoom).toFixed(4) + ")";
+    slider.value = s.zoom.toFixed(2);
+    pct.textContent = Math.round(s.zoom * 100) + "%";
+  }
+
+  var ptrs = {}, dragLast = null, pinchStart = null;
+  function ptList(){ return Object.keys(ptrs).map(function(k){ return ptrs[k]; }); }
+  stage.addEventListener("pointerdown", function(e){
+    if(!_bgCropState) return;
+    ptrs[e.pointerId] = {x: e.clientX, y: e.clientY};
+    if(stage.setPointerCapture){ try{ stage.setPointerCapture(e.pointerId); }catch(err){} }
+    var ps = ptList();
+    if(ps.length === 1){ dragLast = {x: ps[0].x, y: ps[0].y}; pinchStart = null; }
+    else if(ps.length === 2){
+      var dx = ps[0].x - ps[1].x, dy = ps[0].y - ps[1].y;
+      pinchStart = {dist: Math.hypot(dx, dy) || 1, zoom: _bgCropState.zoom};
+      dragLast = null;
+    }
+  });
+  stage.addEventListener("pointermove", function(e){
+    if(!_bgCropState || !ptrs[e.pointerId]) return;
+    ptrs[e.pointerId] = {x: e.clientX, y: e.clientY};
+    var ps = ptList();
+    if(ps.length === 1 && dragLast){
+      _bgCropState.tx += ps[0].x - dragLast.x;
+      _bgCropState.ty += ps[0].y - dragLast.y;
+      dragLast = {x: ps[0].x, y: ps[0].y};
+      paint();
+    }else if(ps.length === 2 && pinchStart){
+      var dist = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1;
+      _bgCropState.zoom = Math.max(0.5, Math.min(3.5, pinchStart.zoom * (dist / pinchStart.dist)));
+      paint();
+    }
+  });
+  function endPtr(e){
+    delete ptrs[e.pointerId];
+    var ps = ptList();
+    if(ps.length === 1){ dragLast = {x: ps[0].x, y: ps[0].y}; pinchStart = null; }
+    else { dragLast = null; pinchStart = null; }
+  }
+  stage.addEventListener("pointerup", endPtr);
+  stage.addEventListener("pointercancel", endPtr);
+
+  slider.addEventListener("input", function(){
+    if(!_bgCropState) return;
+    _bgCropState.zoom = parseFloat(this.value) || 1;
+    paint();
+  });
+  $("bgCropCancel").onclick = function(){ m.classList.remove("on"); _bgCropState = null; };
+  $("bgCropReset").onclick = function(){
+    if(!_bgCropState) return;
+    _bgCropState.tx = 0; _bgCropState.ty = 0; _bgCropState.zoom = 1;
+    paint();
+  };
+  $("bgCropOk").onclick = function(){
+    if(!_bgCropState) return;
+    var s = _bgCropState;
+    var outW = 720, outH = Math.round(720 * (s.sh / s.sw));
+    var cv = document.createElement("canvas");
+    cv.width = outW; cv.height = outH;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#111111";
+    ctx.fillRect(0, 0, outW, outH);
+    var ratio = outW / s.sw;
+    var sc = s.baseScale * s.zoom * ratio;
+    ctx.save();
+    ctx.translate(outW / 2 + s.tx * ratio, outH / 2 + s.ty * ratio);
+    ctx.scale(sc, sc);
+    ctx.drawImage(s.imgEl, -s.nw / 2, -s.nh / 2);
+    ctx.restore();
+    var res = cv.toDataURL("image/jpeg", 0.88);
+    var cb = s.cb;
+    m.classList.remove("on");
+    _bgCropState = null;
+    if(cb) cb(res);
+  };
+  m._paint = paint;
+  return m;
+}
+function openBgCropper(dataUrl, cb){
+  var m = ensureBgCropModal();
+  var stage = $("bgCropStage"), img = $("bgCropImg");
+  var appRect = $("app") ? $("app").getBoundingClientRect() : {width: 390, height: 800};
+  var aspect = Math.max(0.42, Math.min(0.75, (appRect.width || 390) / (appRect.height || 800)));
+  var maxH = Math.min(window.innerHeight - 210, 520);
+  var maxW = Math.min(window.innerWidth - 48, 340);
+  var sw = maxW, sh = Math.round(sw / aspect);
+  if(sh > maxH){ sh = maxH; sw = Math.round(sh * aspect); }
+  stage.style.width = sw + "px";
+  stage.style.height = sh + "px";
+
+  var loader = new Image();
+  loader.onload = function(){
+    var nw = loader.naturalWidth || loader.width || 1;
+    var nh = loader.naturalHeight || loader.height || 1;
+    var baseScale = Math.max(sw / nw, sh / nh);
+    img.src = dataUrl;
+    img.style.width = nw + "px";
+    img.style.height = nh + "px";
+    _bgCropState = {imgEl: loader, nw: nw, nh: nh, sw: sw, sh: sh, baseScale: baseScale, zoom: 1, tx: 0, ty: 0, cb: cb};
+    m.classList.add("on");
+    m._paint();
+  };
+  loader.src = dataUrl;
+}
 $("bgfile").onchange = function(){
   var f = this.files[0];
   this.value = "";
   if(!f) return;
   readImg(f, function(d){
-    var chat = curChat();
-    chat.bgImg = d;
-    saveDB();
-    applyChatBackground(chat);
-    refreshChatInfo();
-  }, 1280);
+    openBgCropper(d, function(cropped){
+      var chat = curChat();
+      chat.bgImg = cropped;
+      saveDB();
+      applyChatBackground(chat);
+      refreshChatInfo();
+    });
+  }, 1800);
 };
 $("infoClearMsgBtn").onclick = function(){
   var chat = curChat();
