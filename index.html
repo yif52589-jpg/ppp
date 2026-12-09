@@ -3167,8 +3167,7 @@ body.ui-liquid.lq-has-bg #lqHisRail .lq-slogan,
 body.ui-liquid.lq-has-bg .lq-music,
 body.ui-liquid.lq-has-bg .lq-tp-opt,
 body.ui-liquid.lq-has-bg .wx-search-input{
-  -webkit-backdrop-filter:blur(10px) saturate(145%);backdrop-filter:blur(10px) saturate(145%);
-  transform:translateZ(0)
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)
 }
 
 #lqRail,#lqRecent,#lqPCard,.lq-only{display:none}
@@ -3457,25 +3456,11 @@ body.ui-liquid #lqMeInline{display:flex;flex-direction:column;flex:1;color:var(-
 .lq-card.c4 .r{flex:1;min-width:0}
 .lq-card.c4 .t{margin-bottom:8px}
 .lq-card.c4 .nm{font-size:12px;opacity:.85}
-/* 设置自定义主页背景后，名片底图采用水平运动模糊而非纯黑或高斯模糊 */
+/* 设置自定义主页背景后，名片采用高斯模糊液态玻璃背景 */
 body.ui-liquid.lq-has-bg .lq-card{
-  background:transparent;overflow:hidden
+  background:linear-gradient(145deg,var(--lq-glass),var(--lq-glass2));
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
 }
-body.ui-liquid.lq-has-bg .lq-card::before{
-  content:"";position:absolute;inset:-28px;z-index:0;pointer-events:none;
-  background-image:var(--lq-home-bg-url);background-size:cover;background-position:center;
-  filter:url(#lqMotionBlur);transform:translateZ(0)
-}
-body.ui-liquid.lq-has-bg .lq-card::after{
-  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:rgba(10,10,12,.26)
-}
-@media (prefers-color-scheme: light){
-  body.ui-liquid.lq-has-bg:not(.lq-mode-dark) .lq-card::after{background:rgba(255,255,255,.30)}
-}
-body.ui-liquid.lq-has-bg.lq-mode-light .lq-card::after{background:rgba(255,255,255,.30)}
-body.ui-liquid.lq-has-bg.lq-mode-dark .lq-card::after{background:rgba(10,10,12,.26)}
-body.ui-liquid.lq-has-bg .lq-card>*{position:relative;z-index:1}
 
 /* ==================== Glass 聊天气泡美化 ==================== */
 #chatView.has-bg,#hisChatDetailView.has-bg{
@@ -3785,13 +3770,6 @@ body.ui-liquid #lqHisMeInline{display:flex;flex-direction:column;flex:1;color:va
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true">
-  <defs>
-    <filter id="lqMotionBlur" x="-15%" y="-15%" width="130%" height="130%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="18 0.5" edgeMode="duplicate"/>
-    </filter>
-  </defs>
-</svg>
 <script>
 (function(){
   try{
@@ -6831,6 +6809,9 @@ function saveDB(){
           }
           return cc;
         });
+      }
+      if(slim.lq && slim.lq.homeBg && slim.lq.homeBg.length > 4096){
+        slim.lq = Object.assign({}, slim.lq, {homeBg: ""});
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
     }catch(e2){}
@@ -22344,12 +22325,8 @@ window.addEventListener("pagehide", function(){
         cfg().homeBg = d;
         applyHomeBg();
         refreshPanels();
-        requestAnimationFrame(function(){
-          setTimeout(function(){
-            try{ localStorage.setItem("lq-home-bg", d); }catch(e){}
-            saveDB();
-          }, 60);
-        });
+        cacheTinyHomeBg(d);
+        setTimeout(function(){ saveDB(); }, 120);
       }, 960);
     };
     $("app").appendChild(bgInp);
@@ -22575,8 +22552,6 @@ window.addEventListener("pagehide", function(){
       }
     }
     var rs = $("lqRecentScene"); if(rs) rs.textContent = "当前界面：" + SC_NAME[sc];
-    var pg = $({chats:"tabChats",contacts:"tabContacts",discover:"tabDiscover",me:"tabMe",music:"tabMusic",theme:"tabTheme"}[sc]);
-    if(pg){ pg.classList.remove("lq-pop"); void pg.offsetWidth; pg.classList.add("lq-pop"); }
   }
 
   function refreshTitle(){
@@ -22646,20 +22621,49 @@ window.addEventListener("pagehide", function(){
   function opt(k, v, name, desc, on){
     return '<div class="lq-tp-opt' + (on ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '"><b>' + name + '</b><small>' + desc + '</small></div>';
   }
+  var _lastBgApplied = "";
+  function cacheTinyHomeBg(dataUrl){
+    if(!dataUrl) return;
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var maxSide = 360;
+        var w = img.naturalWidth || img.width || 1;
+        var h = img.naturalHeight || img.height || 1;
+        var scale = Math.min(1, maxSide / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var cv = document.createElement("canvas");
+        cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext("2d");
+        if(!ctx) return;
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var tiny = cv.toDataURL("image/jpeg", 0.56);
+        try{ localStorage.setItem("lq-home-bg", tiny); }catch(e){}
+      }catch(err){}
+    };
+    img.src = dataUrl;
+  }
   function applyHomeBg(){
     var on = isLiquid();
-    var bg = cfg().homeBg || "";
+    var fullBg = cfg().homeBg || "";
+    var bg = fullBg;
     if(on && !bg){
-      try{
-        var cached = localStorage.getItem("lq-home-bg");
-        if(cached){ bg = cached; cfg().homeBg = cached; }
-      }catch(e){}
+      try{ bg = localStorage.getItem("lq-home-bg") || ""; }catch(e){}
     }
     if(on && bg){
-      document.documentElement.style.setProperty("--lq-home-bg-url", "url(" + bg + ")");
+      if(_lastBgApplied !== bg){
+        _lastBgApplied = bg;
+        document.documentElement.style.setProperty("--lq-home-bg-url", "url(" + bg + ")");
+      }
       document.body.classList.add("lq-has-bg");
-      try{ localStorage.setItem("lq-home-bg", bg); }catch(e){}
+      if(fullBg){
+        try{
+          if(!localStorage.getItem("lq-home-bg")) cacheTinyHomeBg(fullBg);
+        }catch(e){}
+      }
     }else{
+      _lastBgApplied = "";
       document.body.classList.remove("lq-has-bg");
       document.documentElement.style.removeProperty("--lq-home-bg-url");
     }
@@ -22977,6 +22981,7 @@ window.addEventListener("pagehide", function(){
     for(var i = 0; i < 7; i++) h += '<span class="lq-line" data-f="' + pre + i + '" contenteditable="plaintext-only">' + esc(arr[i] || "") + '</span>';
     return h;
   }
+  var cardSaveTimer = null;
   function renderCard(flip){
     var c = cfg(), box = $("lqCard"), wrap = $("lqCardWrap"); if(!box) return;
     box.classList.remove("flip", "c4", "empty");
@@ -23009,7 +23014,11 @@ window.addEventListener("pagehide", function(){
         var o = c.cardMode === "p3" ? c.card3 : c.card4, f = el.getAttribute("data-f"), t = el.textContent;
         if(f.charAt(0) === "l" && /^l\d$/.test(f)){ o.lines[+f.charAt(1)] = t; }
         else o[f] = t;
-        saveDB();
+        if(cardSaveTimer) clearTimeout(cardSaveTimer);
+        cardSaveTimer = setTimeout(function(){ cardSaveTimer = null; saveDB(); }, 600);
+      });
+      el.addEventListener("blur", function(){
+        if(cardSaveTimer){ clearTimeout(cardSaveTimer); cardSaveTimer = null; saveDB(); }
       });
     });
     if(flip){ void box.offsetWidth; box.classList.add("flip"); }
