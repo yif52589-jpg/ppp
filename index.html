@@ -12238,6 +12238,7 @@ function render(m, chat, index){
       if(window.ResizeObserver) new ResizeObserver(function(){
         var w = b.offsetWidth; if(!w) return;
         qbox.style.setProperty("--c", (w / 2) + "px");
+        qbox.style.setProperty("--pw", gs.offsetWidth + "px");
         qbox.classList.toggle("narrow", w < gs.offsetWidth + 24);
       }).observe(b);
     }else bwrap.appendChild(b);
@@ -23406,9 +23407,9 @@ window.addEventListener("pagehide", function(){
 #chatView.theme-glass .gl-qbox{display:inline-flex;flex-direction:column;max-width:100%}
 #chatView.theme-glass .gl-q{display:flex;position:relative;padding:0 0 9px 26px;justify-content:flex-end}
 #chatView.theme-glass .gl-q span{max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:17px;padding:1px 14px;border:1.5px solid var(--gl-sub);border-radius:99px;background:var(--gl-bub-bg);color:var(--gl-bub-fg)}
-#chatView.theme-glass .gl-q::before{content:"";position:absolute;left:13px;right:calc(100% - 26px);top:10px;bottom:0;border-left:1px solid var(--gl-sub);border-top:1px solid var(--gl-sub)}
+#chatView.theme-glass .gl-q::before{content:"";position:absolute;right:var(--pw,calc(100% - 26px));width:22px;top:10px;bottom:0;border-left:1px solid var(--gl-sub);border-top:1px solid var(--gl-sub)}
 #chatView.theme-glass .row.bot .gl-q{padding:0 26px 9px 0;justify-content:flex-start}
-#chatView.theme-glass .row.bot .gl-q::before{left:calc(100% - 26px);right:13px;border-left:0;border-right:1px solid var(--gl-sub)}
+#chatView.theme-glass .row.bot .gl-q::before{right:auto;left:var(--pw,calc(100% - 26px));border-left:0;border-right:1px solid var(--gl-sub)}
 #chatView.theme-glass .gl-qbox{align-items:flex-end}
 #chatView.theme-glass .row.bot .gl-qbox{align-items:flex-start}
 #chatView.theme-glass .gl-qbox>.gl-q{align-self:stretch}
