@@ -6266,6 +6266,8 @@ setTimeout(function(){ document.documentElement.classList.remove("booting"); doc
     <label>设置备注<input type="text" id="afRemarkInput" placeholder=""></label>
     <label>对方名字<input type="text" id="afNameInput" placeholder=""></label>
     <label>对方人设<textarea id="afPersonaInput" placeholder=""></textarea></label>
+    <button type="button" class="btn sm sec" id="afImportBtn">导入 TXT / Word 到人设</button>
+    <input type="file" id="afImportFile" accept=".txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
     <div class="edit-actions">
       <button type="button" class="btn sm sec" id="afCancel">取消</button>
       <button type="button" class="btn sm" id="afConfirm">添加</button>
@@ -23460,6 +23462,51 @@ body.ui-liquid .lq-music.lq-pl{align-items:stretch;padding:14px}
       }); });
     }else setTimeout(wait, 30);
   })();
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById("afImportBtn"), inp = document.getElementById("afImportFile"), box = document.getElementById("afPersonaInput");
+  async function readDocx(buf){
+    var v = new DataView(buf), e = buf.byteLength - 22;
+    while(e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if(e < 0) throw new Error("不是有效的 docx 文件");
+    var p = v.getUint32(e + 16, true), n = v.getUint16(e + 10, true);
+    for(var i = 0; i < n; i++){
+      var method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), off = v.getUint32(p + 42, true);
+      if(new TextDecoder().decode(new Uint8Array(buf, p + 46, nl)) === "word/document.xml"){
+        var start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
+        var blob = new Blob([new Uint8Array(buf, start, size)]);
+        if(method === 8) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+        var xml = new DOMParser().parseFromString(await blob.text(), "application/xml");
+        return Array.from(xml.getElementsByTagName("w:p")).map(function(para){
+          return Array.from(para.getElementsByTagName("*")).map(function(x){
+            return x.nodeName === "w:t" ? x.textContent : x.nodeName === "w:tab" && x.parentNode.nodeName === "w:r" ? "\t" : x.nodeName === "w:br" ? "\n" : "";
+          }).join("");
+        }).join("\n");
+      }
+      p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    }
+    throw new Error("文档里没有正文");
+  }
+  function readTxt(buf){
+    var u = new Uint8Array(buf);
+    if(u[0] === 0xff && u[1] === 0xfe) return new TextDecoder("utf-16le").decode(buf);
+    try{ return new TextDecoder("utf-8", {fatal:true}).decode(buf); }
+    catch(e){ return new TextDecoder("gb18030").decode(buf); }
+  }
+  btn.onclick = function(){ inp.click(); };
+  inp.onchange = async function(){
+    var files = Array.from(inp.files); inp.value = "";
+    for(var f of files){
+      try{
+        var buf = await f.arrayBuffer();
+        var text = (/\.docx$/i.test(f.name) ? await readDocx(buf) : readTxt(buf)).trim();
+        if(!text){ alert(f.name + " 里没有读到文字"); continue; }
+        box.value = (box.value.trim() ? box.value.trim() + "\n\n" : "") + text;
+      }catch(err){ alert(f.name + " 导入失败：" + err.message); }
+    }
+  };
 })();
 </script>
 </body>
