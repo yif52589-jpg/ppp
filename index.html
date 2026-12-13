@@ -3770,7 +3770,12 @@ body.ui-liquid #lqHisMeInline{display:flex;flex-direction:column;flex:1;color:va
 </style>
 </head>
 <body>
+<style>html.booting{background:#101013}html.booting body{visibility:hidden}</style>
 <script>
+document.documentElement.classList.add("booting");
+try{ if(localStorage.getItem("lq-color-scheme") === "light") document.documentElement.style.background = "#f2f2f4"; }catch(e){}
+/* 兜底：脚本出错也要在 3 秒后显示页面 */
+setTimeout(function(){ document.documentElement.classList.remove("booting"); document.documentElement.style.background = ""; }, 3000);
 (function(){
   try{
     var t = localStorage.getItem("lq-ui-theme");
@@ -12225,7 +12230,17 @@ function render(m, chat, index){
   if(glassOn){
     var bwrap = document.createElement("div");
     bwrap.className = "gl-bwrap";
-    bwrap.appendChild(b);
+    if(m.quote && m.quote.text){
+      var qbox = document.createElement("div"); qbox.className = "gl-qbox";
+      var gq = document.createElement("div"); gq.className = "gl-q";
+      var gs = document.createElement("span"); gs.textContent = formatSingleLineQuote(m.quote.text);
+      gq.appendChild(gs); qbox.appendChild(gq); qbox.appendChild(b); bwrap.appendChild(qbox);
+      if(window.ResizeObserver) new ResizeObserver(function(){
+        var w = b.offsetWidth; if(!w) return;
+        qbox.style.setProperty("--c", (w / 2) + "px");
+        qbox.classList.toggle("narrow", w < gs.offsetWidth + 24);
+      }).observe(b);
+    }else bwrap.appendChild(b);
     col.appendChild(bwrap);
   }else{
     col.appendChild(b);
@@ -12238,7 +12253,7 @@ function render(m, chat, index){
     col.appendChild(vtBox);
   }
 
-  if(m.quote && m.quote.text){
+  if(!glassOn && m.quote && m.quote.text){
     var qb = document.createElement("div");
     qb.className = "sub-box quote";
     var qn = m.quote.who === "me" ? "我" : (m.quote.who === "bot" ? (chat.name || "对方") : "");
@@ -12257,7 +12272,7 @@ function render(m, chat, index){
       var glT = document.createElement("div");
       glT.className = "gl-time";
       var _hh = glD.getHours(), _mm = glD.getMinutes();
-      glT.textContent = glD.getFullYear() + " " + (_hh < 10 ? "0" + _hh : _hh) + ":" + (_mm < 10 ? "0" + _mm : _mm);
+      glT.textContent = (glD.getMonth() + 1) + "." + glD.getDate() + " " + (_hh < 10 ? "0" + _hh : _hh) + ":" + (_mm < 10 ? "0" + _mm : _mm);
       col.appendChild(glT);
     }
   }
@@ -18823,6 +18838,7 @@ function ncmSyncLyricsByTime(curSec){
     ncmActiveLyricIdx = found;
     var song = ncmCurrentSong();
     if(song && ncmParsedLyrics[found]) song.curLyric = ncmParsedLyrics[found].text;
+    if($("lqMusicSub") && song) $("lqMusicSub").textContent = song.curLyric || "";
     var stage = $("ncmLyricStage");
     if(!stage) return;
     var rows = stage.querySelectorAll(".ncm-lyric-line");
@@ -18843,6 +18859,7 @@ function ncmIsPlaceholderSrc(audio){
 
 function ncmUpdateUI(){
   ensureMusicDefaults();
+  if(window.lqRefreshMusic) window.lqRefreshMusic();
   var song = ncmCurrentSong();
   var audio = $("ncmAudio");
   var isPlaying = audio && !ncmIsPlaceholderSrc(audio) && !audio.paused && !audio.ended && !audio.error;
@@ -22310,7 +22327,7 @@ window.addEventListener("pagehide", function(){
     }
 
     var tm = document.createElement("div"); tm.id = "tabMusic"; tm.className = "tab-page";
-    tm.innerHTML = '<div class="wx-scroll-inner"><div class="lq-music"><div class="lq-disc">' + ICON.music + '</div><div id="lqMusicTitle" style="font-size:16px;font-weight:600">音乐</div><div id="lqMusicSub" style="font-size:13px;color:var(--lq-sub)"></div><button type="button" class="lq-btn" id="lqMusicOpen">进入音乐</button></div></div>';
+    tm.innerHTML = '<div class="wx-scroll-inner"><div class="lq-music"><div class="lq-cover" id="lqMusicOpen">' + ICON.music + '</div><div id="lqMusicTitle">音乐</div><div id="lqMusicSub"></div></div><div class="lq-music lq-pl"><b>播放列表</b><div id="lqMusicList"></div></div></div>';
     var tt = document.createElement("div"); tt.id = "tabTheme"; tt.className = "tab-page";
     tt.innerHTML = '<div class="wx-scroll-inner"><div class="lq-theme-host" id="lqThemeHost"></div></div>';
     var anchor = m.querySelector(".wx-tabbar");
@@ -22331,6 +22348,10 @@ window.addEventListener("pagehide", function(){
     };
     $("app").appendChild(bgInp);
 
+    document.body.classList.toggle("lq-chat-embed", !!cfg().chatEmbed);
+    $("app").addEventListener("click", function(e){
+      if(chatRoomOpen && document.body.classList.contains("lq-chat-embed") && e.target.closest("#lqRail")) backToMainView();
+    }, true);
     buildMeView();
     buildQuit();
     bind();
@@ -22610,12 +22631,29 @@ window.addEventListener("pagehide", function(){
     showView("myProfileView", "enter");
   }
   function refreshMusic(){
-    var t = $("lqMusicTitle"), s = $("lqMusicSub");
-    var name = "";
-    T(function(){ var sg = ncmCurrentSong(); if(sg) name = sg.name || sg.title || ""; });
-    if(t) t.textContent = name || "音乐";
-    if(s) s.textContent = name ? "正在播放" : "点击下方进入音乐";
+    var t = $("lqMusicTitle"), s = $("lqMusicSub"), cv = $("lqMusicOpen"), ls = $("lqMusicList");
+    if(!t || !ls) return;
+    T(function(){
+      var sg = ncmCurrentSong(), pl = DB.musicData.playlist || [];
+      t.textContent = sg ? (sg.name || sg.title || "未知歌曲") : "音乐";
+      s.textContent = (sg && sg.curLyric) || "播放后显示歌词";
+      cv.style.backgroundImage = sg && sg.pic ? "url(" + sg.pic + ")" : "";
+      cv.classList.toggle("has", !!(sg && sg.pic));
+      var sig = DB.musicData.curIndex + "|" + pl.map(function(x){ return x.id; }).join();
+      if(ls.dataset.sig === sig) return;
+      ls.dataset.sig = sig; ls.innerHTML = "";
+      pl.forEach(function(x, i){
+        var r = document.createElement("button"); r.type = "button";
+        if(x === sg) r.className = "on";
+        r.textContent = x.name || "未知歌曲";
+        var sm = document.createElement("small"); sm.textContent = x.artist || ""; r.appendChild(sm);
+        r.onclick = function(){ ncmPlayIndex(i, true); };
+        ls.appendChild(r);
+      });
+      if(!pl.length) ls.textContent = "列表还是空的，点封面进入音乐添加";
+    });
   }
+  window.lqRefreshMusic = refreshMusic;
 
   /* ---------- 主题面板（设置「主题」卡片 & 液态玻璃主题页共用） ---------- */
   function opt(k, v, name, desc, on){
@@ -22693,11 +22731,11 @@ window.addEventListener("pagehide", function(){
             '</div>' +
           '</div>' +
           '<div class="lq-tp-t">其他功能</div>' +
-          '<div class="toggle-row" data-lq-toggle="useNativeBubble" role="checkbox" aria-checked="' + (c.useNativeBubble ? "true" : "false") + '" tabindex="0">' +
+          '<div class="toggle-row" data-lq-toggle="useNativeBubble" role="checkbox" aria-checked="' + (c.glassOff ? "false" : "true") + '" tabindex="0">' +
             '<span>使用原生气泡</span>' +
-            '<div class="circle-chk' + (c.useNativeBubble ? " on" : "") + '">' + (c.useNativeBubble ? "✓" : "") + '</div>' +
+            '<div class="circle-chk' + (c.glassOff ? "" : " on") + '">' + (c.glassOff ? "" : "✓") + '</div>' +
           '</div>' +
-          '<div class="lq-tp-tip">关闭时默认使用液态玻璃「Glass」气泡，开启则使用原生气泡</div>' +
+          '<div class="lq-tp-tip">打✓使用 Glass 美化；取消则换回每个聊天打✓之前的美化</div>' +
         '</div>';
     }else{
       extraHtml =
@@ -22716,6 +22754,7 @@ window.addEventListener("pagehide", function(){
         opt("ui", "liquid", "液态玻璃主题", "日间白 / 夜间黑 · 绑定 Glass 气泡", lq) +
       '</div>' +
       extraHtml +
+      (lq ? '<div class="toggle-row" data-lq-toggle="chatEmbed" role="checkbox" tabindex="0"><span>聊天界面默认全屏</span><div class="circle-chk' + (c.chatEmbed ? '' : ' on') + '">' + (c.chatEmbed ? '' : '✓') + '</div></div><div class="lq-tp-tip">取消✓后，聊天显示在主页左侧栏右边</div>' : '') +
     '</div>';
     Array.prototype.forEach.call(box.querySelectorAll(".lq-tp-opt"), function(o){
       o.onclick = function(){
@@ -22732,12 +22771,13 @@ window.addEventListener("pagehide", function(){
           refreshPanels();
           T(function(){ renderCard(false); });
         }else if(key === "useNativeBubble"){
-          cfg().useNativeBubble = !cfg().useNativeBubble;
-          var targetBub = cfg().useNativeBubble ? "WeChat" : "Glass";
-          DB.appTheme = targetBub;
-          (DB.chats || []).forEach(function(ch){ if(ch) ch.theme = targetBub; });
-          applyAppTheme();
-          if(chatRoomOpen) T(function(){ applyChatThemeUI(curChat()); redraw(); });
+          cfg().glassOff = !cfg().glassOff;
+          glassApply(!cfg().glassOff);
+          saveDB();
+          refreshPanels();
+        }else if(key === "chatEmbed"){
+          cfg().chatEmbed = !cfg().chatEmbed;
+          document.body.classList.toggle("lq-chat-embed", cfg().chatEmbed);
           saveDB();
           refreshPanels();
         }else if(key === "wxDefaultBubble"){
@@ -22785,6 +22825,16 @@ window.addEventListener("pagehide", function(){
     var s = $("lqSettingsThemeHost"); if(s) buildThemePanel(s);
     var h = $("lqThemeHost"); if(h && h.firstChild) buildThemePanel(h);
   }
+  function glassApply(on){
+    function sw(o, k, p){
+      if(on){ if(o[k] !== "Glass") o[p] = o[k]; o[k] = "Glass"; }
+      else if(o[k] === "Glass") o[k] = o[p] || "WeChat";
+    }
+    sw(DB, "appTheme", "prevAppTheme");
+    (DB.chats || []).forEach(function(c){ if(c) sw(c, "theme", "prevTheme"); });
+    applyAppTheme();
+    if(chatRoomOpen) T(function(){ applyChatThemeUI(curChat()); redraw(); });
+  }
   function setUI(v){
     DB.uiTheme = (v === "liquid") ? "liquid" : "native";
     if(DB.uiTheme === "native" && cfg().wxDefaultBubble){
@@ -22792,11 +22842,8 @@ window.addEventListener("pagehide", function(){
       (DB.chats || []).forEach(function(c){ if(c) c.theme = "WeChat"; });
       applyAppTheme();
       if(chatRoomOpen) T(function(){ applyChatThemeUI(curChat()); redraw(); });
-    }else if(DB.uiTheme === "liquid" && !cfg().useNativeBubble){
-      DB.appTheme = "Glass";
-      (DB.chats || []).forEach(function(c){ if(c) c.theme = "Glass"; });
-      applyAppTheme();
-      if(chatRoomOpen) T(function(){ applyChatThemeUI(curChat()); redraw(); });
+    }else if(DB.uiTheme === "liquid" && !cfg().glassOff){
+      glassApply(true);
     }
     saveDB(); sync();
     if(!isLiquid() && (SC.scene === "music" || SC.scene === "theme")) switchMainTab("chats");
@@ -23354,6 +23401,64 @@ window.addEventListener("pagehide", function(){
   });
 })();
 
+</script>
+<style>
+#chatView.theme-glass .gl-qbox{display:inline-flex;flex-direction:column;max-width:100%}
+#chatView.theme-glass .gl-q{display:flex;position:relative;padding:0 0 9px 26px;justify-content:flex-end}
+#chatView.theme-glass .gl-q span{max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:17px;padding:1px 14px;border:1.5px solid var(--gl-sub);border-radius:99px;background:var(--gl-bub-bg);color:var(--gl-bub-fg)}
+#chatView.theme-glass .gl-q::before{content:"";position:absolute;left:13px;right:calc(100% - 26px);top:10px;bottom:0;border-left:1px solid var(--gl-sub);border-top:1px solid var(--gl-sub)}
+#chatView.theme-glass .row.bot .gl-q{padding:0 26px 9px 0;justify-content:flex-start}
+#chatView.theme-glass .row.bot .gl-q::before{left:calc(100% - 26px);right:13px;border-left:0;border-right:1px solid var(--gl-sub)}
+#chatView.theme-glass .gl-qbox{align-items:flex-end}
+#chatView.theme-glass .row.bot .gl-qbox{align-items:flex-start}
+#chatView.theme-glass .gl-qbox>.gl-q{align-self:stretch}
+#chatView.theme-glass .gl-qbox>.b{max-width:100%}
+#chatView.theme-glass .row .gl-qbox.narrow>.gl-q{padding:0 0 9px}
+#chatView.theme-glass .row .gl-qbox.narrow>.gl-q::before{top:auto;bottom:0;height:9px;width:0;left:auto;right:var(--c);border:0;border-left:1px solid var(--gl-sub)}
+#chatView.theme-glass .row.bot .gl-qbox.narrow>.gl-q::before{right:auto;left:var(--c)}
+body.ui-liquid.lq-chat-embed:has(#chatView.active,#chatView.enter-rtl) #mainView{display:grid;grid-template-columns:60px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);background:var(--lq-bg);z-index:1}
+body.ui-liquid.lq-chat-embed #chatView{left:60px;width:auto}
+.lq-music .lq-cover{width:180px;height:180px;border-radius:24px;background:var(--lq-ind) center/cover;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.lq-music .lq-cover svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.6}
+.lq-music .lq-cover.has svg{display:none}
+#lqMusicTitle{font-size:17px;font-weight:600;text-align:center}
+#lqMusicSub{font-size:13px;color:var(--lq-sub);text-align:center;min-height:20px}
+body.ui-liquid .lq-music.lq-pl{align-items:stretch;padding:14px}
+#lqMusicList button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--lq-bd);color:inherit;padding:10px 4px;font-size:14px}
+#lqMusicList button.on{font-weight:700}
+#lqMusicList small{display:block;font-weight:400;font-size:11px;color:var(--lq-sub)}
+#picView{position:fixed;inset:0;z-index:10000;background:#000;display:none;overflow:auto}
+#picView.on{display:flex}
+#picView img{margin:auto;max-width:100%;max-height:100%}
+#picView.zoom img{max-width:none;max-height:none;width:250%}
+</style>
+<div id="picView"><img alt="查看图片"></div>
+<script>
+(function(){
+  var v = document.getElementById("picView"), img = v.firstChild, down = 0;
+  document.addEventListener("pointerdown", function(){ down = Date.now(); }, true);
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(v.contains(t)){ if(t === img) v.classList.toggle("zoom"); else v.className = ""; return; }
+    if(t.tagName === "IMG" && t.closest("#msgs .b.pic:not(.sticker)") && Date.now() - down < 400 && !(typeof multiMode !== "undefined" && multiMode)){
+      img.src = t.src; v.className = "on";
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  var t0 = Date.now();
+  (function wait(){
+    /* 等本地数据读完、界面换好主题后再显示 */
+    if((typeof _dbReady !== "undefined" && _dbReady) || Date.now() - t0 > 2000){
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        document.documentElement.classList.remove("booting");
+        document.documentElement.style.background = "";
+      }); });
+    }else setTimeout(wait, 30);
+  })();
+})();
 </script>
 </body>
 </html>
