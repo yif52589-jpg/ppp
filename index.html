@@ -12233,7 +12233,8 @@ function render(m, chat, index){
     if(m.quote && m.quote.text){
       var qbox = document.createElement("div"); qbox.className = "gl-qbox";
       var gq = document.createElement("div"); gq.className = "gl-q";
-      var gs = document.createElement("span"); gs.textContent = formatSingleLineQuote(m.quote.text);
+      var gs = document.createElement("span"); var qt = Array.from(String(formatSingleLineQuote(m.quote.text)));
+      gs.textContent = qt.length > 5 ? qt.slice(0, 5).join("") + "…" : qt.join("");
       gq.appendChild(gs); qbox.appendChild(gq); qbox.appendChild(b); bwrap.appendChild(qbox);
       if(window.ResizeObserver) new ResizeObserver(function(){
         var w = b.offsetWidth; if(!w) return;
