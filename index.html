@@ -6818,6 +6818,21 @@ function saveDB(){
               return mm;
             });
           }
+          if(cc.hisAppData && cc.hisAppData.conversations){
+            var convs = {};
+            Object.keys(cc.hisAppData.conversations).forEach(function(k){
+              var arr = cc.hisAppData.conversations[k];
+              convs[k] = Array.isArray(arr) ? arr.map(function(m){
+                var mm = Object.assign({}, m);
+                if(mm.img && mm.img.indexOf("data:") === 0 && mm.img.length > 4096){
+                  mm.img = "";
+                  if(!mm.text) mm.text = "[图片]";
+                }
+                return mm;
+              }) : arr;
+            });
+            cc.hisAppData = Object.assign({}, cc.hisAppData, {conversations: convs});
+          }
           return cc;
         });
       }
@@ -7011,6 +7026,7 @@ function triggerIncomingMessageNotify(chat, msgItem){
 }
 
 var activeViewId = "mainView";
+var _showViewSeq = 0;
 
 function showView(targetId, direction){
   if(typeof collapseCover === "function") collapseCover();
@@ -7018,6 +7034,7 @@ function showView(targetId, direction){
   var prevEl = $(activeViewId);
   var nextEl = $(targetId);
   if(!nextEl) return;
+  var seq = ++_showViewSeq;
   if(targetId === "mainView") chatRoomOpen = false;
   else if(targetId === "chatView") chatRoomOpen = true;
 
@@ -7033,6 +7050,7 @@ function showView(targetId, direction){
       if(prevEl) prevEl.classList.add("active");
       nextEl.classList.add("enter-rtl");
       setTimeout(function(){
+        if(seq !== _showViewSeq) return;
         if(prevEl) prevEl.classList.remove("active");
         nextEl.classList.remove("enter-rtl");
         nextEl.classList.add("active");
@@ -7044,6 +7062,7 @@ function showView(targetId, direction){
     if(prevEl){
       prevEl.classList.add("exit-ltr");
       setTimeout(function(){
+        if(seq !== _showViewSeq) return;
         prevEl.classList.remove("exit-ltr", "active");
         nextEl.classList.add("active");
         if(targetId === "chatView") scrollToBottom();
@@ -15596,11 +15615,15 @@ function ensureHisAppBaseData(charChat){
     }
     /* 在 char 视角中：主界面 m.who === 'bot' 是 char 自己（me），m.who === 'me' 是用户（bot） */
     var isCharSelf = (m.who !== "me");
-    var copy = JSON.parse(JSON.stringify(m));
-    copy.who = isCharSelf ? "me" : "bot";
-    copy.senderName = isCharSelf ? (charChat.name || "我") : userName;
-    if(copy.quote && copy.quote.who){
-      copy.quote.who = (copy.quote.who === "bot") ? "me" : "bot";
+    var copy = Object.assign({}, m, {
+      who: isCharSelf ? "me" : "bot",
+      senderName: isCharSelf ? (charChat.name || "我") : userName
+    });
+    if(m.quote && typeof m.quote === "object"){
+      copy.quote = Object.assign({}, m.quote);
+      if(copy.quote.who){
+        copy.quote.who = (copy.quote.who === "bot") ? "me" : "bot";
+      }
     }
     userMsgs.push(copy);
   });
@@ -15614,13 +15637,13 @@ function ensureHisAppBaseData(charChat){
   if(d.contacts.indexOf(userName) === -1){
     d.contacts.unshift(userName);
   }
-  d.contactProfiles[userName] = {
+  d.contactProfiles[userName] = Object.assign({}, d.contactProfiles[userName] || {}, {
     name: userName,
     id: DB.myId || "",
     region: DB.myRegion || "",
     sign: DB.mySignature || "",
     relation: "好友"
-  };
+  });
   return d;
 }
 
@@ -16324,8 +16347,8 @@ $("hisSearchInput").oninput = function(){
 function hisPeerAvatar(chat, name){
   var userName = (DB.myName || "用户").trim() || "用户";
   try{
-    var d = ensureHisAppBaseData(chat);
-    var pf = d.contactProfiles && d.contactProfiles[name];
+    var d = chat && chat.hisAppData;
+    var pf = d && d.contactProfiles && d.contactProfiles[name];
     if(pf && pf.avatar) return pf.avatar;
   }catch(e){}
   if(name === userName) return DB.myAvatar || "";
@@ -17017,6 +17040,105 @@ function openHisChatDetailView(charChat, peerName){
 
   var data = ensureHisAppBaseData(charChat);
   var msgs = (data.conversations && data.conversations[peerName]) || [];
+  var peerAvCached = hisPeerAvatar(charChat, peerName);
+
+  function buildHisMsgNode(m, index){
+    if(m.recalled){
+      var tip = document.createElement("div");
+      tip.className = "recalled-tip";
+      tip.textContent = m.text || "";
+      return tip;
+    }
+
+    var prev = index > 0 ? msgs[index - 1] : null;
+    var next = index < msgs.length - 1 ? msgs[index + 1] : null;
+    var isFirstInGroup = isWx ? true : (!prev || prev.recalled || prev.who !== m.who);
+    var isLastInGroup = isWx ? true : (!next || next.recalled || next.who !== m.who);
+
+    var row = document.createElement("div");
+    row.className = "row " + (m.who === "me" ? "me" : "bot") + (!isFirstInGroup ? " grouped" : "");
+
+    if(m.who !== "me"){
+      var avSlot = document.createElement("div");
+      avSlot.className = "av-slot";
+      if(isLastInGroup){
+        var av = document.createElement("div");
+        av.className = "av";
+        if(peerAvCached) av.style.backgroundImage = "url(" + peerAvCached + ")";
+        else av.textContent = (m.senderName || peerName || "?").charAt(0);
+        av.onclick = function(){
+          openHisContactProfileView(charChat, peerName, "hisChatDetailView");
+        };
+        avSlot.appendChild(av);
+      }
+      row.appendChild(avSlot);
+    }
+
+    var col = document.createElement("div");
+    col.className = "msg-col";
+
+    if(m.who !== "me" && isFirstInGroup && !isWx){
+      var sname = document.createElement("div");
+      sname.className = "sender-name";
+      sname.textContent = m.senderName || peerName;
+      col.appendChild(sname);
+    }
+
+    var b = document.createElement("div");
+    b.className = "b" + (isLastInGroup ? " tail" : "");
+
+    var handledSpecial = isWx ? buildWeChatSpecialBubble(b, m, charChat) : false;
+    if(!handledSpecial){
+      if(m.wxType === "sticker" && m.img){
+        b.classList.add("pic", "sticker");
+        var sim = document.createElement("img");
+        sim.loading = "lazy";
+        sim.decoding = "async";
+        sim.src = m.img;
+        b.appendChild(sim);
+      }else if(m.img){
+        b.classList.add("pic");
+        var im = document.createElement("img");
+        im.loading = "lazy";
+        im.decoding = "async";
+        im.src = m.img;
+        b.appendChild(im);
+      }else{
+        b.textContent = m.text || "";
+      }
+    }
+
+    col.appendChild(b);
+
+    if(isWx && m.wxType === "voice" && m.showVoiceText && m.voiceText){
+      var vtBox = document.createElement("div");
+      vtBox.className = "wx-voice-trans-box";
+      vtBox.textContent = m.voiceText;
+      col.appendChild(vtBox);
+    }
+
+    if(m.quote && m.quote.text){
+      var qb = document.createElement("div");
+      qb.className = "sub-box quote";
+      qb.textContent = formatSingleLineQuote(m.quote.text);
+      col.appendChild(qb);
+    }
+
+    row.appendChild(col);
+
+    if(isWx && m.who === "me"){
+      var mySlot = document.createElement("div");
+      mySlot.className = "av-slot";
+      var myAv = document.createElement("div");
+      myAv.className = "av";
+      if(charChat.avatar) myAv.style.backgroundImage = "url(" + charChat.avatar + ")";
+      else myAv.textContent = charName.charAt(0);
+      mySlot.appendChild(myAv);
+      row.appendChild(mySlot);
+    }
+
+    return row;
+  }
 
   if(!msgs.length){
     var emp = document.createElement("div");
@@ -17024,101 +17146,39 @@ function openHisChatDetailView(charChat, peerName){
     emp.textContent = "暂无消息";
     wrap.appendChild(emp);
   }else{
-    msgs.forEach(function(m, index){
-      if(m.recalled){
-        var tip = document.createElement("div");
-        tip.className = "recalled-tip";
-        tip.textContent = m.text || "";
-        wrap.appendChild(tip);
-        return;
+    var BATCH = 120;
+    var startIdx = Math.max(0, msgs.length - BATCH);
+    function renderSlice(from, to, prependBefore){
+      var frag = document.createDocumentFragment();
+      for(var i = from; i < to; i++){
+        frag.appendChild(buildHisMsgNode(msgs[i], i));
       }
-
-      var prev = index > 0 ? msgs[index - 1] : null;
-      var next = index < msgs.length - 1 ? msgs[index + 1] : null;
-      var isFirstInGroup = isWx ? true : (!prev || prev.recalled || prev.who !== m.who);
-      var isLastInGroup = isWx ? true : (!next || next.recalled || next.who !== m.who);
-
-      var row = document.createElement("div");
-      row.className = "row " + (m.who === "me" ? "me" : "bot") + (!isFirstInGroup ? " grouped" : "");
-
-      if(m.who !== "me"){
-        var avSlot = document.createElement("div");
-        avSlot.className = "av-slot";
-        if(isLastInGroup){
-          var av = document.createElement("div");
-          av.className = "av";
-          var pAv1 = hisPeerAvatar(charChat, peerName);
-          if(pAv1) av.style.backgroundImage = "url(" + pAv1 + ")";
-          else av.textContent = (m.senderName || peerName || "?").charAt(0);
-          av.onclick = function(){
-            openHisContactProfileView(charChat, peerName, "hisChatDetailView");
-          };
-          avSlot.appendChild(av);
-        }
-        row.appendChild(avSlot);
-      }
-
-      var col = document.createElement("div");
-      col.className = "msg-col";
-
-      if(m.who !== "me" && isFirstInGroup && !isWx){
-        var sname = document.createElement("div");
-        sname.className = "sender-name";
-        sname.textContent = m.senderName || peerName;
-        col.appendChild(sname);
-      }
-
-      var b = document.createElement("div");
-      b.className = "b" + (isLastInGroup ? " tail" : "");
-
-      var handledSpecial = isWx ? buildWeChatSpecialBubble(b, m, charChat) : false;
-      if(!handledSpecial){
-        if(m.wxType === "sticker" && m.img){
-          b.classList.add("pic", "sticker");
-          var sim = document.createElement("img");
-          sim.src = m.img;
-          b.appendChild(sim);
-        }else if(m.img){
-          b.classList.add("pic");
-          var im = document.createElement("img");
-          im.src = m.img;
-          b.appendChild(im);
+      if(prependBefore) wrap.insertBefore(frag, prependBefore);
+      else wrap.appendChild(frag);
+    }
+    var loadMoreBtn = null;
+    if(startIdx > 0){
+      loadMoreBtn = document.createElement("button");
+      loadMoreBtn.type = "button";
+      loadMoreBtn.className = "wx-empty-tip";
+      loadMoreBtn.style.cssText = "background:none;border:0;width:100%;padding:10px 0;cursor:pointer;font-size:13px;opacity:.75";
+      loadMoreBtn.textContent = "点击加载更早消息（还有 " + startIdx + " 条）";
+      loadMoreBtn.onclick = function(){
+        var prevH = wrap.scrollHeight;
+        var prevTop = wrap.scrollTop;
+        var nextStart = Math.max(0, startIdx - BATCH);
+        renderSlice(nextStart, startIdx, loadMoreBtn.nextSibling);
+        startIdx = nextStart;
+        if(startIdx <= 0){
+          loadMoreBtn.remove();
         }else{
-          b.textContent = m.text || "";
+          loadMoreBtn.textContent = "点击加载更早消息（还有 " + startIdx + " 条）";
         }
-      }
-
-      col.appendChild(b);
-
-      if(isWx && m.wxType === "voice" && m.showVoiceText && m.voiceText){
-        var vtBox = document.createElement("div");
-        vtBox.className = "wx-voice-trans-box";
-        vtBox.textContent = m.voiceText;
-        col.appendChild(vtBox);
-      }
-
-      if(m.quote && m.quote.text){
-        var qb = document.createElement("div");
-        qb.className = "sub-box quote";
-        qb.textContent = formatSingleLineQuote(m.quote.text);
-        col.appendChild(qb);
-      }
-
-      row.appendChild(col);
-
-      if(isWx && m.who === "me"){
-        var mySlot = document.createElement("div");
-        mySlot.className = "av-slot";
-        var myAv = document.createElement("div");
-        myAv.className = "av";
-        if(charChat.avatar) myAv.style.backgroundImage = "url(" + charChat.avatar + ")";
-        else myAv.textContent = charName.charAt(0);
-        mySlot.appendChild(myAv);
-        row.appendChild(mySlot);
-      }
-
-      wrap.appendChild(row);
-    });
+        wrap.scrollTop = prevTop + (wrap.scrollHeight - prevH);
+      };
+      wrap.appendChild(loadMoreBtn);
+    }
+    renderSlice(startIdx, msgs.length, null);
   }
 
   showView("hisChatDetailView", "enter");
