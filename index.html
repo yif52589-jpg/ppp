@@ -3706,6 +3706,7 @@ body.ui-liquid #hisAppHeaderTitle{
   font:700 28px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-.4px;color:var(--lq-text);padding-left:2px
 }
 body.ui-liquid #hisSearchBtn{display:none}
+#hisAppMainView.his-on-contacts #backFromHisMainBtn{display:none!important}
 body.ui-liquid #hisSearchWrap{grid-column:2;grid-row:2;background:transparent;border:0;padding:4px 14px 8px}
 body.ui-liquid #hisAppMainView.lq-his-sc-chats #hisSearchWrap,
 body.ui-liquid #hisAppMainView.lq-his-sc-contacts #hisSearchWrap{display:block}
@@ -8804,7 +8805,9 @@ $("savePersonaBtn").onclick = function(){
   savePersonaFields();
   showView("chatInfoView", "exit");
 };
+var cpAvTarget = null;
 $("pChangeAvBtn").onclick = function(){
+  cpAvTarget = null;
   $("avfile").click();
 };
 $("avfile").onchange = function(){
@@ -8812,15 +8815,39 @@ $("avfile").onchange = function(){
   this.value = "";
   if(!f) return;
   readImg(f, function(d){
-    var chat = curChat();
+    var chat = cpAvTarget || curChat();
+    cpAvTarget = null;
+    if(!chat) return;
     chat.avatar = d;
     saveDB();
-    refreshChatInfo();
+    try{ refreshChatInfo(); }catch(e){}
     renderWxChatList();
     renderWxContacts();
+    if(contactProfileChat === chat) renderContactProfile();
+    try{ renderMomentsFeed(); }catch(e){}
     redraw();
+    showMiniToast("已更换头像");
   }, 400);
 };
+/* 联系人资料页(p3)：点头像换头像 */
+(function(){
+  var av = $("cpAvatar");
+  if(!av) return;
+  av.style.cursor = "pointer";
+  av.onclick = function(){
+    if(cpSelf || !contactProfileChat) return;
+    cpAvTarget = contactProfileChat;
+    $("avfile").click();
+  };
+  var hav = $("hisCpAvatar");
+  if(hav){
+    hav.style.cursor = "pointer";
+    hav.onclick = function(){
+      if(!hisActivePeerName || hisActivePeerName === (DB.myName || "")) return;
+      var pf = $("hisPeerAvFile"); if(pf) pf.click();
+    };
+  }
+})();
 
 /* ==================== 联系人详情页 ==================== */
 var contactProfileBack = "chatView";
@@ -12263,6 +12290,10 @@ function render(m, chat, index){
         var bm = /^([\s\S]*?)\s*「([^」]+)」\s*$/.exec(String(m.text || ""));
         if(bm && bm[1].trim() && /[A-Za-z]/.test(bm[1])){ b.textContent = bm[1].trim(); glZh = bm[2].trim(); }
       }
+      if(glassOn && glZh === null && m.trans){
+        var _gz = String(m.trans).replace(/^\s*[「『]+|[」』]+\s*$/g, "").trim();
+        if(_gz){ b.textContent = m.text; glZh = _gz; }
+      }
       if(glZh === null) b.textContent = m.text;
     }
   }
@@ -12306,7 +12337,7 @@ function render(m, chat, index){
     qb.textContent = (qn ? qn + "：" : "") + formatSingleLineQuote(m.quote.text);
     col.appendChild(qb);
   }
-  if(m.trans){
+  if(m.trans && !(glassOn && typeof glZh === "string" && glZh)){
     var tbx = document.createElement("div");
     tbx.className = "sub-box";
     tbx.textContent = "「" + m.trans + "」";
@@ -13387,10 +13418,17 @@ function buildSystemPrompt(chat){
   });
 
   var expectedBotPatUser = buildBotPatUserText(botName);
-  if(!chat.patInitialized){
-    otherLines.push(
-      "[首次对话拍一拍后缀设置] 这是首次对话，请为【你自己的拍一拍动作】设置后缀或留空：留空请在回复中附带 {{留空}}，设后缀请用 {{后缀}}（如 {{的肩膀}}）。只能设你自己的，严禁修改用户的拍一拍后缀。主动拍用户只需写 {{拍一拍}}。"
-    );
+  var _needPat = !chat.patInitialized;
+  var _needSign = !chat.signInitialized && !(chat.charSign || "").trim();
+  if((_needPat || _needSign) && (chat._firstProfAsks || 0) < 3){
+    chat._firstProfAsks = (chat._firstProfAsks || 0) + 1;
+    var _fp = "[首次对话资料设置] 这是你和用户的首次对话，请在本次回复末尾用下面的格式，为【你自己】设置" +
+      (_needSign ? "朋友圈个性签名" : "") + (_needSign && _needPat ? "和" : "") + (_needPat ? "拍一拍后缀" : "") +
+      "（只设你自己的，严禁修改用户的；此标签只写一次，禁止混入聊天正文）：\n<修改资料>\n";
+    if(_needSign) _fp += "签名：一句话个性签名，不超过30字，符合你的人设与此刻心境，不加引号\n";
+    if(_needPat) _fp += "拍一拍：被拍时显示的后缀，如 的肩膀 / 的脑袋（不想设置就写 留空）\n";
+    _fp += "</修改资料>\n主动拍用户只需单独写 {{拍一拍}}。";
+    otherLines.push(_fp);
   }else{
     otherLines.push(
       "[拍一拍规则] 你的拍一拍后缀：" + (chat.charPatSuffix ? ("{{" + chat.charPatSuffix + "}}") : "{{留空}}") +
@@ -13636,7 +13674,7 @@ function applyCharMetaAndOtherChatsFromReply(rawText, chat, dry){
           if(vi && vi.length <= 30){ chat.charId = vi; changed = true; }
         }else if(mSign){
           var vs = cleanV(mSign[1]);
-          if(vs && vs.length <= 80){ chat.charSign = vs; changed = true; }
+          if(vs && vs.length <= 80){ chat.charSign = vs; chat.signInitialized = true; changed = true; }
         }else if(mPat){
           var vp = cleanV(mPat[1]);
           if(/^(留空|无|空|清空)$/.test(vp)){
@@ -14018,7 +14056,7 @@ function makeBotItem(line, chat){
       }else if(pKey === "id" && pVal.length <= 30){
         chat.charId = pVal;
       }else if((pKey === "签名" || pKey === "个性签名") && pVal.length <= 80){
-        chat.charSign = pVal;
+        chat.charSign = pVal; chat.signInitialized = true;
       }else if((pKey === "拍一拍" || pKey === "拍一拍后缀")){
         chat.charPatSuffix = /^(留空|无|空|清空)$/.test(pVal) ? "" : pVal.slice(0, 16);
         chat.patInitialized = true;
@@ -16295,6 +16333,8 @@ function switchHisSubTab(tabName){
   var themeLabel = (chat && chat.theme) ? chat.theme : appThemeName();
   if($("hisTabChatLabel")) $("hisTabChatLabel").textContent = themeLabel;
 
+  var _hm = $("hisAppMainView");
+  if(_hm) _hm.classList.toggle("his-on-contacts", tabName === "contacts");
   var headerOuter = $("hisHeaderOuter");
   var actions = $("hisHeaderActions");
   var searchWrap = $("hisSearchWrap");
@@ -16747,6 +16787,9 @@ function renderHisAppMainContent(chat){
   });
 
   if(!kw){
+    contactsEl.appendChild(contactEntryRow("#7C90A9",
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
+      "查看自己的软件", function(){ showView("mainView", "exit"); }));
     contactsEl.appendChild(contactEntryRow("#f59a3c",
       '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12 3C7 3 3 6.4 3 10.6c0 2.3 1.2 4.3 3.1 5.7L5.4 20l3.6-1.8c1 .3 2 .4 3 .4 5 0 9-3.4 9-7.6S17 3 12 3z"/></svg>',
       "仅聊天的朋友", function(){ openHisChatOnlyList(chat); }));
