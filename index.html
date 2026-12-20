@@ -3534,6 +3534,11 @@ body.lq-mode-dark #chatView.theme-glass{
 #chatView.theme-glass .row.bot .gl-bwrap{
   padding-left:10px;border-left:1.5px solid var(--gl-line);display:flex;flex-direction:column;align-items:flex-start
 }
+#chatView.theme-glass .row.bot .gl-bwrap{padding-left:0;border-left:0}
+#chatView.theme-glass .gl-bbar{display:flex;flex-direction:column;max-width:100%}
+#chatView.theme-glass .row.bot .gl-bbar{padding-left:10px;border-left:1.5px solid var(--gl-line);align-items:flex-start}
+#chatView.theme-glass .row.me .gl-bbar{align-items:flex-end}
+#chatView.theme-glass .row.bot .gl-zh{margin-left:11.5px}
 #chatView.theme-glass .row.me .gl-bwrap{
   display:flex;flex-direction:column;align-items:flex-end
 }
@@ -3706,7 +3711,7 @@ body.ui-liquid #hisAppHeaderTitle{
   font:700 28px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-.4px;color:var(--lq-text);padding-left:2px
 }
 body.ui-liquid #hisSearchBtn{display:none}
-#hisAppMainView.his-on-contacts #backFromHisMainBtn{display:none!important}
+#hisAppMainView.his-on-contacts #backFromHisMainBtn,body.ui-liquid #hisAppMainView #backFromHisMainBtn{display:none!important}
 body.ui-liquid #hisSearchWrap{grid-column:2;grid-row:2;background:transparent;border:0;padding:4px 14px 8px}
 body.ui-liquid #hisAppMainView.lq-his-sc-chats #hisSearchWrap,
 body.ui-liquid #hisAppMainView.lq-his-sc-contacts #hisSearchWrap{display:block}
@@ -12302,19 +12307,20 @@ function render(m, chat, index){
   if(glassOn){
     var bwrap = document.createElement("div");
     bwrap.className = "gl-bwrap";
+    var bbar = document.createElement("div"); bbar.className = "gl-bbar"; bwrap.appendChild(bbar);
     if(m.quote && m.quote.text){
       var qbox = document.createElement("div"); qbox.className = "gl-qbox";
       var gq = document.createElement("div"); gq.className = "gl-q";
       var gs = document.createElement("span"); var qt = Array.from(String(formatSingleLineQuote(m.quote.text)));
       gs.textContent = qt.length > 5 ? qt.slice(0, 5).join("") + "…" : qt.join("");
-      gq.appendChild(gs); qbox.appendChild(gq); qbox.appendChild(b); bwrap.appendChild(qbox);
+      gq.appendChild(gs); qbox.appendChild(gq); qbox.appendChild(b); bbar.appendChild(qbox);
       if(window.ResizeObserver) new ResizeObserver(function(){
         var w = b.offsetWidth; if(!w) return;
         qbox.style.setProperty("--c", (w / 2) + "px");
         qbox.style.setProperty("--pw", gs.offsetWidth + "px");
         qbox.classList.toggle("narrow", w < gs.offsetWidth + 24);
       }).observe(b);
-    }else bwrap.appendChild(b);
+    }else bbar.appendChild(b);
     if(typeof glZh === "string" && glZh){
       var glz = document.createElement("div"); glz.className = "gl-zh"; glz.textContent = glZh; bwrap.appendChild(glz);
     }
