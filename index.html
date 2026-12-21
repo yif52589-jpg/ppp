@@ -281,6 +281,16 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-famil
   transition:transform .26s cubic-bezier(.22,.72,.35,1),opacity .22s ease;
   opacity:0;pointer-events:none
 }
+#inAppBanner{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+#wxChatList{overflow-x:hidden;overflow-x:clip}
+#wxChatList .wx-chat-row{touch-action:pan-y;transition:translate .22s ease,background .12s}
+#wxChatList .wx-chat-row.swiped{overflow:visible}
+.swipe-acts{position:absolute;left:100%;top:0;bottom:0;width:152px;display:flex;visibility:hidden;transition:visibility 0s .22s}
+.wx-chat-row.swiped .swipe-acts{visibility:visible;transition:none}
+.swipe-acts button{flex:1;border:0;padding:0;color:#fff;font-size:14px;background:#e9a04f;cursor:pointer}
+.swipe-acts button.del{background:#e45d56}
+.swipe-acts.confirm button:not(.sure){display:none}
+body.ui-liquid .swipe-acts{margin-left:8px;border-radius:24px;overflow:hidden}
 #inAppBanner.show{
   transform:translate(-50%,0);opacity:1;pointer-events:auto
 }
@@ -7024,11 +7034,10 @@ function triggerIncomingMessageNotify(chat, msgItem){
   $("bannerTitle").textContent = sender + " · " + customPrompt;
   $("bannerSub").textContent = preview || customPrompt;
 
+  banner.dataset.chatId = (chat && chat.id) || "";
+  banner.style.transition = banner.style.transform = banner.style.opacity = "";
   banner.classList.add("show");
-  clearTimeout(bannerHideTimer);
-  bannerHideTimer = setTimeout(function(){
-    banner.classList.remove("show");
-  }, 2600);
+  scheduleBannerHide();
 }
 
 var activeViewId = "mainView";
@@ -7650,7 +7659,10 @@ function attachChatListLongPress(rowEl, chat){
     openChatListMenu(chat, rowEl);
   });
 
+  var swipeState = addRowSwipe(rowEl, chat, clearTimer);
+
   rowEl.onclick = function(){
+    if(swipeState.consumeTap()) return;
     if(longPressed){
       longPressed = false;
       return;
@@ -7658,6 +7670,171 @@ function attachChatListLongPress(rowEl, chat){
     openChatRoom(chat.id);
   };
 }
+
+/* 聊天列表左滑：置顶 / 删除（点一次后两格合并，再点一次确认） */
+var openSwipeRow = null;
+function closeRowSwipe(){
+  if(!openSwipeRow) return;
+  var r = openSwipeRow;
+  openSwipeRow = null;
+  r.style.translate = "";
+  r.classList.remove("swiped");
+}
+document.addEventListener("touchstart", function(e){
+  if(openSwipeRow && !openSwipeRow.contains(e.target)) closeRowSwipe();
+}, {passive: true, capture: true});
+
+function addRowSwipe(row, chat, cancelLongPress){
+  var sx = 0, sy = 0, base = 0, dx = 0, dir = "", swiped = false, acts = null;
+
+  function width(){ return document.body.classList.contains("ui-liquid") ? 160 : 152; }
+
+  function build(){
+    if(acts) row.removeChild(acts);
+    acts = document.createElement("div");
+    acts.className = "swipe-acts";
+    [
+      {cls: "pin", label: chat.pinned ? "取消置顶" : "置顶", run: function(c){ c.pinned = !c.pinned; }},
+      {cls: "del", label: "删除", run: function(c){
+        if(pendingBatchChatId === c.id) clearSendWait();
+        c.msgs = [];
+        c.unread = false;
+        c.unreadCount = 0;
+        c.hiddenInList = true;
+      }}
+    ].forEach(function(a){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = a.cls;
+      b.textContent = a.label;
+      b.onclick = function(e){
+        e.stopPropagation();
+        if(!b.classList.contains("sure")){
+          b.classList.add("sure");
+          acts.classList.add("confirm");
+          b.textContent = "确认" + a.label;
+          return;
+        }
+        var c = DB.chats.find(function(x){return x.id === chat.id;});
+        closeRowSwipe();
+        if(!c) return;
+        a.run(c);
+        saveDB();
+        renderWxChatList();
+        updateTabChatsBadge();
+      };
+      acts.appendChild(b);
+    });
+    ["touchstart", "mousedown", "click", "contextmenu"].forEach(function(n){
+      acts.addEventListener(n, function(e){ e.stopPropagation(); }, {passive: true});
+    });
+    row.appendChild(acts);
+  }
+
+  row.addEventListener("touchstart", function(e){
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    base = openSwipeRow === row ? -width() : 0;
+    dx = base;
+    dir = "";
+    swiped = false;
+  }, {passive: true});
+
+  row.addEventListener("touchmove", function(e){
+    var mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+    if(!dir){
+      if(Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      dir = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+      if(dir === "x" && (mx < 0 || base < 0)){
+        cancelLongPress();
+        if(base === 0) build();
+        row.classList.add("swiped");
+        row.style.transition = "none";
+      }else{
+        dir = "y";
+      }
+    }
+    if(dir !== "x") return;
+    swiped = true;
+    dx = Math.max(-width(), Math.min(0, base + mx));
+    row.style.translate = dx + "px 0";
+  }, {passive: true});
+
+  function end(){
+    if(dir !== "x") return;
+    dir = "";
+    row.style.transition = "";
+    if(dx < -width() / 3){
+      if(openSwipeRow && openSwipeRow !== row) closeRowSwipe();
+      openSwipeRow = row;
+      row.style.translate = -width() + "px 0";
+    }else{
+      openSwipeRow = row;
+      closeRowSwipe();
+    }
+    setTimeout(function(){ swiped = false; }, 350);
+  }
+  row.addEventListener("touchend", end);
+  row.addEventListener("touchcancel", end);
+
+  return {consumeTap: function(){
+    if(swiped){ swiped = false; return true; }
+    if(openSwipeRow === row){ closeRowSwipe(); return true; }
+    return false;
+  }};
+}
+
+/* 消息弹窗：左右滑删除，点击进入对应聊天 */
+function hideBanner(){
+  clearTimeout(bannerHideTimer);
+  $("inAppBanner").classList.remove("show");
+}
+function scheduleBannerHide(){
+  clearTimeout(bannerHideTimer);
+  bannerHideTimer = setTimeout(hideBanner, 4000);
+}
+(function(){
+  var el = $("inAppBanner");
+  if(!el) return;
+  var sx = 0, dx = 0, moved = false;
+  el.addEventListener("touchstart", function(e){
+    clearTimeout(bannerHideTimer);
+    sx = e.touches[0].clientX;
+    dx = 0;
+    moved = false;
+    el.style.transition = "none";
+  }, {passive: true});
+  el.addEventListener("touchmove", function(e){
+    dx = e.touches[0].clientX - sx;
+    if(Math.abs(dx) > 8) moved = true;
+    el.style.transform = "translate(calc(-50% + " + dx + "px),0)";
+    el.style.opacity = Math.max(.2, 1 - Math.abs(dx) / 300);
+  }, {passive: true});
+  function end(){
+    el.style.transition = "";
+    if(Math.abs(dx) > 70){
+      el.style.transform = "translate(calc(-50% + " + (dx > 0 ? 500 : -500) + "px),0)";
+      el.style.opacity = "0";
+      clearTimeout(bannerHideTimer);
+      bannerHideTimer = setTimeout(function(){
+        el.classList.remove("show");
+        el.style.transform = el.style.opacity = "";
+      }, 260);
+    }else{
+      el.style.transform = el.style.opacity = "";
+      scheduleBannerHide();
+    }
+    dx = 0;
+  }
+  el.addEventListener("touchend", end);
+  el.addEventListener("touchcancel", end);
+  el.addEventListener("click", function(){
+    if(moved){ moved = false; return; }
+    var id = el.dataset.chatId;
+    hideBanner();
+    if(id && DB.chats.some(function(c){return c.id === id;})) openChatRoom(id);
+  });
+})();
 
 function getMsgPreviewText(last){
   if(!last) return "";
