@@ -13848,6 +13848,8 @@ function parseThinkAndLines(rawObj, chat, dry){
   cleaned = applyCharMetaAndOtherChatsFromReply(cleaned, chat || curChat(), !!dry);
   cleaned = extractAndPublishMomentFromReply(cleaned, chat || curChat(), !!dry);
 
+  cleaned = cleaned.replace(/〔时间：[^〕\r\n]*〕/g, "");
+
   var lines = cleaned
     .split(/\r?\n+/)
     .map(function(s){return s.trim();})
@@ -14569,6 +14571,28 @@ function buildGeminiBody(chat, userText, webSearchContext){
     }
   }
 
+  /* 时间感知：隔了1小时以上或跨天时，在消息前插入时间标记（只发给模型，聊天界面不显示） */
+  var timeMarks = {};
+  if(DB.sendRealTime){
+    var prevT = 0;
+    history.forEach(function(m, i){
+      var t = m.time || Date.now();
+      var d = new Date(t);
+      if(!prevT || t - prevT >= 3600000 || new Date(prevT).toDateString() !== d.toDateString()){
+        var mm = d.getMinutes();
+        timeMarks[i] = "〔时间：" + d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " +
+          d.getHours() + ":" + (mm < 10 ? "0" : "") + mm + "〕\n";
+      }
+      prevT = t;
+    });
+    sys = (sys ? (sys + "\n\n") : "") +
+      "【时间感知】\n" +
+      "聊天记录里的〔时间：…〕是系统标记，表示之后的消息是什么时候发的，回复里不要模仿或输出。\n" +
+      "回复前先对比上一段聊天和“当前现实时间”相隔多久。\n" +
+      "隔了几小时或几天，之前“正在做、马上要做”的事（上课、吃饭、睡觉、下雪等）都视为已经过去，不要再催促或当成现在。\n" +
+      "可以像真人一样自然提起过去的事，一切以对方最新的消息和当前现实时间为准。";
+  }
+
   var payload = {
     contents: history.map(function(m, idx){
       var parts = [];
@@ -14582,6 +14606,7 @@ function buildGeminiBody(chat, userText, webSearchContext){
       }else{
         parts.push({text: txt || "[图片]"});
       }
+      if(timeMarks[idx]) parts.unshift({text: timeMarks[idx]});
       return {role: m.who === "me" ? "user" : "model", parts: parts};
     })
   };
