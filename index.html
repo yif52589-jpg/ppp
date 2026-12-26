@@ -24170,17 +24170,17 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
 </style>
 <style>
 #mgView #mgIsland{flex:1;min-width:0;height:48px;margin:0;position:relative;z-index:5}
-#mgView #mgLog{position:absolute;top:2px;left:0;right:0;width:auto;height:auto!important;overflow:visible;background:none;box-shadow:none;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end}
+#mgView #mgLog{position:absolute;top:26px;left:0;right:0;width:auto;height:auto!important;overflow:visible;background:none;box-shadow:none;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end}
 #mgView #mgLog .mg-say{display:block;max-width:100%;min-height:0;margin:0;padding:8px 13px;border-radius:18px 6px 18px 18px;background:#000!important;color:#fff!important;font-size:13px;line-height:1.45;white-space:pre-line}
 #mgView #mgLog .mg-say:not(:last-child){display:none}
 #mgView #mgFoot{position:relative}
 #mgView #mgPend{position:absolute;left:0;right:0;bottom:100%;max-height:none;overflow:visible;align-items:flex-start;z-index:5}
 #mgView .mg-pend:not(:last-child){display:none}
-#mgView .mg-flip{height:20px;margin:-6px 0 10px;font-size:12px;text-align:center;opacity:.75;white-space:nowrap;overflow:hidden}
+#mgView .mg-flip{height:34px;margin:-6px 0 8px;font-size:11px;line-height:17px;text-align:center;opacity:.75;overflow-y:auto}
 #mgView.inmenu #mgIsland{display:none}
 #mgView .mg-top{align-items:flex-start}
 #mgView #mgBack,#mgView .mg-top b{height:48px;line-height:48px}
-#mgView #mgOpp{align-self:flex-start;margin-left:auto}
+#mgView #mgOpp{align-self:flex-start;margin-left:auto;position:relative;top:24px}
 #mgView #mgAva{width:48px;height:48px}
 </style>
 <div id="mgView">
@@ -24230,9 +24230,8 @@ function MG_INVITE(v){
   var away={active:false,wasAway:false,pending:false,rounds:[]};
   function flushAway(){
     if(!away.pending||!away.rounds.length)return;
-    var d=document.createElement("div");d.className="mg-sys mg-away-note";
-    d.textContent="他在你走的时候翻了：\n"+away.rounds.join("\n");
-    log.appendChild(d);fit();log.scrollTop=log.scrollHeight;
+    G.flip="你离开时他翻了："+away.rounds.join("；");
+    var line=body.querySelector(".mg-flip");if(line)line.textContent=G.flip;
     away.pending=false;away.rounds=[];
   }
   document.addEventListener("visibilitychange",function(){
