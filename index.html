@@ -23976,15 +23976,52 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
 })();
 </script>
 
-<!-- 轻量化补丁：保留原有功能与交互，仅降低移动端视觉特效开销 -->
+<!-- 轻量化补丁：保留功能；降低特效成本，并改善暗色背景下的前后景区分 -->
 <style id="lightweight-performance-patch">
 @media (max-width: 600px) {
-  /* 毛玻璃模糊在手机上成本较高；保留原半透明底色与边框 */
+  /* 默认关闭非核心区域的模糊，避免整页大量 backdrop-filter 同时运行 */
   *, *::before, *::after {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
+
+  /* 暗色自定义背景：卡片加深，背景仍可透出但不再抢文字 */
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) {
+    --lq-glass: rgba(8, 10, 15, .80);
+    --lq-glass2: rgba(5, 7, 12, .72);
+    --lq-bd: rgba(255, 255, 255, .19);
+    --lq-hi: rgba(255, 255, 255, .10);
+    --lq-sh: 0 8px 22px rgba(0, 0, 0, .20);
+  }
+
+  /* 只给主要内容卡片保留轻微模糊；5px 比原来的 24px 轻很多 */
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) .wx-chat-row,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) .wx-group,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) .wx-fav-pin-bar,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) #mainView .wx-tabbar,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) #lqRecent,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) #lqPCard,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) #lqRail,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) #lqRail .lq-slogan,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) .wx-search-input {
+    -webkit-backdrop-filter: blur(5px) !important;
+    backdrop-filter: blur(5px) !important;
+  }
+
+  /* 搜索框单独加深，避免背景细节穿透影响输入 */
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) .wx-search-input {
+    background-color: rgba(8, 10, 15, .82) !important;
+    border-color: rgba(255, 255, 255, .22) !important;
+  }
+
+  /* 左侧栏与底栏略深，形成清晰的界面分区 */
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) #lqRail,
+  body.ui-liquid.lq-has-bg:not(.lq-mode-light) #mainView .wx-tabbar {
+    background-color: rgba(5, 7, 12, .48);
+    border-color: rgba(255, 255, 255, .16);
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
