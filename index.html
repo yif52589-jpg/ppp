@@ -24183,7 +24183,7 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
 #mgView .mg-flip{height:34px;margin:-6px 0 8px;font-size:11px;line-height:17px;text-align:center;opacity:.75;overflow-y:auto}
 #mgView .mg-char-row{flex-direction:column;align-items:center}
 #mgView .mg-char-row .mg-char-trigger{width:56%;justify-content:center;position:relative}
-#mgView .mg-char-row .mg-char-trigger:after{position:absolute;right:14px;margin:0}
+#mgView .mg-char-row .mg-char-trigger:after{position:static;margin:0 0 0 10px}
 #mgView .mg-char-row .mg-char-list{width:56%}
 #mgView .mg-char-row .mg-char-option span{flex:1;text-align:center}
 #mgView .mg-note{font-size:11px;opacity:.7;text-align:center;margin:-32px 0 30px}
@@ -24192,7 +24192,7 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
 #mgView #mgBody:not(.mid)>*{flex:none}
 #mgView #mgBody:not(.mid)>.mg-grid{flex:1;min-height:0;width:100%;gap:8px 12px;margin-bottom:44px}
 #mgView #mgBody:not(.mid) .mg-card{aspect-ratio:auto;width:100%;height:100%;min-width:0;min-height:0;margin:0}
-#mgView .mg-char-row .mg-char-trigger{width:auto!important;min-width:136px;max-width:80%;padding-left:36px;padding-right:36px}
+#mgView .mg-char-row .mg-char-trigger{width:auto!important;min-width:0;max-width:80%;padding-left:18px;padding-right:18px}
 #mgView .mg-char-row .mg-char-list{width:auto!important;min-width:170px;max-width:80%}
 #mgView.inmenu #mgIsland{display:none}
 #mgView .mg-top{align-items:flex-start}
@@ -24350,7 +24350,9 @@ function MG_INVITE(v){
       if(!m)throw new Error("回复看不懂");
       speak(t);
       var ok=m[1]==="true";
-      chatNote(c,nameOf(c)+(ok?" 同意了你的翻牌邀请":" 拒绝了你的翻牌邀请"),ok?"":"（系统记录：你拒绝了"+(DB.myName||"用户")+"的翻数字游戏邀请）");
+      var said=[],sm=t.match(/"say"\s*:\s*(\[[\s\S]*?\]\s*(?=[,}])|"(?:\\.|[^"\\])*")/);
+      if(sm){try{said=[].concat(JSON.parse(sm[1])).filter(Boolean).slice(0,3)}catch(e){}}
+      chatNote(c,nameOf(c)+(ok?" 同意了你的翻牌邀请":" 拒绝了你的翻牌邀请"),ok?"":"（系统记录：你拒绝了"+(DB.myName||"用户")+"的翻数字游戏邀请"+(said.length?"，当时回复："+said.join("\n"):"")+"）");
       body.innerHTML=sys+'<div class="mg-sys">'+esc(nameOf(c))+(ok?" 同意了你的游戏":" 拒绝了你的游戏")+'</div><div class="mg-msg">'+(ok?"系统：对局即将开始":"系统：对方暂时没有接受邀请")+'</div><div class="mg-row" style="justify-content:center"><button type="button" class="sel" data-act="'+(ok?"start":"invite")+'">'+(ok?"掷骰子开始":"再邀请一次")+'</button><button type="button" data-act="menu">返回选择</button></div>';
     }).catch(function(e){
       if(G!==g)return;
