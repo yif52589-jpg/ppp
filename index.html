@@ -24157,27 +24157,32 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
 @keyframes mgDiceRoll{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-5px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-4px)}}
 .mg-box{background:#fff;border:1.5px solid #000;border-radius:18px;padding:18px 24px;min-width:220px;text-align:center;animation:mgUp .3s}
 .mg-box p{margin:8px 0 16px;font-size:18px;font-weight:700}
-/* 对手选择底部弹层 */
-#mgCharSheet{position:absolute;inset:0;z-index:12;display:none;align-items:flex-end;background:rgba(0,0,0,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-#mgCharSheet.on{display:flex;animation:mgSheetFade .2s ease both}
-@keyframes mgSheetFade{from{opacity:0}to{opacity:1}}
-.mg-sheet-panel{width:100%;max-height:min(72vh,620px);overflow:hidden;background:#1d1f26;color:#f4f5f8;border-radius:28px 28px 0 0;padding:12px 16px calc(18px + env(safe-area-inset-bottom,0));box-shadow:0 -12px 42px #0005;animation:mgSheetUp .28s cubic-bezier(.2,.8,.2,1) both}
-@keyframes mgSheetUp{from{transform:translateY(35px)}to{transform:translateY(0)}}
-.mg-sheet-grip{width:38px;height:4px;border-radius:8px;background:#777;margin:0 auto 16px}
-.mg-sheet-title{font-size:17px;font-weight:650;padding:4px 6px 14px}
-.mg-char-list{overflow-y:auto;max-height:calc(min(72vh,620px) - 110px);overscroll-behavior:contain}
-.mg-char-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 8px!important;border:0!important;border-bottom:1px solid #41434b!important;border-radius:0!important;background:transparent!important;color:#f3f4f7!important;text-align:left;font-size:17px!important}
+/* 对手下拉列表 */
+.mg-char-list{display:none;width:100%;max-height:240px;overflow-y:auto;overscroll-behavior:contain;border:1.5px solid currentColor;border-radius:12px;padding:0 10px;box-sizing:border-box}
+.mg-char-list.on{display:block}
+.mg-char-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 8px!important;border:0!important;border-bottom:1px solid rgba(128,128,128,.4)!important;border-radius:0!important;background:transparent!important;color:inherit!important;text-align:left;font-size:17px!important}
 .mg-char-option:last-child{border-bottom:0!important}
-.mg-char-option .mg-radio{width:20px;height:20px;border:2px solid #9297a0;border-radius:50%;flex:none;position:relative}
-.mg-char-option.active .mg-radio{border-color:#a9c9ff}
-.mg-char-option.active .mg-radio:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#a9c9ff}
+.mg-char-option .mg-radio{width:20px;height:20px;border:2px solid currentColor;border-radius:50%;flex:none;position:relative}
+.mg-char-option.active .mg-radio{border-color:currentColor}
+.mg-char-option.active .mg-radio:after{content:"";position:absolute;inset:4px;border-radius:50%;background:currentColor}
 .mg-char-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:48px;text-align:left}
 .mg-char-trigger:after{content:"⌄";font-size:20px;margin-left:12px}
 </style>
+<style>
+#mgView #mgIsland{flex:none;height:auto;margin:0;position:static}
+#mgView #mgLog{position:static;width:100%;height:auto!important;overflow:visible;background:none;box-shadow:none;touch-action:auto;pointer-events:none}
+#mgView #mgLog .mg-say{display:block;width:fit-content;max-width:88%;min-height:0;margin:4px auto;padding:4px 12px;border-radius:12px;background:rgba(128,128,128,.28)!important;color:inherit!important;font-size:12px;text-align:center;white-space:pre-line}
+#mgView #mgLog .mg-say:not(:nth-last-child(-n+3)){display:none}
+#mgView.inmenu #mgIsland{display:none}
+#mgView .mg-top{align-items:flex-start}
+#mgView #mgBack,#mgView .mg-top b{height:48px;line-height:48px}
+#mgView #mgOpp{align-self:flex-start;margin-left:auto}
+#mgView #mgAva{width:48px;height:48px}
+</style>
 <div id="mgView">
-  <div class="mg-top"><button type="button" id="mgBack" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>翻数字</b><div id="mgIsland"><div id="mgLog"></div></div><div class="mg-who" id="mgOpp"><div id="mgAva"></div><span></span></div></div>
+  <div class="mg-top"><button type="button" id="mgBack" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>翻数字</b><div class="mg-who" id="mgOpp"><div id="mgAva"></div><span></span></div></div>
+  <div id="mgIsland"><div id="mgLog"></div></div>
   <div id="mgBody"></div>
-  <div id="mgCharSheet" aria-hidden="true"><div class="mg-sheet-panel"><div class="mg-sheet-grip"></div><div class="mg-sheet-title">选择对手</div><div class="mg-char-list" id="mgCharList"></div></div></div>
   <div id="mgEnd"><div class="mg-box"><small>系统</small><p></p><button type="button" data-act="close">好</button></div></div>
   <div id="mgFoot"><div id="mgPend"></div><input id="mgInput" type="text" enterkeyhint="send" placeholder="想说的话，按换行发送" autocomplete="off">
     <div class="mg-bar"><div class="mg-who"><div id="mgMyAva"></div><span id="mgMyScore"></span></div>
@@ -24212,11 +24217,11 @@ function MG_INVITE(v){
   function btns(key,list){return '<div class="mg-row">'+list.map(function(o){return '<button type="button" data-k="'+key+'" data-v="'+o[0]+'" class="'+(String(set[key])===String(o[0])?"sel":"")+'">'+o[1]+'</button>'}).join("")+'</div>'}
 
   function openCharSheet(){
-    var sheet=$("mgCharSheet"),list=$("mgCharList");
+    var list=$("mgCharList");
+    if(list.classList.contains("on")){list.classList.remove("on");return}
     list.innerHTML=chars().map(function(c){var id=String(c.id);return '<button type="button" class="mg-char-option '+(id===String(set.char)?"active":"")+'" data-char-id="'+esc(id)+'"><span>'+esc(nameOf(c))+'</span><i class="mg-radio"></i></button>'}).join("")||'<div class="mg-msg">暂无可选择的联系人</div>';
-    sheet.classList.add("on");sheet.setAttribute("aria-hidden","false");
+    list.classList.add("on");list.scrollIntoView({block:"nearest"});
   }
-  function closeCharSheet(){var sheet=$("mgCharSheet");sheet.classList.remove("on");sheet.setAttribute("aria-hidden","true")}
   function info(c){return {name:c.name||nameOf(c),user:DB.myName||"用户",persona:c.charPersona||"无",world:c.worldView||"无",userPersona:getBoundUserPersonaText(c)||"无"}}
   var log=$("mgLog"),ava=$("mgAva"),run=0;
   var away={active:false,wasAway:false,pending:false,rounds:[]};
@@ -24240,7 +24245,7 @@ function MG_INVITE(v){
   }
   function speak(text){
     var list=[];
-    var m=text.match(/"say"\\s*:\\s*(\\[[\\s\\S]*?\\]\\s*(?=[,}])|"(?:\\\\.|[^"\\\\])*")/);
+    var m=text.match(/"say"\s*:\s*(\[[\s\S]*?\]\s*(?=[,}])|"(?:\\.|[^"\\])*")/);
     if(m){try{list=[].concat(JSON.parse(m[1]))}catch(e){}}
     var r=run;
     list=list.filter(Boolean).slice(0,3);
@@ -24249,7 +24254,8 @@ function MG_INVITE(v){
     list.forEach(function(t){
       setTimeout(function(){
         if(r!==run)return;
-        var d=document.createElement("div");d.className="mg-say";d.textContent=t;log.appendChild(d);
+        var d=document.createElement("div");var who=chars().filter(function(x){return x.id===set.char})[0];
+        d.className="mg-say";d.textContent=(who?nameOf(who)+"：":"")+t;log.appendChild(d);
         fit();log.scrollTop=log.scrollHeight;
       },delay);
       // 字数越多，阅读停留越久；下一条不会急着顶上来
@@ -24257,38 +24263,8 @@ function MG_INVITE(v){
     });
   }
   var startY=0,lastY=null,moved=false;
-  function fit(){
-    var open=log.classList.contains("open"),last=log.lastElementChild;
-    log.style.height=(open?Math.min(log.scrollHeight,260):last?last.offsetHeight:48)+"px";
-    if(!open)log.scrollTop=log.scrollHeight;
-  }
-  function shut(){log.classList.remove("open");fit();setTimeout(fit,360)}
-  function toggle(){
-    if(log.classList.contains("open"))return shut();
-    if(!log.lastElementChild)return;
-    log.classList.add("open");fit();setTimeout(function(){fit();log.scrollTop=log.scrollHeight},360);
-  }
-  var islandPress=null,longPressed=false;
-  log.addEventListener("pointerdown",function(e){
-    startY=lastY=e.clientY;moved=false;longPressed=false;
-    clearTimeout(islandPress);
-    islandPress=setTimeout(function(){longPressed=true;if(!log.classList.contains("open"))toggle()},380);
-  });
-  log.addEventListener("pointermove",function(e){
-    if(lastY===null)return;
-    if(Math.abs(e.clientY-startY)>8){moved=true;clearTimeout(islandPress)}
-    if(log.classList.contains("open"))log.scrollTop-=e.clientY-lastY;
-    lastY=e.clientY;
-  });
-  log.addEventListener("pointerup",function(){
-    clearTimeout(islandPress);
-    if(lastY!==null&&!moved&&!longPressed)toggle();
-    lastY=null;
-  });
-  log.addEventListener("pointercancel",function(){clearTimeout(islandPress);lastY=null});
-  log.addEventListener("contextmenu",function(e){e.preventDefault()});
-  view.addEventListener("pointerdown",function(e){if(!log.contains(e.target)&&log.classList.contains("open"))shut()});
-
+  function fit(){}
+  function shut(){}
   var foot=$("mgFoot"),pend=$("mgPend"),input=$("mgInput"),editing=-1,press;
   function theme(){
     var v="auto";try{v=localStorage.getItem("lq-color-scheme")||"auto"}catch(e){}
@@ -24334,6 +24310,11 @@ function MG_INVITE(v){
     else{editing=+b.dataset.edit;input.value=G.pend[editing];openInput();drawPend()}
   });
 
+  function chatNote(c,text){
+    if(!c||!c.msgs)return;
+    add({who:"sys",recalled:true,text:text,time:Date.now()},c);saveDB();
+  }
+
   function invite(){
     view.classList.remove("inmenu");
     var c=chars().filter(function(x){return x.id===set.char})[0];
@@ -24347,6 +24328,7 @@ function MG_INVITE(v){
       if(!m)throw new Error("回复看不懂");
       speak(t);
       var ok=m[1]==="true";
+      chatNote(c,nameOf(c)+(ok?" 同意了你的翻牌邀请":" 拒绝了你的翻牌邀请"));
       body.innerHTML=sys+'<div class="mg-sys">'+esc(nameOf(c))+(ok?" 同意了你的游戏":" 拒绝了你的游戏")+'</div><div class="mg-msg">'+(ok?"系统：对局即将开始":"系统：对方暂时没有接受邀请")+'</div><div class="mg-row" style="justify-content:center"><button type="button" class="sel" data-act="'+(ok?"start":"invite")+'">'+(ok?"掷骰子开始":"再邀请一次")+'</button><button type="button" data-act="menu">返回选择</button></div>';
     }).catch(function(e){
       if(G!==g)return;
@@ -24363,7 +24345,7 @@ function MG_INVITE(v){
       var cs=chars();
       if(!cs.some(function(c){return c.id===set.char}))set.char=cs[0]?cs[0].id:"";
       var selected=cs.filter(function(c){return String(c.id)===String(set.char)})[0]||cs[0];
-      h+='对手<div class="mg-row"><button type="button" class="mg-char-trigger" id="mgCharTrigger">'+esc(selected?nameOf(selected):"选择联系人")+'</button></div>';
+      h+='对手<div class="mg-row"><button type="button" class="mg-char-trigger" id="mgCharTrigger">'+esc(selected?nameOf(selected):"选择联系人")+'</button><div class="mg-char-list" id="mgCharList"></div></div>';
       h+="掷骰子：你押单数还是双数？押中你先翻"+btns("parity",[[1,"单数"],[0,"双数"]]);
     }
     body.innerHTML=h+'<div class="mg-row"><button type="button" class="sel" data-act="'+(set.mode==="char"?"invite":"start")+'">'+(set.mode==="char"?"发送邀请":"开始")+'</button></div>';
@@ -24454,6 +24436,7 @@ function MG_INVITE(v){
         var u=G.score.user,h=G.score.char;
         G.msg=!G.c?"全部翻完，一共翻了 "+G.moves+" 次":u===h?"平局":u>h?"你赢了":esc(nameOf(G.c))+" 赢了";
         G.turn="end";draw();
+        chatNote(G.c,u===h?"翻牌游戏平局":u>h?"你赢了":nameOf(G.c)+" 赢了");
         later(function(){$("mgEnd").querySelector("p").innerHTML="游戏结束<br>"+G.msg;$("mgEnd").style.display="flex"},500);
         if(G.c){commit();var finished=G;summarizeFinishedGame(finished);if(G.fresh){var g=G;ask("你是「"+nameOf(g.c)+"」。人设："+(g.c.charPersona||"无")+"\n翻数字游戏刚结束，结果："+g.msg+"。\n对方对你说："+g.fresh+"\n只输出 JSON：{\"say\":[\"1到3条回复\"]}").then(function(t){if(G===g)speak(t)}).catch(function(){})}}
         return;
@@ -24519,9 +24502,8 @@ function MG_INVITE(v){
   }
 
   view.addEventListener("click",function(e){
-    if(e.target.id==="mgCharSheet"){closeCharSheet();return;}
     var charChoice=e.target.closest("[data-char-id]");
-    if(charChoice){set.char=charChoice.dataset.charId;closeCharSheet();menu();return;}
+    if(charChoice){set.char=charChoice.dataset.charId;menu();return;}
     var b=e.target.closest("button");if(!b)return;
     if(b.id==="mgCharTrigger"){openCharSheet();return;}
     if(b.id==="mgBack"){view.classList.remove("on");return}
