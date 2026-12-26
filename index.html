@@ -24177,6 +24177,15 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
 #mgView #mgPend{position:absolute;left:0;right:0;bottom:100%;max-height:none;overflow:visible;align-items:flex-start;z-index:5}
 #mgView .mg-pend:not(:last-child){display:none}
 #mgView .mg-flip{height:34px;margin:-6px 0 8px;font-size:11px;line-height:17px;text-align:center;opacity:.75;overflow-y:auto}
+#mgView #mgLog .mg-say{pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mgView #mgLog.hist{max-height:260px;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y!important}
+#mgView #mgLog.hist .mg-say{display:block;flex:none;margin-bottom:6px;touch-action:pan-y}
+#mgView .mg-char-row{flex-direction:column;align-items:center}
+#mgView .mg-char-row .mg-char-trigger{width:56%;justify-content:center;position:relative}
+#mgView .mg-char-row .mg-char-trigger:after{position:absolute;right:14px;margin:0}
+#mgView .mg-char-row .mg-char-list{width:56%}
+#mgView .mg-char-row .mg-char-option span{flex:1;text-align:center}
+#mgView .mg-note{font-size:11px;opacity:.7;text-align:center;margin:-32px 0 30px}
 #mgView.inmenu #mgIsland{display:none}
 #mgView .mg-top{align-items:flex-start}
 #mgView #mgBack,#mgView .mg-top b{height:48px;line-height:48px}
@@ -24201,10 +24210,13 @@ function MG_PROMPT(v){
   +"user 翻出的数字：\n"+v.userLog+"\n你翻出的数字：\n"+v.charLog+"\n"
   +"【这局里你们说过的话】\n"+v.talk+"\n"+(v.fresh?"对方刚刚发来："+v.fresh+"\n请在 say 里回应。\n":"")
   +"【比分】你 "+v.charScore+"，对方 "+v.userScore+"\n\n"
-  +"现在轮到你，一次性选好这一回合要翻的两张（两个不同的位置）。\n"
+  +(v.two?"现在轮到你，这次只选这一回合的第 "+v.step+" 张（一个位置）。\n"+(v.first?"第一张翻的是 "+v.first+"。\n":"")
+  +"你不知道没翻开过的牌是什么，只能根据记录和运气来选。\n"
+  +"严格按下面的格式输出，序号后面是 行:列，最后一行是你说的话：\n1.3:2\n{\"say\":[\"符合人设的话，1到2条，每条不超过30字\"]}\n（3:2 只是格式示例，请从可以翻的位置里选）"
+  :"现在轮到你，一次性选好这一回合要翻的两张（两个不同的位置）。\n"
   +"你不知道没翻开过的牌是什么，只能根据记录和运气来选。\n"
   +"严格按下面的格式输出，序号后面是 行:列，最后一行是你说的话：\n1.3:2\n2.5:6\n{\"say\":[\"符合人设的话，1到3条，每条不超过30字\"]}\n"
-  +"（3:2 和 5:6 只是格式示例，请从可以翻的位置里选）";
+  +"（3:2 和 5:6 只是格式示例，请从可以翻的位置里选）");
 }
 function MG_INVITE(v){
   return "你是「"+v.name+"」。\n【你的人设】"+v.persona+"\n【世界观】"+v.world+"\n【对方的人设】"+v.userPersona
@@ -24213,7 +24225,7 @@ function MG_INVITE(v){
 /* ↑↑↑ 提示词结束 ↑↑↑ */
 (function(){
   var view=$("mgView"), body=$("mgBody"), G=null;
-  var set={mode:"solo",char:"",size:"4x4",parity:1};
+  var set={mode:"solo",char:"",size:"4x4",parity:1,send:"one"};
   function esc(s){return escapeHtml(String(s))}
   function chars(){return (DB.chats||[]).filter(function(c){return !c.isSelf&&!c.isGroup})}
   function nameOf(c){return c.remark||c.name||"对方"}
@@ -24266,6 +24278,11 @@ function MG_INVITE(v){
   }
   var startY=0,lastY=null,moved=false;
   function fit(){}
+  var hold;
+  log.addEventListener("pointerdown",function(e){clearTimeout(hold);if(e.target.closest(".mg-say"))hold=setTimeout(function(){log.classList.add("hist");log.scrollTop=log.scrollHeight},450)});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(n){log.addEventListener(n,function(){clearTimeout(hold)})});
+  log.addEventListener("contextmenu",function(e){e.preventDefault()});
+  view.addEventListener("pointerdown",function(e){if(!log.contains(e.target))log.classList.remove("hist")});
   function shut(){}
   var foot=$("mgFoot"),pend=$("mgPend"),input=$("mgInput"),editing=-1,press;
   function theme(){
@@ -24339,15 +24356,16 @@ function MG_INVITE(v){
   }
 
   function menu(){
-    $("mgEnd").style.display="none";G=null;run++;away={active:false,wasAway:false,pending:false,rounds:[]};log.innerHTML="";log.style.height="";log.classList.remove("open");face(null);
+    $("mgEnd").style.display="none";G=null;run++;away={active:false,wasAway:false,pending:false,rounds:[]};log.innerHTML="";log.style.height="";log.classList.remove("open","hist");face(null);
     body.classList.add("mid");
     theme();view.classList.add("inmenu");foot.classList.remove("on");
     var h="玩法"+btns("mode",[["solo","单人"],["char","双人"]])+"牌数"+btns("size",[["4x4","4×4"],["5x4","5行4列"],["6x6","6×6"]]);
     if(set.mode==="char"){
+      h+="发送设置"+btns("send",[["one","单次发送"],["two","双次发送"]])+'<div class="mg-note">注：单次＝一次选两张，看不到本轮牌面；双次＝翻一张发一次</div>';
       var cs=chars();
       if(!cs.some(function(c){return c.id===set.char}))set.char=cs[0]?cs[0].id:"";
       var selected=cs.filter(function(c){return String(c.id)===String(set.char)})[0]||cs[0];
-      h+='对手<div class="mg-row"><button type="button" class="mg-char-trigger" id="mgCharTrigger">'+esc(selected?nameOf(selected):"选择联系人")+'</button><div class="mg-char-list" id="mgCharList"></div></div>';
+      h+='对手<div class="mg-row mg-char-row"><button type="button" class="mg-char-trigger" id="mgCharTrigger">'+esc(selected?nameOf(selected):"选择联系人")+'</button><div class="mg-char-list" id="mgCharList"></div></div>';
       h+="掷骰子：你押单数还是双数？押中你先翻"+btns("parity",[[1,"单数"],[0,"双数"]]);
     }
     body.innerHTML=h+'<div class="mg-row"><button type="button" class="sel" data-act="'+(set.mode==="char"?"invite":"start")+'">'+(set.mode==="char"?"发送邀请":"开始")+'</button></div>';
@@ -24360,7 +24378,7 @@ function MG_INVITE(v){
     var c=chars().filter(function(x){return x.id===set.char})[0];
     if(set.mode==="char"&&!c)return alert("先添加一个 char");
     away={active:!!document.hidden,wasAway:!!document.hidden,pending:false,rounds:[]};
-    G={rows:rows,cols:cols,c:set.mode==="char"?c:null,cards:a.map(function(n){return{n:n,up:false,done:false,seen:false}}),open:[],turn:"user",score:{user:0,char:0},moves:0,lock:false,msg:"翻两张相同的数字",retry:false,log:{user:[],char:[]},pend:[],talk:[],fresh:""};
+    G={rows:rows,cols:cols,c:set.mode==="char"?c:null,cards:a.map(function(n){return{n:n,up:false,done:false,seen:false}}),open:[],turn:"user",score:{user:0,char:0},moves:0,lock:false,msg:"翻两张相同的数字",retry:false,log:{user:[],char:[]},pend:[],talk:[],fresh:"",send:set.send};
     face(G.c);view.classList.remove("inmenu");theme();
     foot.classList.toggle("on",!!G.c);closeInput();drawPend();
     var my=$("mgMyAva");my.style.backgroundImage=DB.myAvatar?'url("'+DB.myAvatar+'")':"";my.classList.toggle("img",!!DB.myAvatar);
@@ -24482,7 +24500,7 @@ function MG_INVITE(v){
     });
     var f=g.open.length?g.open[0]:null;
     function fmt(l){return l.map(function(t,n){return "第 "+(n+1)+" 次："+t}).join("\n")||"还没翻过"}
-    var prompt=MG_PROMPT({talk:g.talk.join("\n")||"无",fresh:g.fresh,userLog:fmt(g.log.user),charLog:fmt(g.log.char),name:c.name||nameOf(c),user:DB.myName||"用户",persona:c.charPersona||"无",world:c.worldView||"无",userPersona:getBoundUserPersonaText(c)||"无",rows:g.rows,cols:g.cols,seen:seen.join("，")||"无",done:done.join("，")||"无",open:open.join("，"),charScore:g.score.char,userScore:g.score.user,step:g.open.length+1,first:f===null?"":pos(f)+"（数字是 "+g.cards[f].n+"）"});
+    var prompt=MG_PROMPT({talk:g.talk.join("\n")||"无",fresh:g.fresh,userLog:fmt(g.log.user),charLog:fmt(g.log.char),name:c.name||nameOf(c),user:DB.myName||"用户",persona:c.charPersona||"无",world:c.worldView||"无",userPersona:getBoundUserPersonaText(c)||"无",rows:g.rows,cols:g.cols,seen:seen.join("，")||"无",done:done.join("，")||"无",open:open.join("，"),charScore:g.score.char,userScore:g.score.user,two:g.send==="two",step:g.open.length+1,first:f===null?"":pos(f)+"（数字是 "+g.cards[f].n+"）"});
     g.msg=esc(nameOf(c))+" 正在想…";draw();
     ask(prompt).then(function(text){
       if(G!==g)return;
@@ -24491,12 +24509,12 @@ function MG_INVITE(v){
         var r=+m[1],col=+m[2],i=(r-1)*g.cols+col-1;
         if(r>=1&&r<=g.rows&&col>=1&&col<=g.cols&&!g.cards[i].up&&!g.cards[i].done&&picks.indexOf(i)<0)picks.push(i);
       }
-      if(picks.length<2){
+      if(picks.length<(g.send==="two"?1:2)){
         if(!tries)return charStep(1);
         throw new Error("回复的位置看不懂");
       }
-      g.next=picks[1];
-      g.msg=esc(nameOf(c))+" 翻 "+pos(picks[0])+" 和 "+pos(picks[1]);
+      g.next=g.send==="two"?null:picks[1];
+      g.msg=esc(nameOf(c))+" 翻 "+pos(picks[0])+(g.send==="two"?"":" 和 "+pos(picks[1]));
       speak(text);g.fresh="";
       flip(picks[0]);
     }).catch(function(e){
