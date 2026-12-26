@@ -24064,17 +24064,22 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
 #mgView.night{filter:invert(1)}
 #mgView.night #mgAva.img{filter:invert(1)}
 .mg-top{position:relative}
-#mgIsland{flex:1;height:48px;position:relative;min-width:0}
-#mgLog{position:absolute;top:0;right:0;width:100%;height:48px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;z-index:5;scroll-behavior:smooth;border-radius:22px;transition:height .3s,width .3s}
-#mgLog.open{width:min(78vw,320px);height:230px;background:#eee;padding:6px;scroll-behavior:auto}
-.mg-say{box-sizing:border-box;min-height:48px;margin-bottom:6px;padding:8px 14px;border-radius:22px;background:#000;color:#fff;font-size:13px;line-height:1.4;display:flex;align-items:center;animation:mgUp .35s}
+#mgIsland{flex:1;height:48px;position:relative;min-width:0;margin:0 2px}
+#mgLog{position:absolute;top:0;right:0;width:100%;height:48px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;z-index:5;scroll-behavior:auto;border-radius:24px;transition:height .42s cubic-bezier(.2,.8,.2,1),width .42s cubic-bezier(.2,.8,.2,1),background .3s}
+#mgLog.open{width:min(82vw,360px);height:min(42vh,310px);background:rgba(12,12,14,.94);padding:8px 8px 12px;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 12px 36px #0008;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);scrollbar-width:none}
+#mgLog.open::-webkit-scrollbar{display:none}
+#mgLog.open:before,#mgLog.open:after{content:"";position:sticky;left:0;right:0;height:18px;display:block;z-index:2;pointer-events:none}
+#mgLog.open:before{top:-8px;margin-bottom:-18px;background:linear-gradient(#111 0%,transparent 100%)}
+#mgLog.open:after{bottom:-12px;margin-top:-18px;background:linear-gradient(transparent 0%,#111 100%)}
+.mg-say{box-sizing:border-box;min-height:48px;margin:6px 0;padding:9px 14px;border-radius:22px;background:#000;color:#fff;font-size:13px;line-height:1.5;display:flex;align-items:center;animation:mgBubbleIn .65s cubic-bezier(.2,.8,.2,1) both;overflow-wrap:anywhere}
+@keyframes mgBubbleIn{from{opacity:0;transform:translateY(-22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes mgUp{from{opacity:0;transform:translateY(20px) scale(.9)}}
 #mgAva{width:48px;height:48px;border-radius:50%;background:#000 center/cover;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.mg-top{align-items:flex-start;min-height:74px}
+.mg-top{align-items:center;min-height:74px}
 #mgView #mgBack{border:0;background:none;padding:10px 6px 10px 0;height:48px}
 #mgBack svg{width:26px;height:26px;display:block}
 .mg-top b{line-height:48px;white-space:nowrap}
-.mg-who{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;flex:none;max-width:84px;text-align:center}
+.mg-who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px;flex:none;max-width:84px;text-align:center;align-self:center}
 #mgView.inmenu .mg-top{justify-content:center}
 #mgView.inmenu #mgBack{position:absolute;left:0;top:10px}
 #mgView.inmenu #mgIsland,#mgView.inmenu #mgOpp{display:none}
@@ -24146,7 +24151,10 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
 #mgInput.out{animation:mgOut .2s forwards}
 @keyframes mgOut{to{opacity:0;transform:translateY(20px) scale(.9)}}
 .mg-sys{width:fit-content;margin:6px auto;padding:4px 12px;border-radius:12px;background:#e8e8e8;color:#555;font-size:12px}
+.mg-away-note{white-space:pre-line;max-width:92%;text-align:center;line-height:1.65;padding:7px 14px}
 #mgView>#mgEnd{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+.mg-dice{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;margin:0 8px 0 0;border:2px solid currentColor;border-radius:9px;font-size:23px;vertical-align:middle;animation:mgDiceRoll .85s ease-in-out infinite}
+@keyframes mgDiceRoll{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-5px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-4px)}}
 .mg-box{background:#fff;border:1.5px solid #000;border-radius:18px;padding:18px 24px;min-width:220px;text-align:center;animation:mgUp .3s}
 .mg-box p{margin:8px 0 16px;font-size:18px;font-weight:700}
 </style>
@@ -24188,6 +24196,19 @@ function MG_INVITE(v){
 
   function info(c){return {name:c.name||nameOf(c),user:DB.myName||"用户",persona:c.charPersona||"无",world:c.worldView||"无",userPersona:getBoundUserPersonaText(c)||"无"}}
   var log=$("mgLog"),ava=$("mgAva"),run=0;
+  var away={active:false,wasAway:false,pending:false,rounds:[]};
+  function flushAway(){
+    if(!away.pending||!away.rounds.length)return;
+    var d=document.createElement("div");d.className="mg-sys mg-away-note";
+    d.textContent="他在你走的时候翻了：\n"+away.rounds.join("\n");
+    log.appendChild(d);fit();log.scrollTop=log.scrollHeight;
+    away.pending=false;away.rounds=[];
+  }
+  document.addEventListener("visibilitychange",function(){
+    if(!G||!G.c||G.turn==="end")return;
+    if(document.hidden){away.active=true;return;}
+    if(away.active){away.active=false;away.wasAway=true;flushAway();}
+  });
   function face(c){
     $("mgOpp").style.visibility=c?"visible":"hidden";$("mgOpp").lastElementChild.textContent=c?nameOf(c):"";
     ava.style.backgroundImage=c&&c.avatar?'url("'+c.avatar+'")':"";
@@ -24196,15 +24217,21 @@ function MG_INVITE(v){
   }
   function speak(text){
     var list=[];
-    var m=text.match(/"say"\s*:\s*(\[[\s\S]*?\]\s*(?=[,}])|"(?:\\.|[^"\\])*")/);
+    var m=text.match(/"say"\\s*:\\s*(\\[[\\s\\S]*?\\]\\s*(?=[,}])|"(?:\\\\.|[^"\\\\])*")/);
     if(m){try{list=[].concat(JSON.parse(m[1]))}catch(e){}}
     var r=run;
-    if(G&&G.talk)list.filter(Boolean).forEach(function(t){G.talk.push("你："+t)});
-    list.filter(Boolean).forEach(function(t,i){setTimeout(function(){
-      if(r!==run)return;
-      var d=document.createElement("div");d.className="mg-say";d.textContent=t;log.appendChild(d);
-      fit();log.scrollTop=log.scrollHeight;
-    },i*900)});
+    list=list.filter(Boolean).slice(0,3);
+    if(G&&G.talk)list.forEach(function(t){G.talk.push("你："+t)});
+    var delay=0;
+    list.forEach(function(t){
+      setTimeout(function(){
+        if(r!==run)return;
+        var d=document.createElement("div");d.className="mg-say";d.textContent=t;log.appendChild(d);
+        fit();log.scrollTop=log.scrollHeight;
+      },delay);
+      // 字数越多，阅读停留越久；下一条不会急着顶上来
+      delay+=Math.min(5200,1900+String(t).length*75);
+    });
   }
   var startY=0,lastY=null,moved=false;
   function fit(){
@@ -24218,15 +24245,24 @@ function MG_INVITE(v){
     if(!log.lastElementChild)return;
     log.classList.add("open");fit();setTimeout(function(){fit();log.scrollTop=log.scrollHeight},360);
   }
-  log.addEventListener("pointerdown",function(e){startY=lastY=e.clientY;moved=false;log.setPointerCapture(e.pointerId)});
+  var islandPress=null,longPressed=false;
+  log.addEventListener("pointerdown",function(e){
+    startY=lastY=e.clientY;moved=false;longPressed=false;
+    clearTimeout(islandPress);
+    islandPress=setTimeout(function(){longPressed=true;if(!log.classList.contains("open"))toggle()},380);
+  });
   log.addEventListener("pointermove",function(e){
     if(lastY===null)return;
-    if(Math.abs(e.clientY-startY)>8)moved=true;
+    if(Math.abs(e.clientY-startY)>8){moved=true;clearTimeout(islandPress)}
     if(log.classList.contains("open"))log.scrollTop-=e.clientY-lastY;
     lastY=e.clientY;
   });
-  log.addEventListener("pointerup",function(){if(lastY!==null&&!moved)toggle();lastY=null});
-  log.addEventListener("pointercancel",function(){lastY=null});
+  log.addEventListener("pointerup",function(){
+    clearTimeout(islandPress);
+    if(lastY!==null&&!moved&&!longPressed)toggle();
+    lastY=null;
+  });
+  log.addEventListener("pointercancel",function(){clearTimeout(islandPress);lastY=null});
   log.addEventListener("contextmenu",function(e){e.preventDefault()});
   view.addEventListener("pointerdown",function(e){if(!log.contains(e.target)&&log.classList.contains("open"))shut()});
 
@@ -24288,7 +24324,7 @@ function MG_INVITE(v){
       if(!m)throw new Error("回复看不懂");
       speak(t);
       var ok=m[1]==="true";
-      body.innerHTML=sys+'<div class="mg-sys">'+esc(nameOf(c))+(ok?" 同意了你的游戏":" 拒绝了你的游戏")+'</div><div class="mg-row" style="justify-content:center"><button type="button" class="sel" data-act="'+(ok?"start":"invite")+'">'+(ok?"掷骰子开始":"再邀请一次")+'</button><button type="button" data-act="menu">返回选择</button></div>';
+      body.innerHTML=sys+'<div class="mg-sys">'+esc(nameOf(c))+(ok?" 同意了你的游戏":" 拒绝了你的游戏")+'</div><div class="mg-msg">'+(ok?"系统：对局即将开始":"系统：对方暂时没有接受邀请")+'</div><div class="mg-row" style="justify-content:center"><button type="button" class="sel" data-act="'+(ok?"start":"invite")+'">'+(ok?"掷骰子开始":"再邀请一次")+'</button><button type="button" data-act="menu">返回选择</button></div>';
     }).catch(function(e){
       if(G!==g)return;
       body.innerHTML='<div class="mg-msg">邀请没发出去：'+esc(e.message)+'</div><div class="mg-row" style="justify-content:center"><button type="button" class="sel" data-act="invite">重试</button><button type="button" data-act="menu">返回选择</button></div>';
@@ -24296,7 +24332,7 @@ function MG_INVITE(v){
   }
 
   function menu(){
-    $("mgEnd").style.display="none";G=null;run++;log.innerHTML="";log.style.height="";log.classList.remove("open");face(null);
+    $("mgEnd").style.display="none";G=null;run++;away={active:false,wasAway:false,pending:false,rounds:[]};log.innerHTML="";log.style.height="";log.classList.remove("open");face(null);
     body.classList.add("mid");
     theme();view.classList.add("inmenu");foot.classList.remove("on");
     var h="玩法"+btns("mode",[["solo","单人"],["char","双人"]])+"牌数"+btns("size",[["4x4","4×4"],["5x4","5行4列"],["6x6","6×6"]]);
@@ -24315,6 +24351,7 @@ function MG_INVITE(v){
     for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}
     var c=chars().filter(function(x){return x.id===set.char})[0];
     if(set.mode==="char"&&!c)return alert("先添加一个 char");
+    away={active:!!document.hidden,wasAway:!!document.hidden,pending:false,rounds:[]};
     G={rows:rows,cols:cols,c:set.mode==="char"?c:null,cards:a.map(function(n){return{n:n,up:false,done:false,seen:false}}),open:[],turn:"user",score:{user:0,char:0},moves:0,lock:false,msg:"翻两张相同的数字",retry:false,log:{user:[],char:[]},pend:[],talk:[],fresh:""};
     face(G.c);view.classList.remove("inmenu");theme();
     foot.classList.toggle("on",!!G.c);closeInput();drawPend();
@@ -24323,10 +24360,17 @@ function MG_INVITE(v){
     if(G.c){
       var dice=1+Math.floor(Math.random()*6);
       G.turn=dice%2===+set.parity?"user":"char";
-      G.msg="骰子掷出 "+dice+"，"+(G.turn==="user"?"你":esc(nameOf(c)))+"先翻";
+      G.msg='<span class="mg-dice">⚄</span>正在掷骰子…';
+      draw();
+      later(function(){
+        if(!G)return;
+        G.msg="骰子掷出 "+dice+"，"+(G.turn==="user"?"你":esc(nameOf(c)))+"先翻";
+        draw();
+        if(G.turn==="char")later(charStep,1100);
+      },1450);
+      return;
     }
     draw();
-    if(G.turn==="char")later(charStep,1200);
   }
 
   function later(fn,ms){var g=G;setTimeout(function(){if(G===g&&G)fn()},ms)}
@@ -24349,6 +24393,7 @@ function MG_INVITE(v){
   }
 
   function flip(i){
+    var turnAtFlip=G.turn;
     var c=G.cards[i];
     c.up=true;c.seen=true;G.open.push(i);
     if(G.open.length<2){draw();if(G.turn==="char")later(charStep,900);return}
@@ -24356,6 +24401,11 @@ function MG_INVITE(v){
     later(function(){
       var x=G.cards[G.open[0]],y=G.cards[G.open[1]];
       G.log[G.turn].push(pos(G.open[0])+" 和 "+pos(G.open[1])+"，翻出 "+x.n+" 和 "+y.n);
+      if(turnAtFlip==="char"&&G.c&&(away.active||away.wasAway||away.pending)){
+        away.pending=true;
+        away.rounds.push(pos(G.open[0])+"、"+pos(G.open[1])+"（"+x.n+"、"+y.n+"）");
+        if(!document.hidden){flushAway();away.wasAway=false;}
+      }
       if(x.n===y.n){x.done=y.done=true;G.score[G.turn]++}
       else{x.up=y.up=false;if(G.c){if(G.turn==="user")commit();G.turn=G.turn==="user"?"char":"user"}}
       G.open=[];G.lock=false;
@@ -24433,7 +24483,7 @@ function MG_INVITE(v){
     if(b.id==="mgStop"){if(confirm("结束这局？"))menu();return}
     if(b.dataset.k){set[b.dataset.k]=b.dataset.v;menu();return}
     var act=b.dataset.act;
-    if(act==="close")$("mgEnd").style.display="none";
+    if(act==="close")menu();
     else if(act==="start")start();
     else if(act==="invite")invite();
     else if(act==="menu")menu();
