@@ -3878,6 +3878,11 @@ setTimeout(function(){ document.documentElement.classList.remove("booting"); doc
             <div class="wx-cell-title">朋友圈</div>
             <span class="wx-arrow">›</span>
           </div>
+          <div class="wx-cell has-ico" id="mgEntry">
+            <div class="wx-cell-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M18 7l2 .6-3.4 13L9 19"/></svg></div>
+            <div class="wx-cell-title">小游戏</div>
+            <span class="wx-arrow">›</span>
+          </div>
           <div class="wx-cell has-ico" id="musicEntry" onclick="if(typeof openMusicView==='function')openMusicView()">
             <div class="wx-cell-ico">
               <svg viewBox="0 0 24 24" fill="none">
@@ -24031,5 +24036,321 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
   }
 }
 </style>
+<!-- ===== 发现 · 翻牌小游戏 ===== -->
+<style>
+#mgView{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;background:#fff;color:#000;padding:env(safe-area-inset-top,0) 14px env(safe-area-inset-bottom,0)}
+#mgView.on{display:flex}
+#mgView button,#mgView select{font:inherit;color:#000;background:#fff;border:1.5px solid #000;border-radius:8px;padding:8px 14px}
+#mgView button.sel{background:#000;color:#fff}
+.mg-top{display:flex;align-items:center;gap:12px;padding:10px 0}
+.mg-top b{font-size:17px}
+#mgBody{flex:1;overflow-y:auto;padding-bottom:20px}
+.mg-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+#mgView select{width:100%}
+.mg-score{display:flex;justify-content:space-between;font-size:15px}
+.mg-msg{min-height:44px;text-align:center;margin:8px 0;font-size:14px;line-height:1.5}
+.mg-grid{display:grid;gap:14px;max-width:380px;margin:0 auto}
+#mgView .mg-card{aspect-ratio:3/4;padding:0;border:0;background:none;perspective:600px}
+.mg-in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .25s}
+.mg-card.up .mg-in{transform:rotateY(180deg);transition-duration:.25s}
+.mg-face{position:absolute;inset:0;border:1.5px solid #000;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mg-b{background:repeating-linear-gradient(45deg,transparent 0 15px,#999 15px 16px),repeating-linear-gradient(-45deg,transparent 0 15px,#999 15px 16px),#fff;box-shadow:inset 0 0 0 4px #fff}
+.mg-f{display:flex;align-items:center;justify-content:center;background:#fff;font-size:26px;font-weight:700;transform:rotateY(180deg)}
+.mg-f{transition:background-color .25s,color .25s,border-color .25s}
+#mgView .mg-card.done .mg-f{background:#bbb;color:#555;border-color:#999;transition-delay:0s}
+#mgBody.mid{display:flex;flex-direction:column;justify-content:safe center;text-align:center}
+#mgBody.mid .mg-row{justify-content:center}
+#mgBody.mid select{max-width:280px;text-align:center;text-align-last:center}
+#mgView.night{filter:invert(1)}
+#mgView.night #mgAva.img{filter:invert(1)}
+.mg-top{position:relative}
+#mgIsland{flex:1;height:48px;position:relative;min-width:0}
+#mgLog{position:absolute;top:0;right:0;width:100%;height:48px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;z-index:5;scroll-behavior:smooth;border-radius:22px;transition:height .3s,width .3s}
+#mgLog.open{width:min(78vw,320px);height:230px;background:#eee;padding:6px;scroll-behavior:auto}
+.mg-say{box-sizing:border-box;min-height:48px;margin-bottom:6px;padding:8px 14px;border-radius:22px;background:#000;color:#fff;font-size:13px;line-height:1.4;display:flex;align-items:center;animation:mgUp .35s}
+@keyframes mgUp{from{opacity:0;transform:translateY(20px) scale(.9)}}
+#mgAva{width:48px;height:48px;border-radius:50%;background:#000 center/cover;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.mg-top{align-items:flex-start;min-height:74px}
+#mgView #mgBack{border:0;background:none;padding:10px 6px 10px 0;height:48px}
+#mgBack svg{width:26px;height:26px;display:block}
+.mg-top b{line-height:48px;white-space:nowrap}
+.mg-who{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;flex:none;max-width:84px;text-align:center}
+#mgView.inmenu .mg-top{justify-content:center}
+#mgView.inmenu #mgBack{position:absolute;left:0;top:10px}
+#mgView.inmenu #mgIsland,#mgView.inmenu #mgOpp{display:none}
+#mgBody.mid .mg-row{margin:14px 0 44px}
+#mgFoot{display:none;flex:none;padding:6px 0 10px}
+#mgFoot.on{display:block}
+#mgPend{display:flex;flex-direction:column;align-items:center;gap:6px;max-height:130px;overflow-y:auto}
+.mg-pend{background:#000;color:#fff;border-radius:22px;padding:9px 16px;font-size:13px;max-width:80%;word-break:break-word;user-select:none;-webkit-user-select:none;animation:mgUp .35s}
+#mgView .mg-pend button{background:#fff;color:#000;border:0;padding:3px 10px;margin-left:8px;font-size:12px}
+#mgInput{display:none;box-sizing:border-box;width:100%;margin-top:8px;font:inherit;color:#000;background:#fff;border:1.5px solid #000;border-radius:22px;padding:9px 16px}
+.mg-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin-top:8px}
+.mg-bar .mg-who{justify-self:start}
+#mgView #mgPen{width:52px;height:52px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+#mgMyAva{width:44px;height:44px;border-radius:50%;background:#000 center/cover;color:#fff;display:flex;align-items:center;justify-content:center}
+#mgView.night #mgMyAva.img{filter:invert(1)}
+</style>
+<div id="mgView">
+  <div class="mg-top"><button type="button" id="mgBack" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>翻数字</b><div id="mgIsland"><div id="mgLog"></div></div><div class="mg-who" id="mgOpp"><div id="mgAva"></div><span></span></div></div>
+  <div id="mgBody"></div>
+  <div id="mgFoot"><div id="mgPend"></div><input id="mgInput" type="text" enterkeyhint="send" placeholder="想说的话，按换行发送" autocomplete="off">
+    <div class="mg-bar"><div class="mg-who"><div id="mgMyAva"></div><span id="mgMyScore"></span></div>
+    <button type="button" id="mgPen" aria-label="写消息"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 013 0l.5.5a2.1 2.1 0 010 3L8.5 19 4 20zM14 6.5l3.5 3.5"/></svg></button><span></span></div></div>
+</div>
+<script>
+/* ↓↓↓ 提示词在这里改 ↓↓↓ */
+function MG_PROMPT(v){
+  return "你现在是「"+v.name+"」，正在和「"+v.user+"」面对面玩翻数字配对游戏。\n"
+  +"【你的人设】\n"+v.persona+"\n【世界观】\n"+v.world+"\n【对方的人设】\n"+v.userPersona+"\n\n"
+  +"【规则】牌面是 "+v.rows+" 行 "+v.cols+" 列，每个数字有两张。每回合翻两张，数字相同得 1 分并继续翻，不同则盖回去换人。位置写作 行:列，例如 2:3 是第二行第三个。\n"
+  +"【已经翻开过、现在盖着的牌】"+v.seen+"\n【已被配对拿走】"+v.done+"\n【现在可以翻的位置】"+v.open+"\n"
+  +"user 翻出的数字：\n"+v.userLog+"\n你翻出的数字：\n"+v.charLog+"\n"
+  +"【这局里你们说过的话】\n"+v.talk+"\n"+(v.fresh?"对方刚刚发来："+v.fresh+"\n请在 say 里回应。\n":"")
+  +"【比分】你 "+v.charScore+"，对方 "+v.userScore+"\n\n"
+  +"现在翻第 "+v.step+" 张。"+(v.first?"你第一张翻了 "+v.first+"。":"")+"\n"
+  +"你不知道没翻开过的牌是什么，只能根据记录和运气来选。\n"
+  +"只输出一个 JSON：{\"flip\":\"行:列\",\"say\":[\"符合人设的话，1到3条，每条不超过30字\"]}";
+}
+function MG_INVITE(v){
+  return "你是「"+v.name+"」。\n【你的人设】"+v.persona+"\n【世界观】"+v.world+"\n【对方的人设】"+v.userPersona
+  +"\n「"+v.user+"」邀请你一起玩翻数字配对游戏。按人设决定是否接受。\n只输出一个 JSON：{\"accept\":true或false,\"say\":[\"1到3条回复，每条不超过30字\"]}";
+}
+/* ↑↑↑ 提示词结束 ↑↑↑ */
+(function(){
+  var view=$("mgView"), body=$("mgBody"), G=null;
+  var set={mode:"solo",char:"",size:"4x4",parity:1};
+  function esc(s){return escapeHtml(String(s))}
+  function chars(){return (DB.chats||[]).filter(function(c){return !c.isSelf&&!c.isGroup})}
+  function nameOf(c){return c.remark||c.name||"对方"}
+  function btns(key,list){return '<div class="mg-row">'+list.map(function(o){return '<button type="button" data-k="'+key+'" data-v="'+o[0]+'" class="'+(String(set[key])===String(o[0])?"sel":"")+'">'+o[1]+'</button>'}).join("")+'</div>'}
+
+  function info(c){return {name:c.name||nameOf(c),user:DB.myName||"用户",persona:c.charPersona||"无",world:c.worldView||"无",userPersona:getBoundUserPersonaText(c)||"无"}}
+  var log=$("mgLog"),ava=$("mgAva"),run=0;
+  function face(c){
+    $("mgOpp").style.visibility=c?"visible":"hidden";$("mgOpp").lastElementChild.textContent=c?nameOf(c):"";
+    ava.style.backgroundImage=c&&c.avatar?'url("'+c.avatar+'")':"";
+    ava.classList.toggle("img",!!(c&&c.avatar));
+    ava.textContent=c&&!c.avatar?nameOf(c).charAt(0):"";
+  }
+  function speak(text){
+    var list=[];
+    var m=text.match(/"say"\s*:\s*(\[[\s\S]*?\]\s*(?=[,}])|"(?:\\.|[^"\\])*")/);
+    if(m){try{list=[].concat(JSON.parse(m[1]))}catch(e){}}
+    var r=run;
+    if(G&&G.talk)list.filter(Boolean).forEach(function(t){G.talk.push("你："+t)});
+    list.filter(Boolean).forEach(function(t,i){setTimeout(function(){
+      if(r!==run)return;
+      var d=document.createElement("div");d.className="mg-say";d.textContent=t;log.appendChild(d);
+      log.scrollTop=log.scrollHeight;
+    },i*900)});
+  }
+  var hold,lastY=null;
+  function shut(){log.classList.remove("open");setTimeout(function(){log.scrollTop=log.scrollHeight},320)}
+  log.addEventListener("pointerdown",function(e){lastY=e.clientY;log.setPointerCapture(e.pointerId);hold=setTimeout(function(){log.classList.add("open")},350)});
+  log.addEventListener("pointermove",function(e){if(lastY!==null&&log.classList.contains("open")){log.scrollTop-=e.clientY-lastY;lastY=e.clientY}});
+  ["pointerup","pointercancel"].forEach(function(n){log.addEventListener(n,function(){clearTimeout(hold);lastY=null})});
+  log.addEventListener("contextmenu",function(e){e.preventDefault()});
+  view.addEventListener("pointerdown",function(e){if(!log.contains(e.target)&&log.classList.contains("open"))shut()});
+
+  var foot=$("mgFoot"),pend=$("mgPend"),input=$("mgInput"),editing=-1,press;
+  function theme(){
+    var v="auto";try{v=localStorage.getItem("lq-color-scheme")||"auto"}catch(e){}
+    view.classList.toggle("night",v==="dark"||(v!=="light"&&!matchMedia("(prefers-color-scheme: light)").matches));
+  }
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change",theme);
+  function drawPend(open){
+    pend.innerHTML="";
+    (G&&G.pend||[]).forEach(function(t,i){
+      var d=document.createElement("div");d.className="mg-pend";d.textContent=t;
+      if(i===open)d.insertAdjacentHTML("beforeend",'<button type="button" data-edit="'+i+'">修改</button><button type="button" data-del="'+i+'">删除</button>');
+      d.addEventListener("pointerdown",function(e){if(!e.target.closest("button"))press=setTimeout(function(){drawPend(i)},450)});
+      ["pointerup","pointercancel","pointerleave"].forEach(function(n){d.addEventListener(n,function(){clearTimeout(press)})});
+      d.addEventListener("contextmenu",function(e){e.preventDefault()});
+      pend.appendChild(d);
+    });
+    pend.scrollTop=pend.scrollHeight;
+  }
+  function closeInput(){editing=-1;input.value="";input.style.display="none"}
+  function commit(){
+    if(!G.pend.length)return;
+    G.fresh=G.pend.join(" / ");
+    G.pend.forEach(function(t){G.talk.push((DB.myName||"用户")+"："+t)});
+    G.pend=[];closeInput();drawPend();
+  }
+  $("mgPen").addEventListener("click",function(){input.style.display="block";input.focus()});
+  input.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||e.isComposing)return;
+    e.preventDefault();
+    var t=input.value.trim();if(!t||!G||!G.pend)return;
+    if(editing>=0&&editing<G.pend.length)G.pend[editing]=t;else G.pend.push(t);
+    editing=-1;input.value="";drawPend();
+  });
+  pend.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.del){G.pend.splice(+b.dataset.del,1);closeInput();drawPend()}
+    else{editing=+b.dataset.edit;input.style.display="block";input.value=G.pend[editing];input.focus();drawPend()}
+  });
+
+  function invite(){
+    view.classList.remove("inmenu");
+    var c=chars().filter(function(x){return x.id===set.char})[0];
+    if(!c)return alert("先添加一个 char");
+    var g=G={};run++;log.innerHTML="";face(c);
+    body.innerHTML='<div class="mg-msg">邀请已发给 '+esc(nameOf(c))+'，等待回复…</div>';
+    ask(MG_INVITE(info(c))).then(function(t){
+      if(G!==g)return;
+      var m=t.match(/"accept"\s*:\s*"?(true|false)/);
+      if(!m)throw new Error("回复看不懂");
+      speak(t);
+      var ok=m[1]==="true";
+      body.innerHTML='<div class="mg-msg">'+esc(nameOf(c))+(ok?" 接受了邀请":" 拒绝了邀请")+'</div><div class="mg-row" style="justify-content:center"><button type="button" class="sel" data-act="'+(ok?"start":"invite")+'">'+(ok?"掷骰子开始":"再邀请一次")+'</button><button type="button" data-act="menu">返回选择</button></div>';
+    }).catch(function(e){
+      if(G!==g)return;
+      body.innerHTML='<div class="mg-msg">邀请没发出去：'+esc(e.message)+'</div><div class="mg-row" style="justify-content:center"><button type="button" class="sel" data-act="invite">重试</button><button type="button" data-act="menu">返回选择</button></div>';
+    });
+  }
+
+  function menu(){
+    G=null;run++;log.innerHTML="";log.classList.remove("open");face(null);
+    body.classList.add("mid");
+    theme();view.classList.add("inmenu");foot.classList.remove("on");
+    var h="玩法"+btns("mode",[["solo","单人"],["char","双人"]])+"牌数"+btns("size",[["4x4","4×4"],["5x4","5行4列"],["6x6","6×6"]]);
+    if(set.mode==="char"){
+      var cs=chars();
+      if(!cs.some(function(c){return c.id===set.char}))set.char=cs[0]?cs[0].id:"";
+      h+='对手<div class="mg-row"><select id="mgChar">'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===set.char?" selected":"")+'>'+esc(nameOf(c))+'</option>'}).join("")+'</select></div>';
+      h+="掷骰子：你押单数还是双数？押中你先翻"+btns("parity",[[1,"单数"],[0,"双数"]]);
+    }
+    body.innerHTML=h+'<div class="mg-row"><button type="button" class="sel" data-act="'+(set.mode==="char"?"invite":"start")+'">'+(set.mode==="char"?"发送邀请":"开始")+'</button></div>';
+  }
+
+  function start(){
+    var d=set.size.split("x"), rows=+d[0], cols=+d[1], a=[];
+    for(var i=1;i<=rows*cols/2;i++)a.push(i,i);
+    for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}
+    var c=chars().filter(function(x){return x.id===set.char})[0];
+    if(set.mode==="char"&&!c)return alert("先添加一个 char");
+    G={rows:rows,cols:cols,c:set.mode==="char"?c:null,cards:a.map(function(n){return{n:n,up:false,done:false,seen:false}}),open:[],turn:"user",score:{user:0,char:0},moves:0,lock:false,msg:"翻两张相同的数字",retry:false,log:{user:[],char:[]},pend:[],talk:[],fresh:""};
+    face(G.c);view.classList.remove("inmenu");theme();
+    foot.classList.toggle("on",!!G.c);closeInput();drawPend();
+    var my=$("mgMyAva");my.style.backgroundImage=DB.myAvatar?'url("'+DB.myAvatar+'")':"";my.classList.toggle("img",!!DB.myAvatar);
+    my.textContent=DB.myAvatar?"":(DB.myName||"我").charAt(0);
+    if(G.c){
+      var dice=1+Math.floor(Math.random()*6);
+      G.turn=dice%2===+set.parity?"user":"char";
+      G.msg="骰子掷出 "+dice+"，"+(G.turn==="user"?"你":esc(nameOf(c)))+"先翻";
+    }
+    draw();
+    if(G.turn==="char")later(charStep,1200);
+  }
+
+  function later(fn,ms){var g=G;setTimeout(function(){if(G===g&&G)fn()},ms)}
+  function pos(i){return (Math.floor(i/G.cols)+1)+":"+(i%G.cols+1)}
+
+  function draw(){
+    var s=G.c?"":'<span>得分 '+G.score.user+'</span><span>翻了 '+G.moves+' 次</span>';
+    if(G.c){$("mgMyScore").textContent="我 "+G.score.user+" 分";$("mgOpp").lastElementChild.textContent=nameOf(G.c)+" "+G.score.char+" 分"}
+    body.classList.remove("mid");
+    if(!body.contains(G.el)){
+      body.innerHTML='<div class="mg-score"></div><div class="mg-msg"></div><div class="mg-grid" style="grid-template-columns:repeat('+G.cols+',1fr)">'
+      +G.cards.map(function(c,i){return '<button type="button" class="mg-card" data-i="'+i+'" aria-label="'+pos(i)+'"><span class="mg-in"><span class="mg-face mg-b"></span><span class="mg-face mg-f">'+c.n+'</span></span></button>'}).join("")
+      +'</div><div class="mg-row mg-act" style="justify-content:center;margin-top:18px"></div>';
+      G.el=body.querySelector(".mg-grid");G.el.offsetWidth;
+    }
+    body.querySelector(".mg-score").innerHTML=s;
+    body.querySelector(".mg-msg").innerHTML=G.msg;
+    G.cards.forEach(function(c,i){var k=G.el.children[i];k.classList.toggle("up",c.up||c.done);k.classList.toggle("done",c.done)});
+    body.querySelector(".mg-act").innerHTML=(G.retry?'<button type="button" class="sel" data-act="retry">让 TA 重新翻</button>':"")+'<button type="button" data-act="menu">重新开局</button>';
+  }
+
+  function flip(i){
+    var c=G.cards[i];
+    c.up=true;c.seen=true;G.open.push(i);
+    if(G.open.length<2){draw();if(G.turn==="char")later(charStep,900);return}
+    G.lock=true;G.moves++;draw();
+    later(function(){
+      var x=G.cards[G.open[0]],y=G.cards[G.open[1]];
+      G.log[G.turn].push(pos(G.open[0])+" 和 "+pos(G.open[1])+"，翻出 "+x.n+" 和 "+y.n);
+      if(x.n===y.n){x.done=y.done=true;G.score[G.turn]++}
+      else{x.up=y.up=false;if(G.c){if(G.turn==="user")commit();G.turn=G.turn==="user"?"char":"user"}}
+      G.open=[];G.lock=false;
+      if(G.cards.every(function(k){return k.done})){
+        var u=G.score.user,h=G.score.char;
+        G.msg=!G.c?"全部翻完，一共翻了 "+G.moves+" 次":u===h?"平局":u>h?"你赢了":esc(nameOf(G.c))+" 赢了";
+        G.turn="end";draw();
+        if(G.c){commit();if(G.fresh){var g=G;ask("你是「"+nameOf(g.c)+"」。人设："+(g.c.charPersona||"无")+"\n翻数字游戏刚结束，结果："+g.msg+"。\n对方对你说："+g.fresh+"\n只输出 JSON：{\"say\":[\"1到3条回复\"]}").then(function(t){if(G===g)speak(t)}).catch(function(){})}}
+        return;
+      }
+      G.msg=G.turn==="user"?"轮到你了":"轮到 "+esc(nameOf(G.c));
+      draw();
+      if(G.turn==="char")later(charStep,700);
+    },1200);
+  }
+
+  function ask(prompt){
+    var raw=(DB.apiUrl||"").trim(),key=(DB.apiKey||"").trim(),model=(DB.apiModel||"").trim().replace(/^models\//,"");
+    if(!raw||!model)return Promise.reject(new Error("请先在设置里填好 API 和模型"));
+    var openai=detectVisionApiFormat(raw,"auto")==="openai",headers={"Content-Type":"application/json"},url,req;
+    if(openai){
+      url=/\/chat\/completions$/i.test(raw)?raw:normalizeBase(raw)+"/v1/chat/completions";
+      if(key)headers.Authorization="Bearer "+key;
+      req={model:model,messages:[{role:"user",content:prompt}]};
+    }else{
+      url=normalizeBase(raw)+"/v1beta/models/"+encodeURIComponent(model)+":generateContent"+(key?"?key="+encodeURIComponent(key):"");
+      req={contents:[{role:"user",parts:[{text:prompt}]}]};
+    }
+    return fetchWithTimeout(url,{method:"POST",headers:headers,body:JSON.stringify(req)},60000).then(function(res){
+      return res.text().then(function(t){
+        if(!res.ok)throw new Error("HTTP "+res.status);
+        var j=JSON.parse(t);
+        return openai?String(j.choices[0].message.content||""):j.candidates[0].content.parts.filter(function(p){return !p.thought}).map(function(p){return p.text||""}).join("");
+      });
+    });
+  }
+
+  function charStep(tries){
+    var g=G,c=g.c,seen=[],done=[],open=[];
+    g.lock=true;g.retry=false;
+    g.cards.forEach(function(k,i){
+      if(k.done)done.push(pos(i)+"="+k.n);
+      else if(!k.up){open.push(pos(i));if(k.seen)seen.push(pos(i)+"="+k.n)}
+    });
+    var f=g.open.length?g.open[0]:null;
+    function fmt(l){return l.map(function(t,n){return "第 "+(n+1)+" 次："+t}).join("\n")||"还没翻过"}
+    var prompt=MG_PROMPT({talk:g.talk.join("\n")||"无",fresh:g.fresh,userLog:fmt(g.log.user),charLog:fmt(g.log.char),name:c.name||nameOf(c),user:DB.myName||"用户",persona:c.charPersona||"无",world:c.worldView||"无",userPersona:getBoundUserPersonaText(c)||"无",rows:g.rows,cols:g.cols,seen:seen.join("，")||"无",done:done.join("，")||"无",open:open.join("，"),charScore:g.score.char,userScore:g.score.user,step:g.open.length+1,first:f===null?"":pos(f)+"（数字是 "+g.cards[f].n+"）"});
+    g.msg=esc(nameOf(c))+" 正在想…";draw();
+    ask(prompt).then(function(text){
+      if(G!==g)return;
+      var m=text.match(/"flip"\s*[:：]\s*"\s*(\d+)\s*[:：]\s*(\d+)/);
+      var r=m?+m[1]:0,col=m?+m[2]:0,i=(r-1)*g.cols+col-1;
+      if(r<1||r>g.rows||col<1||col>g.cols||g.cards[i].up||g.cards[i].done){
+        if(!tries)return charStep(1);
+        throw new Error("回复的位置看不懂");
+      }
+      g.msg=esc(nameOf(c))+" 翻了 "+r+":"+col;
+      speak(text);g.fresh="";
+      flip(i);
+    }).catch(function(e){
+      if(G!==g)return;
+      g.msg="没翻成："+esc(e.message);g.retry=true;draw();
+    });
+  }
+
+  view.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.id==="mgBack"){G=null;view.classList.remove("on");return}
+    if(b.dataset.k){set[b.dataset.k]=b.dataset.v;menu();return}
+    var act=b.dataset.act;
+    if(act==="start")start();
+    else if(act==="invite")invite();
+    else if(act==="menu")menu();
+    else if(act==="retry")charStep();
+    else if(b.dataset.i&&G&&!G.lock&&G.turn==="user"){var k=G.cards[b.dataset.i];if(!k.up&&!k.done)flip(+b.dataset.i)}
+  });
+  view.addEventListener("change",function(e){if(e.target.id==="mgChar")set.char=e.target.value});
+  $("mgEntry").addEventListener("click",function(){view.classList.add("on");menu()});
+})();
+</script>
 </body>
 </html>
