@@ -24228,7 +24228,8 @@ function MG_PROMPT(v){
 }
 function MG_INVITE(v){
   return "你是「"+v.name+"」。\n【你的人设】"+v.persona+"\n【世界观】"+v.world+"\n【对方的人设】"+v.userPersona
-  +"\n「"+v.user+"」邀请你一起玩翻数字配对游戏。按人设决定是否接受。\n只输出一个 JSON：{\"accept\":true或false,\"say\":[\"1到3条回复，每条不超过30字\"]}";
+  +(v.summary?"\n【之前的聊天总结】\n"+v.summary:"")+(v.recent?"\n【最近的聊天记录】\n"+v.recent:"")
+  +"\n「"+v.user+"」邀请你一起玩翻数字配对游戏。结合你的人设、之前的总结和最近的聊天气氛决定同意还是拒绝，回复要接得上刚才聊的内容。\n只输出一个 JSON：{\"accept\":true或false,\"say\":[\"1到3条回复，每条不超过30字\"]}";
 }
 /* ↑↑↑ 提示词结束 ↑↑↑ */
 (function(){
@@ -24344,7 +24345,15 @@ function MG_INVITE(v){
     var g=G={};run++;log.innerHTML="";log.style.height="";face(c);
     var sys='<div class="mg-sys">你邀请 '+esc(nameOf(c))+' 玩翻数字</div>';
     body.innerHTML=sys+'<div class="mg-msg">等待回复…</div>';
-    ask(MG_INVITE(info(c))).then(function(t){
+    var v=info(c);
+    v.summary=String(c.summary||"").trim();
+    var all=c.msgs||[],from=0;
+    if(v.summary){
+      var left=c.roundCount||0;from=all.length;
+      while(from>0){var x=all[from-1];if(x&&x.who==="me"&&!x.recalled){if(left<=0)break;left--}from--}
+    }
+    v.recent=all.slice(from).filter(function(m){return inHistory(m)&&!m.hidden}).map(function(m){return (m.gameNote?"":(m.who==="me"?v.user:v.name)+"：")+historyText(m)}).join("\n");
+    ask(MG_INVITE(v)).then(function(t){
       if(G!==g)return;
       var m=t.match(/"accept"\s*:\s*"?(true|false)/);
       if(!m)throw new Error("回复看不懂");
