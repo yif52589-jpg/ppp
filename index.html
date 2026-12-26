@@ -23975,5 +23975,24 @@ body.app-glass.lq-mode-light #contactProfileView .cp-row:active,body.app-glass.l
   };
 })();
 </script>
+
+<!-- 轻量化补丁：保留原有功能与交互，仅降低移动端视觉特效开销 -->
+<style id="lightweight-performance-patch">
+@media (max-width: 600px) {
+  /* 毛玻璃模糊在手机上成本较高；保留原半透明底色与边框 */
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
 </body>
 </html>
