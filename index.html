@@ -14485,7 +14485,7 @@ function inHistory(m){
 }
 function historyText(m){
   if(m.gameNote) return m.gameNote;
-  if(m.forum && window.forumHint) return (m.aiText || "") + window.forumHint(m);
+  if(m.forum && window.forumHint) return window.forumBanned(m) ? "" : (m.aiText || "") + window.forumHint(m);
    var t = m.recalled ? (m.orig || "") : (m.aiText || m.text || "");
   if(!t && !m.recalled && m.img && m.wxType !== "sticker"){
     t = m.imgDesc ? ("[图片：" + m.imgDesc + "]") : "[图片]";
@@ -24587,6 +24587,7 @@ function MG_INVITE(v){
 var box=document.getElementById("fm"),exOpen=false,cur=null,busy="",draft=null;
 function F(){var f=DB.forum||(DB.forum={});f.posts=f.posts||[];f.ban=f.ban||{};f.world=f.world||"";if(!f.extras)f.extras=f.extra?[f.extra]:[];return f}
 function chars(all){return (DB.chats||[]).filter(function(c){return !c.isSelf&&!c.isGroup&&(all||!F().ban[c.id])})}
+function banned(n){return chars(1).some(function(c){return F().ban[c.id]&&(c.name===n||c.remark===n)})}
 function me(){return (DB.myName||"用户").trim()}
 function h(s){return escapeHtml(String(s==null?"":s))}
 function av(n,big){var c=chars(1).filter(function(c){return c.name===n||c.remark===n})[0],u=n===me()?DB.myAvatar:c&&c.avatar;return '<span class="fav'+(big?' big':'')+'"'+(u?' style="background-image:url(&quot;'+h(u)+'&quot;)">':'>'+h(String(n).charAt(0)))+'</span>'}
@@ -24599,12 +24600,12 @@ return requestHisAppRawText(base,(DB.apiKey||"").trim(),model,sys,p,function(){}
 function gen(key,p,done){if(busy)return;busy=key;draw();ask(p).then(done).then(function(){busy="";saveDB();draw()}).catch(function(e){busy="";draw();alert("生成失败："+e.message)})}
 function genList(){gen("list","随机生成 10 个帖子。发布人是 NPC 还是角色完全随机（可以全是 NPC、全是角色或混合）。格式：\n<论坛>\n发布人1：xxx\n标题：xxx\n内容：xxx\n发布人2：xxx\n标题：xxx\n内容：xxx\n……\n</论坛>",function(t){
 var out=[],re=/发布人\s*\d*\s*[：:]\s*(.+?)\s*\n\s*标题\s*[：:]\s*(.+?)\s*\n\s*内容\s*[：:]\s*([\s\S]*?)(?=\n\s*发布人|<\/?论坛>|$)/g,m;
-while((m=re.exec(t)))if(m[1]!==me())out.push({id:"f"+Date.now()+out.length,by:m[1],title:m[2],body:m[3].trim(),re:[]});
+while((m=re.exec(t)))if(m[1]!==me()&&!banned(m[1]))out.push({id:"f"+Date.now()+out.length,by:m[1],title:m[2],body:m[3].trim(),re:[]});
 if(!out.length)throw new Error("返回格式看不懂，请再刷新一次");
 F().posts=out.concat(F().posts.filter(function(p){return p.keep}))})}
-function full(p){return "发布人："+p.by+"\n标题："+p.title+"\n内容："+(p.body||"")+(p.textImg?"\n[文字图："+p.textImg+"]":"")+(p.img?"\n[图片]":"")+p.re.map(function(r,i){return "\n"+(i+1)+"L 回复："+r.by+"："+r.text}).join("")}
+function full(p){return "发布人："+(banned(p.by)?"匿名":p.by)+"\n标题："+p.title+"\n内容："+(p.body||"")+(p.textImg?"\n[文字图："+p.textImg+"]":"")+(p.img?"\n[图片]":"")+p.re.filter(function(r){return !banned(r.by)}).map(function(r,i){return "\n"+(i+1)+"L 回复："+r.by+"："+r.text}).join("")}
 function genRe(p){gen(p.id,"下面是一个帖子：\n"+full(p)+"\n\n请再生成 10 条回复，网友和角色随机参与。每条单独一行，格式：\n1L 回复：昵称：内容",function(t){
-var n=0;t.split("\n").forEach(function(l){var m=l.match(/^\s*\d+\s*[LＬ楼]\s*(?:回复)?\s*[：:]\s*([^：:]{1,20})[：:]\s*(.+)/);if(m&&m[1].trim()!==me()&&n<10){p.re.push({by:m[1].trim(),text:m[2].trim(),like:0});n++}});
+var n=0;t.split("\n").forEach(function(l){var m=l.match(/^\s*\d+\s*[LＬ楼]\s*(?:回复)?\s*[：:]\s*([^：:]{1,20})[：:]\s*(.+)/);if(m&&m[1].trim()!==me()&&!banned(m[1].trim())&&n<10){p.re.push({by:m[1].trim(),text:m[2].trim(),like:0});n++}});
 if(!n)throw new Error("没有读到回复，请重试");p.loaded=1})}
 function head(title,right){return '<div class="fh"><div><button data-a="back" aria-label="返回">‹ 返回</button></div><div>'+title+'</div><div>'+(right||"")+'</div></div>'}
 function btn(a,t,l){return '<button data-a="'+a+'" aria-label="'+(l||t)+'">'+t+'</button>'}
@@ -24614,7 +24615,7 @@ if(box.style.display==="none")return;var f=F(),s="";
 var p=f.posts.filter(function(x){return x.id===cur})[0];
 if(page==="post"&&!p)page="list";
 if(page==="list"){s=head("论坛",btn("set","⚙","设置")+btn("new","＋","发帖")+btn("ref","⟳","刷新"))+'<div class="fb">'+(busy==="list"?'<p class="fs">正在生成帖子…</p>':"")+(f.posts.length?"":'<p class="fs">还没有帖子，点右上角 ⟳ 生成</p>')+f.posts.map(function(x){return '<div class="fr" data-a="open" data-id="'+x.id+'"><div class="fn">💬<br>'+x.re.length+'</div><div class="fm1"><div class="ft">'+h(x.title)+'</div><div class="fs">'+av(x.by)+h(x.by)+'</div></div><button data-a="del" data-id="'+x.id+'" aria-label="删除">···</button></div>'}).join("")+'</div>'}
-else if(page==="post"){s=head("论坛",btn("share","↗ 分享"))+'<div class="fb"><div class="fs">'+av(p.by,1)+'<b>'+h(p.by)+'</b></div><h3>'+h(p.title)+'</h3><div class="fp">'+h(p.body)+'</div>'+(p.textImg?'<div class="ftxt">'+h(p.textImg)+'</div>':"")+(p.img?'<img class="fimg" alt="帖子图片" src="'+h(p.img)+'">':"")+'<h3>回帖区</h3>'+p.re.map(function(r,i){return '<div class="fl"><div class="fs">'+(i+1)+'楼 '+av(r.by)+h(r.by)+'</div><div class="fp">'+h(r.text)+'</div><button class="fs" data-a="like" data-i="'+i+'">👍 '+(r.like||0)+'</button></div>'}).join("")+(busy===p.id?'<p class="fs">正在加载评论…</p>':btn("more",p.loaded?"加载更多评论":"加载评论"))+'</div><input class="freply" placeholder="回复 '+h(p.by)+'：" aria-label="回复">'}
+else if(page==="post"){s=head("论坛",btn("share","↗ 分享"))+'<div class="fb"><div class="fs">'+av(p.by,1)+'<b>'+h(p.by)+'</b></div><h3>'+h(p.title)+'</h3><div class="fp">'+h(p.body)+'</div>'+(p.textImg?'<div class="ftxt">'+h(p.textImg)+'</div>':"")+(p.img?'<img class="fimg" alt="帖子图片" src="'+h(p.img)+'">':"")+'<h3>回帖区</h3>'+p.re.map(function(r,i){return '<div class="fl"><div class="fs">'+(i+1)+'楼 '+av(r.by)+h(r.by)+'</div><div class="fp">'+h(r.text)+'</div></div>'}).join("")+(busy===p.id?'<p class="fs">正在加载评论…</p>':btn("more",p.loaded?"加载更多评论":"加载评论"))+'</div><input class="freply" placeholder="回复 '+h(p.by)+'：" aria-label="回复">'}
 else if(page==="new"){s=head("论坛",btn("pub","发布"))+'<div class="fb"><input class="fin" id="fT" placeholder="输入标题" value="'+h(draft.title)+'"><textarea class="fin" id="fB" rows="7" placeholder="说些什么…">'+h(draft.body)+'</textarea>'+(draft.textImg?'<div class="ftxt">'+h(draft.textImg)+'</div>':"")+(draft.img?'<img class="fimg" alt="已选图片" src="'+draft.img+'">':"")+'<button class="fadd" data-a="pick" aria-label="添加图片">＋</button></div>'}
 else{var all=chars(1);s=head("论坛设置")+'<div class="fb"><h3>不能看论坛的角色</h3><label class="fck">全部<input type="checkbox" data-ban="*"'+(all.length&&all.every(function(c){return f.ban[c.id]})?" checked":"")+'></label>'+'<div class="fchars">'+all.map(function(c){return '<label class="fchip">'+av(c.name)+h(c.name)+'<input type="checkbox" data-ban="'+c.id+'"'+(f.ban[c.id]?" checked":"")+'></label>'}).join("")+'</div><textarea class="fin" data-k="world" rows="5" placeholder="世界观">'+h(f.world)+'</textarea><details'+(exOpen?" open":"")+'><summary>额外要求（'+f.extras.length+'）</summary>'+f.extras.map(function(x,i){return '<div class="fx"><textarea class="fin" data-x="'+i+'" rows="2" placeholder="要求 '+(i+1)+'">'+h(x)+'</textarea><button data-a="xdel" data-i="'+i+'" aria-label="删除这条">✕</button></div>'}).join("")+btn("xadd","＋ 添加要求")+'</details></div>'}
 box.innerHTML=s}
@@ -24636,7 +24637,6 @@ else if(a==="xdel"){f.extras.splice(+t.dataset.i,1);exOpen=true;saveDB();draw()}
 else if(a==="ref")genList();
 else if(a==="open")open(t.dataset.id);
 else if(a==="del"){if(confirm("删除这个帖子？")){f.posts=f.posts.filter(function(x){return x.id!==t.dataset.id});saveDB();draw()}}
-else if(a==="like"){var r=p.re[t.dataset.i];r.mine=!r.mine;r.like=(r.like||0)+(r.mine?1:-1);saveDB();draw()}
 else if(a==="more")genRe(p);
 else if(a==="share")share(p);
 else if(a==="pick"){keepDraft();var m=pop('<b>选择图片样式</b><div class="two"><button>文字图</button><button>导入图</button></div>'),bs=m.querySelectorAll("button");
@@ -24656,8 +24656,9 @@ document.getElementById("momentsEntry").after(ent);
 /* 只有 char 还没回应这次分享时，才附带评论格式 */
 window.forumHint=function(m){
 var c=(DB.chats||[]).filter(function(c){return (c.msgs||[]).indexOf(m)>-1})[0];
-if(!c||c.msgs.slice(c.msgs.indexOf(m)+1).some(function(x){return x.who!=="me"&&x.who!=="sys"}))return "";
+if((c&&F().ban[c.id])||!c||c.msgs.slice(c.msgs.indexOf(m)+1).some(function(x){return x.who!=="me"&&x.who!=="sys"}))return "";
 return "\n（"+me()+"给你分享了这个帖子。是否评论由你决定。若评论，在聊天回复之外另附下面这段，不评论就不要输出：）\n<论坛>\n论坛：\n回复标题为 帖子标题 内容为 帖子内容 的帖子\n评论内容为：\nxL：评论\n</论坛>"};
+window.forumBanned=function(m){return (DB.chats||[]).some(function(c){return F().ban[c.id]&&(c.msgs||[]).indexOf(m)>-1})};
 window.forumExtract=function(text,c,dry){
 var s=String(text||"").replace(/<论坛>[\s\S]*?(?:<\/论坛>|<论坛>|$)|(?:^|\n)\s*论坛[：:]\s*\n\s*回复标题[\s\S]*$/g,function(b){
 var m=b.match(/评论内容为\s*[：:]\s*([\s\S]*?)(?:<\/?论坛>|$)/);if(dry||!m||!c||F().ban[c.id])return "";
