@@ -12138,6 +12138,7 @@ function shouldShowTimeDivider(chat, index){
 
 function buildWeChatSpecialBubble(b, m, chat){
   var tmK = isTalkmakerTheme(chat);
+  if(m.forum && window.forumCard){ window.forumCard(b, m); return true; }
   if(m.wxType === "sticker" && m.img){
     b.classList.add("pic", "sticker");
     var sim = document.createElement("img");
@@ -14047,6 +14048,7 @@ function parseThinkAndLines(rawObj, chat, dry){
   });
 
   cleaned = applyCharMetaAndOtherChatsFromReply(cleaned, chat || curChat(), !!dry);
+  if(window.forumExtract) cleaned = window.forumExtract(cleaned, chat || curChat(), !!dry);
   cleaned = extractAndPublishMomentFromReply(cleaned, chat || curChat(), !!dry);
 
   cleaned = cleaned.replace(/〔时间：[^〕\r\n]*〕/g, "");
@@ -14483,6 +14485,7 @@ function inHistory(m){
 }
 function historyText(m){
   if(m.gameNote) return m.gameNote;
+  if(m.forum && window.forumHint) return (m.aiText || "") + window.forumHint(m);
    var t = m.recalled ? (m.orig || "") : (m.aiText || m.text || "");
   if(!t && !m.recalled && m.img && m.wxType !== "sticker"){
     t = m.imgDesc ? ("[图片：" + m.imgDesc + "]") : "[图片]";
@@ -24555,6 +24558,116 @@ function MG_INVITE(v){
     else if(b.dataset.i&&G&&!G.lock&&G.turn==="user"){var k=G.cards[b.dataset.i];if(!k.up&&!k.done)flip(+b.dataset.i)}
   });
   $("mgEntry").addEventListener("click",function(){view.classList.add("on");if(!G||G.turn==="end")menu();else theme()});
+})();
+</script>
+<style>
+#promptModal{z-index:9500!important}
+#fm{--bg:#222;--fg:#fff;--sub:#aaa;--line:#333;--box:#2c2c2c;position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--fg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+@media(prefers-color-scheme:light){#fm{--bg:#fff;--fg:#222;--sub:#777;--line:#f0f0f0;--box:#f7f7f7}}
+#fm button,#fm input,#fm textarea{font:inherit;color:inherit;background:none;border:0;outline:0}
+.fh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 14px;font-size:18px}.fh>div:last-child{justify-self:end;display:flex;gap:16px}.fh button{font-size:17px;padding:0}
+.fb{flex:1;overflow-y:auto;padding:8px 16px 24px}
+.fav{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;background:#4fb0be center/cover;color:#fff;font-size:13px;overflow:hidden}.fav.big{width:36px;height:36px;border-radius:8px;font-size:16px}
+.fr{display:flex;gap:16px;align-items:center}.fn{width:28px;text-align:center;color:var(--sub);font-size:14px}.fm1{flex:1;min-width:0;padding:12px 0;border-bottom:1px solid var(--line)}.ft{font-size:17px;margin-bottom:8px}.fs{display:flex;gap:8px;align-items:center;color:var(--sub)}
+.fp{white-space:pre-wrap;word-break:break-word;line-height:1.6;margin:8px 0}.fl{border-top:1px solid var(--line);padding:12px 0}
+.fimg{max-width:70%;border-radius:10px;display:block;margin:8px 0}.ftxt{background:var(--box);border-radius:10px;padding:20px;margin:8px 0;white-space:pre-wrap}
+.fin{display:block;width:100%;box-sizing:border-box;padding:14px 0;border-bottom:1px solid var(--line)!important}
+#fm .freply{margin:8px 16px calc(10px + env(safe-area-inset-bottom));padding:12px 18px;border-radius:30px;background:var(--box)}
+#fm .fadd{width:110px;height:110px;border-radius:16px;background:var(--box);font-size:44px;color:var(--sub);margin:12px 0}
+.fmask{position:absolute;inset:0;background:#0008;display:grid;place-items:center;z-index:2}.fpop{background:var(--box);border-radius:14px;padding:18px;width:76%;text-align:center;max-height:70%;overflow:auto}.fpop .two{display:flex;margin-top:16px}.fpop .two button,.fpop>button{flex:1;padding:12px;width:100%}
+.fpop .two{gap:12px}.fpop .two button{border-radius:10px;border:1px solid var(--sub)!important}#fm .fpop .two button+button{background:var(--fg);color:var(--bg);border-color:var(--fg)!important}
+.fchars{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px}.fchip{display:flex;flex:none;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--box);white-space:nowrap}
+#fm summary{font-size:18px;padding:14px 0;cursor:pointer}.fx{display:flex;align-items:flex-start;gap:8px}.fx textarea{flex:1}
+.fck{display:flex;justify-content:space-between;padding:10px 0}
+.fcard{display:flex;flex-direction:row-reverse;gap:10px;align-items:center;cursor:pointer;min-width:170px}
+</style>
+<div id="fm"></div>
+<script>
+(function(){
+var box=document.getElementById("fm"),exOpen=false,cur=null,busy="",draft=null;
+function F(){var f=DB.forum||(DB.forum={});f.posts=f.posts||[];f.ban=f.ban||{};f.world=f.world||"";if(!f.extras)f.extras=f.extra?[f.extra]:[];return f}
+function chars(all){return (DB.chats||[]).filter(function(c){return !c.isSelf&&!c.isGroup&&(all||!F().ban[c.id])})}
+function me(){return (DB.myName||"用户").trim()}
+function h(s){return escapeHtml(String(s==null?"":s))}
+function av(n,big){var c=chars(1).filter(function(c){return c.name===n||c.remark===n})[0],u=n===me()?DB.myAvatar:c&&c.avatar;return '<span class="fav'+(big?' big':'')+'"'+(u?' style="background-image:url(&quot;'+h(u)+'&quot;)">':'>'+h(String(n).charAt(0)))+'</span>'}
+function ask(p){
+var base=normalizeBase(DB.apiUrl),model=(DB.apiModel||"").trim().replace(/^models\//,"");
+if(!base||!model)return Promise.reject(new Error("请先在「我 → 设置」里配置 API 链接和模型"));
+var f=F(),info=chars().map(function(c){var r=(c.msgs||[]).filter(inHistory).slice(-8).map(function(m){return (m.who==="me"?me():c.name)+"："+historyText(m)}).join("\n");return "【角色："+c.name+"】\n人设："+(c.charPersona||"无")+"\n最近聊天：\n"+(r||"无")}).join("\n\n");
+var sys="你在模拟一个网络论坛。用户名叫「"+me()+"」，绝对不要替用户发帖或回复。\n世界观："+(f.world||"按角色设定推断")+"\n额外要求："+(f.extras.filter(function(x){return x.trim()}).join("；")||"无")+"\n可出现的角色（char），另可自由创造 NPC 网友：\n"+(info||"无，只用 NPC")+"\nchar 发言要符合人设，可参考聊天上下文，但不必与用户有关，他们有自己的生活。只按指定格式输出，不要解释。";
+return requestHisAppRawText(base,(DB.apiKey||"").trim(),model,sys,p,function(){})}
+function gen(key,p,done){if(busy)return;busy=key;draw();ask(p).then(done).then(function(){busy="";saveDB();draw()}).catch(function(e){busy="";draw();alert("生成失败："+e.message)})}
+function genList(){gen("list","随机生成 10 个帖子。发布人是 NPC 还是角色完全随机（可以全是 NPC、全是角色或混合）。格式：\n<论坛>\n发布人1：xxx\n标题：xxx\n内容：xxx\n发布人2：xxx\n标题：xxx\n内容：xxx\n……\n</论坛>",function(t){
+var out=[],re=/发布人\s*\d*\s*[：:]\s*(.+?)\s*\n\s*标题\s*[：:]\s*(.+?)\s*\n\s*内容\s*[：:]\s*([\s\S]*?)(?=\n\s*发布人|<\/?论坛>|$)/g,m;
+while((m=re.exec(t)))if(m[1]!==me())out.push({id:"f"+Date.now()+out.length,by:m[1],title:m[2],body:m[3].trim(),re:[]});
+if(!out.length)throw new Error("返回格式看不懂，请再刷新一次");
+F().posts=out.concat(F().posts.filter(function(p){return p.keep}))})}
+function full(p){return "发布人："+p.by+"\n标题："+p.title+"\n内容："+(p.body||"")+(p.textImg?"\n[文字图："+p.textImg+"]":"")+(p.img?"\n[图片]":"")+p.re.map(function(r,i){return "\n"+(i+1)+"L 回复："+r.by+"："+r.text}).join("")}
+function genRe(p){gen(p.id,"下面是一个帖子：\n"+full(p)+"\n\n请再生成 10 条回复，网友和角色随机参与。每条单独一行，格式：\n1L 回复：昵称：内容",function(t){
+var n=0;t.split("\n").forEach(function(l){var m=l.match(/^\s*\d+\s*[LＬ楼]\s*(?:回复)?\s*[：:]\s*([^：:]{1,20})[：:]\s*(.+)/);if(m&&m[1].trim()!==me()&&n<10){p.re.push({by:m[1].trim(),text:m[2].trim(),like:0});n++}});
+if(!n)throw new Error("没有读到回复，请重试");p.loaded=1})}
+function head(title,right){return '<div class="fh"><div><button data-a="back" aria-label="返回">‹ 返回</button></div><div>'+title+'</div><div>'+(right||"")+'</div></div>'}
+function btn(a,t,l){return '<button data-a="'+a+'" aria-label="'+(l||t)+'">'+t+'</button>'}
+var page="list";
+function draw(){
+if(box.style.display==="none")return;var f=F(),s="";
+var p=f.posts.filter(function(x){return x.id===cur})[0];
+if(page==="post"&&!p)page="list";
+if(page==="list"){s=head("论坛",btn("set","⚙","设置")+btn("new","＋","发帖")+btn("ref","⟳","刷新"))+'<div class="fb">'+(busy==="list"?'<p class="fs">正在生成帖子…</p>':"")+(f.posts.length?"":'<p class="fs">还没有帖子，点右上角 ⟳ 生成</p>')+f.posts.map(function(x){return '<div class="fr" data-a="open" data-id="'+x.id+'"><div class="fn">💬<br>'+x.re.length+'</div><div class="fm1"><div class="ft">'+h(x.title)+'</div><div class="fs">'+av(x.by)+h(x.by)+'</div></div><button data-a="del" data-id="'+x.id+'" aria-label="删除">···</button></div>'}).join("")+'</div>'}
+else if(page==="post"){s=head("论坛",btn("share","↗ 分享"))+'<div class="fb"><div class="fs">'+av(p.by,1)+'<b>'+h(p.by)+'</b></div><h3>'+h(p.title)+'</h3><div class="fp">'+h(p.body)+'</div>'+(p.textImg?'<div class="ftxt">'+h(p.textImg)+'</div>':"")+(p.img?'<img class="fimg" alt="帖子图片" src="'+h(p.img)+'">':"")+'<h3>回帖区</h3>'+p.re.map(function(r,i){return '<div class="fl"><div class="fs">'+(i+1)+'楼 '+av(r.by)+h(r.by)+'</div><div class="fp">'+h(r.text)+'</div><button class="fs" data-a="like" data-i="'+i+'">👍 '+(r.like||0)+'</button></div>'}).join("")+(busy===p.id?'<p class="fs">正在加载评论…</p>':btn("more",p.loaded?"加载更多评论":"加载评论"))+'</div><input class="freply" placeholder="回复 '+h(p.by)+'：" aria-label="回复">'}
+else if(page==="new"){s=head("论坛",btn("pub","发布"))+'<div class="fb"><input class="fin" id="fT" placeholder="输入标题" value="'+h(draft.title)+'"><textarea class="fin" id="fB" rows="7" placeholder="说些什么…">'+h(draft.body)+'</textarea>'+(draft.textImg?'<div class="ftxt">'+h(draft.textImg)+'</div>':"")+(draft.img?'<img class="fimg" alt="已选图片" src="'+draft.img+'">':"")+'<button class="fadd" data-a="pick" aria-label="添加图片">＋</button></div>'}
+else{var all=chars(1);s=head("论坛设置")+'<div class="fb"><h3>不能看论坛的角色</h3><label class="fck">全部<input type="checkbox" data-ban="*"'+(all.length&&all.every(function(c){return f.ban[c.id]})?" checked":"")+'></label>'+'<div class="fchars">'+all.map(function(c){return '<label class="fchip">'+av(c.name)+h(c.name)+'<input type="checkbox" data-ban="'+c.id+'"'+(f.ban[c.id]?" checked":"")+'></label>'}).join("")+'</div><textarea class="fin" data-k="world" rows="5" placeholder="世界观">'+h(f.world)+'</textarea><details'+(exOpen?" open":"")+'><summary>额外要求（'+f.extras.length+'）</summary>'+f.extras.map(function(x,i){return '<div class="fx"><textarea class="fin" data-x="'+i+'" rows="2" placeholder="要求 '+(i+1)+'">'+h(x)+'</textarea><button data-a="xdel" data-i="'+i+'" aria-label="删除这条">✕</button></div>'}).join("")+btn("xadd","＋ 添加要求")+'</details></div>'}
+box.innerHTML=s}
+function pop(html){var m=document.createElement("div");m.className="fmask";m.innerHTML='<div class="fpop">'+html+'</div>';m.onclick=function(e){if(e.target===m)m.remove()};box.appendChild(m);return m}
+function keepDraft(){if(page==="new"){draft.title=document.getElementById("fT").value;draft.body=document.getElementById("fB").value}}
+function open(id){box.style.display="flex";page=id?"post":"list";cur=id;draw();var f=F();
+if(!id){if(!f.posts.length)genList()}else{var p=f.posts.filter(function(x){return x.id===id})[0];if(p&&!p.loaded)genRe(p)}}
+function share(p){
+var list=chars();var m=pop("<b>分享给</b>"+(list.map(function(c){return '<button data-c="'+c.id+'">'+h(c.name)+'</button>'}).join("")||"<p>没有可分享的角色</p>"));
+m.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){
+var c=list.filter(function(x){return x.id===b.dataset.c})[0],text="<论坛>\n"+full(p)+"\n</论坛>";p.keep=1;
+queueUserMessageForAI({who:"me",text:"[分享帖子] "+p.title,forum:{id:p.id,by:p.by},time:Date.now()},text,c);saveDB();m.remove();showMiniToast("已分享给 "+c.name)}})}
+box.onclick=function(e){
+var t=e.target.closest("[data-a]");if(!t)return;var a=t.dataset.a,f=F(),p=f.posts.filter(function(x){return x.id===cur})[0];
+if(a==="back"){if(page==="list")box.style.display="none";else{page="list";draw()}}
+else if(a==="set"||a==="new"){page=a;if(a==="new")draft={title:"",body:""};exOpen=false;draw()}
+else if(a==="xadd"){f.extras.push("");exOpen=true;saveDB();draw()}
+else if(a==="xdel"){f.extras.splice(+t.dataset.i,1);exOpen=true;saveDB();draw()}
+else if(a==="ref")genList();
+else if(a==="open")open(t.dataset.id);
+else if(a==="del"){if(confirm("删除这个帖子？")){f.posts=f.posts.filter(function(x){return x.id!==t.dataset.id});saveDB();draw()}}
+else if(a==="like"){var r=p.re[t.dataset.i];r.mine=!r.mine;r.like=(r.like||0)+(r.mine?1:-1);saveDB();draw()}
+else if(a==="more")genRe(p);
+else if(a==="share")share(p);
+else if(a==="pick"){keepDraft();var m=pop('<b>选择图片样式</b><div class="two"><button>文字图</button><button>导入图</button></div>'),bs=m.querySelectorAll("button");
+bs[0].onclick=function(){m.remove();openTextPrompt("文字图",draft.textImg||"",true,"描述图片内容",function(v){draft.textImg=String(v||"").trim();draw()})};
+bs[1].onclick=function(){m.remove();var i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=function(){if(i.files[0])readImg(i.files[0],function(d){draft.img=d;draw()},900)};i.click()}}
+else if(a==="pub"){keepDraft();if(!draft.title.trim())return alert("请先输入标题");draft.id="f"+Date.now();draft.by=me();draft.re=[];draft.keep=1;f.posts.unshift(draft);saveDB();open(draft.id)}};
+box.addEventListener("toggle",function(e){if(e.target.tagName==="DETAILS")exOpen=e.target.open},true);
+box.addEventListener("change",function(e){var t=e.target,f=F();
+if(t.dataset.ban){(t.dataset.ban==="*"?chars(1).map(function(c){return c.id}):[t.dataset.ban]).forEach(function(id){f.ban[id]=t.checked});saveDB();draw()}
+else if(t.dataset.k){f[t.dataset.k]=t.value;saveDB()}
+else if(t.dataset.x){f.extras[+t.dataset.x]=t.value;saveDB()}});
+box.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList.contains("freply")&&e.target.value.trim()){var p=F().posts.filter(function(x){return x.id===cur})[0];p.re.push({by:me(),text:e.target.value.trim(),like:0});p.keep=1;saveDB();draw()}});
+window.addEventListener("popstate",function(e){if(box.style.display==="flex"){e.stopImmediatePropagation();box.querySelector('[data-a="back"]').click();history.pushState({guard:1},"")}},true);
+var ent=document.createElement("div");ent.className="wx-cell has-ico";ent.innerHTML='<div class="wx-cell-ico">💬</div><div class="wx-cell-title">论坛</div><span class="wx-arrow">›</span>';ent.onclick=function(){open()};
+document.getElementById("momentsEntry").after(ent);
+
+/* 只有 char 还没回应这次分享时，才附带评论格式 */
+window.forumHint=function(m){
+var c=(DB.chats||[]).filter(function(c){return (c.msgs||[]).indexOf(m)>-1})[0];
+if(!c||c.msgs.slice(c.msgs.indexOf(m)+1).some(function(x){return x.who!=="me"&&x.who!=="sys"}))return "";
+return "\n（"+me()+"给你分享了这个帖子。是否评论由你决定。若评论，在聊天回复之外另附下面这段，不评论就不要输出：）\n<论坛>\n论坛：\n回复标题为 帖子标题 内容为 帖子内容 的帖子\n评论内容为：\nxL：评论\n</论坛>"};
+window.forumExtract=function(text,c,dry){
+var s=String(text||"").replace(/<论坛>[\s\S]*?(?:<\/论坛>|<论坛>|$)|(?:^|\n)\s*论坛[：:]\s*\n\s*回复标题[\s\S]*$/g,function(b){
+var m=b.match(/评论内容为\s*[：:]\s*([\s\S]*?)(?:<\/?论坛>|$)/);if(dry||!m||!c||F().ban[c.id])return "";
+var last=(c.msgs||[]).filter(function(x){return x.forum}).pop();
+var p=F().posts.filter(function(x){return b.indexOf("回复标题为 "+x.title+" ")>-1})[0]||(last&&F().posts.filter(function(x){return x.id===last.forum.id})[0]);
+var v=m[1].trim().replace(/^[\dx]*\s*[LＬ楼]\s*[：:]\s*/i,"");
+if(p&&v&&!p.re.some(function(r){return r.by===c.name&&r.text===v})){p.re.push({by:c.name,text:v,like:0});p.keep=1;saveDB();draw()}
+return ""});
+return dry?s.replace(/<论?坛?$/,""):s};
+window.forumCard=function(b,m){var d=document.createElement("div");d.className="fcard";d.innerHTML=av(m.forum.by,1)+"<span>分享一则帖子～</span>";d.onclick=function(){if(F().posts.some(function(x){return x.id===m.forum.id}))open(m.forum.id);else showMiniToast("帖子已删除")};b.appendChild(d)};
 })();
 </script>
 </body>
