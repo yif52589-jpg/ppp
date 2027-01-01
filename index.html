@@ -24695,5 +24695,23 @@ window.forumCard=function(b,m){var d=document.createElement("div");d.className="
   vk.addEventListener("geometrychange", lift);
 })();
 </script>
+<script>
+/* 临时检测标签,查完可删 */
+(function(){
+  var tag = document.createElement("div");
+  tag.style.cssText = "position:fixed;left:8px;top:90px;z-index:99999;background:#d00;color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;pointer-events:none;display:none";
+  document.body.appendChild(tag);
+  function show(){
+    var el = document.activeElement;
+    if(!el || (el.id !== "in" && el.id !== "wxIn")){ tag.style.display = "none"; return; }
+    var vk = navigator.virtualKeyboard;
+    tag.textContent = !vk ? "检测:不支持 https=" + window.isSecureContext
+      : "检测:悬浮=" + vk.overlaysContent + " 键盘高=" + Math.round(vk.boundingRect.height) + " 页面高=" + window.innerHeight;
+    tag.style.display = "block";
+  }
+  document.addEventListener("focusin", function(){ setTimeout(show, 800); });
+  document.addEventListener("focusout", function(){ setTimeout(show, 200); });
+})();
+</script>
 </body>
 </html>
