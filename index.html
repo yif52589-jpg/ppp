@@ -24671,5 +24671,29 @@ return dry?s.replace(/<论?坛?$/,""):s};
 window.forumCard=function(b,m){var d=document.createElement("div");d.className="fcard";d.innerHTML=av(m.forum.by,1)+"<span>分享一则帖子～</span>";d.onclick=function(){if(F().posts.some(function(x){return x.id===m.forum.id}))open(m.forum.id);else showMiniToast("帖子已删除")};b.appendChild(d)};
 })();
 </script>
+<script>
+/* 键盘悬浮在页面上,让聊天背景透到键盘后面(液态玻璃用) */
+(function(){
+  var vk = navigator.virtualKeyboard, cv = document.getElementById("chatView");
+  if(!vk || !cv) return;
+  function isChatInput(el){ return !!el && (el.id === "in" || el.id === "wxIn"); }
+  function lift(){
+    var h = vk.overlaysContent ? vk.boundingRect.height : 0;
+    cv.style.boxSizing = "border-box";
+    cv.style.paddingBottom = h ? h + "px" : "";
+    if(h && typeof scrollToBottom === "function") setTimeout(scrollToBottom, 50);
+  }
+  document.addEventListener("focusin", function(e){
+    vk.overlaysContent = isChatInput(e.target);
+    lift();
+  });
+  document.addEventListener("focusout", function(){
+    setTimeout(function(){
+      if(!isChatInput(document.activeElement)){ vk.overlaysContent = false; lift(); }
+    }, 100);
+  });
+  vk.addEventListener("geometrychange", lift);
+})();
+</script>
 </body>
 </html>
